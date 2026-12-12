@@ -32,6 +32,10 @@ class LocalCopy(private val directory: File, private val fileId: Long) {
     var stale = false
         private set
 
+    /** Why it could not. */
+    var problem: String? = null
+        private set
+
     /** Brings the copy up to date, unless it has changes to upload or the store cannot be reached. */
     fun refresh(store: RemoteStore): File = synchronized(LOCK) {
         stale = false
@@ -45,6 +49,7 @@ class LocalCopy(private val directory: File, private val fileId: Long) {
         } catch (e: IOException) {
             if (!file.exists()) throw e
             stale = true
+            problem = e.message ?: e.javaClass.simpleName
         }
         file
     }

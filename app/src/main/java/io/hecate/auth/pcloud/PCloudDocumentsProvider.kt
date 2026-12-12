@@ -15,6 +15,10 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.edit
 import io.hecate.auth.BuildConfig
 import io.hecate.auth.R
+import io.hecate.auth.sync.FollowingStore
+import io.hecate.auth.sync.Link
+import io.hecate.auth.sync.Links
+import io.hecate.auth.sync.RemoteStore
 import io.hecate.auth.sync.LocalCopy
 import io.hecate.auth.sync.PCloudStore
 import io.hecate.auth.sync.RemoteEntry
@@ -113,9 +117,9 @@ class PCloudDocumentsProvider : DocumentsProvider() {
         if (mode != "r") throw FileNotFoundException("pCloud files are only written by saving an open database")
         val id = parse(documentId)
         val copy = localCopy(requireContext(), id)
-        val file = online { copy.refresh(it) }
+        val file = online { copy.refresh(followingStore(requireContext(), it)) }
         if (copy.stale) {
-            PCloudSync.toast(requireContext(), requireContext().getString(R.string.pcloud_offline_copy))
+            PCloudSync.toast(requireContext(), requireContext().getString(R.string.pcloud_offline_copy, copy.problem))
         }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
@@ -196,6 +200,22 @@ class PCloudDocumentsProvider : DocumentsProvider() {
         }
 
         fun localCopy(context: Context, fileId: Long) = LocalCopy(directory(context), fileId)
+
+        /** For the file of a document: it stays the same one even if another program replaces it. */
+        fun followingStore(context: Context, store: RemoteStore): RemoteStore {
+            val preferences = context.getSharedPreferences("pcloud_links", Context.MODE_PRIVATE)
+            return FollowingStore(store, object : Links {
+                override fun get(key: Long): Link? {
+                    val parts = preferences.getString(key.toString(), null)?.split('/', limit = 3)
+                        ?: return null
+                    return Link(parts[0].toLong(), parts[1].toLong(), parts[2])
+                }
+
+                override fun set(key: Long, link: Link) {
+                    preferences.edit { putString(key.toString(), "${link.fileId}/${link.parentId}/${link.name}") }
+                }
+            })
+        }
 
         fun updateSize(context: Context, fileId: Long, size: Long) {
             val preferences = metadata(context)

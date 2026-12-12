@@ -68,7 +68,7 @@ object PCloudSync {
             copy.write(export)
             context.getString(R.string.pcloud_signed_out)
         } else {
-            val outcome = VaultSync(PCloudStore(access), copy, id).save(
+            val outcome = VaultSync(PCloudDocumentsProvider.followingStore(context, PCloudStore(access)), copy, id).save(
                 held[id],
                 merge = {
                     database.mergeData(
@@ -101,7 +101,8 @@ object PCloudSync {
         val id = fileId(uri)
         val access = PCloudTokenStore(context).load()
             ?: throw IOException(context.getString(R.string.pcloud_signed_out))
-        val outcome = VaultSync(PCloudStore(access), PCloudDocumentsProvider.localCopy(context, id), id)
+        val store = PCloudDocumentsProvider.followingStore(context, PCloudStore(access))
+        val outcome = VaultSync(store, PCloudDocumentsProvider.localCopy(context, id), id)
             .fill(exporter(context, database, masterCredential, challengeResponseRetriever))
         finish(context, id, outcome.problem)
     }
