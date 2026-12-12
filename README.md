@@ -28,6 +28,14 @@ The vault key stays on the device. It is never sent to a storage provider.
 
     ./gradlew assembleLibreDebug
 
+## Test
+
+    ./gradlew testLibreDebugUnitTest :database:testDebugUnitTest :sync:testDebugUnitTest
+
+The database tests build the native crypto for the host (needs a C compiler) and
+exchange generated vaults with `keepassxc-cli`. Without `keepassxc-cli` those
+interoperability tests are reported as skipped.
+
 ## Following upstream
 
 `tools/rename-packages.sh` translates upstream package names. Run it on an
