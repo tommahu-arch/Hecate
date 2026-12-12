@@ -1,5 +1,6 @@
 package io.hecate.auth.pcloud
 
+import io.hecate.auth.settings.PreferencesUtil
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -32,10 +33,17 @@ object PCloudSync {
     /** For each file, the remote revision the open database contains. */
     private val held = ConcurrentHashMap<Long, String>()
 
+    /** For each file, the last remote revision [pull] failed on. */
+    private val failed = ConcurrentHashMap<Long, String>()
+
     fun applies(uri: Uri?) =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && PCloudDocumentsProvider.isPCloud(uri)
 
     private fun fileId(uri: Uri): Long = DocumentsContract.getDocumentId(uri).drop(1).toLong()
+
+    /** Reloading only drops unsaved changes: there are none to drop when every change is saved. */
+    fun reloadUseless(context: Context, uri: Uri?) =
+        applies(uri) && PreferencesUtil.isAutoSaveDatabaseEnabled(context)
 
     /** The database was just read from [uri]. */
     fun opened(context: Context, uri: Uri?) {
@@ -87,6 +95,64 @@ object PCloudSync {
             outcome.problem
         }
         finish(context, id, problem)
+    }
+
+    /**
+     * Whether [pull] has something to do: the remote file changed, or changes saved here are not uploaded.
+     * A revision which could not be merged or uploaded is not offered again. Uses the network.
+     */
+    fun changed(context: Context, database: ContextualDatabase): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !applies(database.fileUri)) return false
+        return try {
+            val id = fileId(database.fileUri!!)
+            val access = PCloudTokenStore(context).load() ?: return false
+            val remote = PCloudDocumentsProvider.followingStore(context, PCloudStore(access)).stat(id)
+            val unsent = !database.isReadOnly && PCloudDocumentsProvider.localCopy(context, id).dirty
+            remote.revision != failed[id] && (unsent || (remote.size > 1 && remote.revision != held[id]))
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Merges the remote changes in the open database. What it holds and did not save stays in it. */
+    fun pull(
+        context: Context,
+        database: ContextualDatabase,
+        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
+        progressTaskUpdater: ProgressTaskUpdater?
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        val id = fileId(database.fileUri!!)
+        val access = PCloudTokenStore(context).load() ?: return
+        val store = PCloudDocumentsProvider.followingStore(context, PCloudStore(access))
+        val copy = PCloudDocumentsProvider.localCopy(context, id)
+        val remote = store.stat(id)
+        val revision = remote.revision ?: return
+        try {
+            if (revision != held[id] && remote.size > 1) {
+                val content = copy.download(store, revision)
+                database.mergeData(
+                    databaseToMergeStream = content.inputStream(),
+                    databaseToMergeMasterCredential = null,
+                    databaseToMergeChallengeResponseRetriever = challengeResponseRetriever,
+                    limits = context.getLimits(),
+                    progressTaskUpdater = progressTaskUpdater
+                )
+                database.wasReloaded = true
+                held[id] = revision
+                if (!copy.dirty) {
+                    copy.accept(content, revision)
+                    PCloudDocumentsProvider.updateSize(context, id, content.size.toLong())
+                }
+            }
+            if (copy.dirty && !database.isReadOnly) {
+                save(context, database, null, challengeResponseRetriever, progressTaskUpdater)
+                if (copy.dirty) failed[id] = revision
+            }
+        } catch (e: Exception) {
+            failed[id] = revision
+            throw e
+        }
     }
 
     /** Saves a copy of [database] in the new pCloud file at [uri]. The open database stays where it is. */

@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.viewmodels
 
+import android.content.Context
+import io.hecate.auth.pcloud.PCloudSync
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -470,6 +472,10 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
     fun databaseInfoExists(): Boolean = mDatabase?.snapFileDatabaseInfo?.exists != false
     fun saveDatabaseActionAllowed(): Boolean = mDatabase?.isReadOnly == false && databaseInfoExists()
     fun mergeDatabaseActionAllowed(): Boolean = saveDatabaseActionAllowed() && mDatabase?.isMergeDataAllowed() == true && databaseInfoExists()
+    // For a pCloud vault, saving already merges
+    fun mergeButtonNeeded(): Boolean = !PCloudSync.applies(mDatabase?.fileUri)
+    fun reloadButtonNeeded(context: Context): Boolean =
+        !PCloudSync.reloadUseless(context, mDatabase?.fileUri)
     fun reloadDatabaseActionAllowed(): Boolean = databaseInfoExists()
     fun mergeFromDatabaseActionAllowed(): Boolean = mergeDatabaseActionAllowed()
     fun copyToDatabaseActionAllowed(): Boolean = true

@@ -19,6 +19,9 @@
  */
 package io.hecate.auth.activities.legacy
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import io.hecate.auth.pcloud.PCloudSync
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -82,6 +85,8 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
                 mTimeoutEnable =
                     intent.getBooleanExtra(TIMEOUT_ENABLE_KEY, TIMEOUT_ENABLE_KEY_DEFAULT)
         }
+
+        if (watchesRemoteChanges()) watchRemoteChanges()
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -320,6 +325,48 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         }
     }
 
+    private var mCheckingRemote = false
+
+    /** Whether this screen looks for changes made elsewhere while it is shown. */
+    protected open fun watchesRemoteChanges(): Boolean = false
+
+    /** Like KeePassXC does with a file: merges what changed in pCloud, on return and then regularly. */
+    private fun watchRemoteChanges() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) {
+                    mergeRemoteChanges()
+                    delay(REMOTE_CHECK_PERIOD_MS)
+                }
+            }
+        }
+    }
+
+    private suspend fun mergeRemoteChanges() {
+        val database = mDatabase ?: return
+        // No focus: a dialog or a running task, not to be disturbed
+        fun idle() = database.loaded && mSpecialMode == SpecialMode.DEFAULT && hasWindowFocus()
+        if (mCheckingRemote || !idle()) return
+        mCheckingRemote = true
+        try {
+            val changed = withContext(Dispatchers.IO) { PCloudSync.changed(applicationContext, database) }
+            if (changed && idle()) {
+                mDatabaseViewModel.mergeDatabase(save = false)
+            }
+        } finally {
+            mCheckingRemote = false
+        }
+    }
+
+    // The window has no focus yet when the screen resumes
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && watchesRemoteChanges()
+            && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            lifecycleScope.launch { mergeRemoteChanges() }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
 
@@ -399,6 +446,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
 
         const val TIMEOUT_ENABLE_KEY = "TIMEOUT_ENABLE_KEY"
         const val TIMEOUT_ENABLE_KEY_DEFAULT = true
+        private const val REMOTE_CHECK_PERIOD_MS = 30_000L
     }
 }
 

@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.settings
 
+import io.hecate.auth.pcloud.PCloudSync
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -121,7 +122,11 @@ class NestedDatabaseSettingsFragment : NestedSettingsFragment(), DatabaseRetriev
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
                 menu.findItem(R.id.menu_merge_database)?.isVisible = false
             }
-            if (!mMergeDataAllowed) {
+            if (PCloudSync.reloadUseless(requireContext(), mDatabase?.fileUri)) {
+                menu.findItem(R.id.menu_reload_database)?.isVisible = false
+            }
+            // For a pCloud vault, saving already merges
+            if (!mMergeDataAllowed || PCloudSync.applies(mDatabase?.fileUri)) {
                 menu.findItem(R.id.menu_merge_database)?.isVisible = false
             }
         }

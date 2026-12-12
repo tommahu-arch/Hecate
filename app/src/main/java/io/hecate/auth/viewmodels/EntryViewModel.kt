@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.viewmodels
 
+import android.content.Context
+import io.hecate.auth.pcloud.PCloudSync
 import android.app.Application
 import android.graphics.Color
 import androidx.annotation.ColorInt
@@ -253,6 +255,10 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
     fun databaseInfoExists(): Boolean = mDatabase?.snapFileDatabaseInfo?.exists != false
     fun saveDatabaseActionAllowed(): Boolean = !entryIsHistory && mDatabase?.isReadOnly == false && databaseInfoExists()
     fun mergeDatabaseActionAllowed(): Boolean = !entryIsHistory && saveDatabaseActionAllowed() && mDatabase?.isMergeDataAllowed() == true && databaseInfoExists()
+    // For a pCloud vault, saving already merges
+    fun mergeButtonNeeded(): Boolean = !PCloudSync.applies(mDatabase?.fileUri)
+    fun reloadButtonNeeded(context: Context): Boolean =
+        !PCloudSync.reloadUseless(context, mDatabase?.fileUri)
     fun reloadDatabaseActionAllowed(): Boolean = !entryIsHistory && databaseInfoExists()
 
             /**

@@ -436,6 +436,8 @@ class EntryActivity : DatabaseLockActivity() {
 
     override fun viewToInvalidateTimeout(): View? = coordinatorLayout
 
+    override fun watchesRemoteChanges(): Boolean = true
+
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         super.onDatabaseRetrieved(database)
         mEntryViewModel.loadDatabase(database)
@@ -511,10 +513,12 @@ class EntryActivity : DatabaseLockActivity() {
             menu?.findItem(R.id.menu_save_database)?.isVisible = false
         }
         if (!mEntryViewModel.mergeDatabaseActionAllowed()
+            || !mEntryViewModel.mergeButtonNeeded()
             || mSpecialMode != SpecialMode.DEFAULT) {
             menu?.findItem(R.id.menu_merge_database)?.isVisible = false
         }
-        if (!mEntryViewModel.reloadDatabaseActionAllowed()
+        if (!mEntryViewModel.reloadButtonNeeded(this)
+            || !mEntryViewModel.reloadDatabaseActionAllowed()
             || mSpecialMode != SpecialMode.DEFAULT) {
             menu?.findItem(R.id.menu_reload_database)?.isVisible = false
         }

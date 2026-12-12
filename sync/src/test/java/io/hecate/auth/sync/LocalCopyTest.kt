@@ -57,6 +57,15 @@ class LocalCopyTest {
     }
 
     @Test
+    fun acceptsARemoteContent() {
+        copy().refresh(store)
+        copy().accept("v2".toByteArray(), LocalCopy.sha1("v2".toByteArray()))
+        assertEquals("v2", copy().file.readText())
+        assertEquals("v1", copy().backup(1).readText())
+        assertFalse(copy().dirty)
+    }
+
+    @Test
     fun aFailedWriteChangesNothing() {
         copy().refresh(store)
         assertThrows(IOException::class.java) {

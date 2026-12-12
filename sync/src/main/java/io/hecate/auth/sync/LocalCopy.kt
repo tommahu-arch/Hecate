@@ -62,6 +62,12 @@ class LocalCopy(private val directory: File, private val fileId: Long) {
         return content
     }
 
+    /** Takes the remote content downloaded at [revision] as the new copy. */
+    fun accept(content: ByteArray, revision: String) = synchronized(LOCK) {
+        replace(content)
+        base = revision
+    }
+
     /** Makes the content written by [write] the new copy. Nothing changes if writing fails. */
     fun write(write: (File) -> Unit): File = synchronized(LOCK) {
         directory.mkdirs()

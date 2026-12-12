@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.database.action
 
+import io.hecate.auth.pcloud.PCloudSync
 import android.content.Context
 import android.net.Uri
 import io.hecate.auth.database.ContextualDatabase
@@ -51,6 +52,15 @@ class MergeDatabaseRunnable(
     private var mergeMasterCredential: MasterCredential? = null
 
     override fun onActionRun() {
+        // A pCloud vault merged with its own file: only upload if something is waiting
+        if (mDatabaseToMergeUri == null && PCloudSync.applies(database.fileUri)) {
+            try {
+                PCloudSync.pull(context, database, cachingRetriever, progressTaskUpdater)
+            } catch (e: Exception) {
+                setError(e)
+            }
+            return
+        }
         try {
             val contentResolver = context.contentResolver
             val mergeStream = contentResolver.getUriInputStream(

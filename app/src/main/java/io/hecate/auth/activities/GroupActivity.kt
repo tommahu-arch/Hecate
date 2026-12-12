@@ -809,6 +809,8 @@ class GroupActivity : DatabaseLockActivity() {
         mGroupViewModel.loadGroup()
     }
 
+    override fun watchesRemoteChanges(): Boolean = true
+
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         super.onDatabaseRetrieved(database)
 
@@ -1071,11 +1073,13 @@ class GroupActivity : DatabaseLockActivity() {
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
             }
             if (!mGroupViewModel.mergeDatabaseActionAllowed()
+                || !mGroupViewModel.mergeButtonNeeded()
                 || mSpecialMode != SpecialMode.DEFAULT
             ) {
                 menu.findItem(R.id.menu_merge_database)?.isVisible = false
             }
             if (!mGroupViewModel.reloadDatabaseActionAllowed()
+                || !mGroupViewModel.reloadButtonNeeded(this)
                 || mSpecialMode != SpecialMode.DEFAULT
             ) {
                 menu.findItem(R.id.menu_reload_database)?.isVisible = false
