@@ -160,6 +160,7 @@ class DeviceUnlockFragment: Fragment() {
                     DeviceUnlockMode.DEVICE_CREDENTIAL_OR_BIOMETRIC_NOT_CONFIGURED -> setNotConfiguredMode()
                     DeviceUnlockMode.KEY_MANAGER_UNAVAILABLE -> setKeyManagerNotAvailableMode()
                     DeviceUnlockMode.WAIT_CREDENTIAL -> setWaitCredentialMode()
+                    DeviceUnlockMode.FULL_CREDENTIAL_REQUIRED -> setFullCredentialRequiredMode()
                     DeviceUnlockMode.STORE_CREDENTIAL -> setStoreCredentialMode()
                     DeviceUnlockMode.EXTRACT_CREDENTIAL -> setExtractCredentialMode()
                 }
@@ -283,6 +284,18 @@ class DeviceUnlockFragment: Fragment() {
             mDeviceUnlockView?.setDeviceUnlockButtonViewClickListener {
                 mDeviceUnlockViewModel.setException(SecurityException(
                     context.getString(R.string.credential_before_click_device_unlock_button)
+                ))
+            }
+        }
+    }
+
+    private fun setFullCredentialRequiredMode() {
+        showViews(true)
+        setDeviceUnlockedTitleView(R.string.full_credential_required)
+        context?.let { context ->
+            mDeviceUnlockView?.setDeviceUnlockButtonViewClickListener {
+                mDeviceUnlockViewModel.setException(SecurityException(
+                    context.getString(R.string.full_credential_required_explanation)
                 ))
             }
         }

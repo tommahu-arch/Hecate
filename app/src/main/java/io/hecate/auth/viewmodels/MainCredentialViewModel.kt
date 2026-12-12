@@ -42,6 +42,10 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
 
     var readOnly: Boolean = false
         private set
+
+    /** Whether the load in progress uses the credentials given by the user, not those kept for device unlock. */
+    var fullCredential: Boolean = false
+        private set
     private var mForceReadOnly: Boolean = false
     private var mForceWrite: Boolean = false
 
@@ -175,7 +179,9 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         mainCredential: MainCredential,
         specialMode: SpecialMode,
         cipherEncryptDatabase: CipherEncryptDatabase? = null,
+        fullCredential: Boolean = true,
     ) {
+        this.fullCredential = fullCredential
         viewModelScope.launch {
             if (PreferencesUtil.deletePasswordAfterConnexionAttempt(getApplication())) {
                 _databaseFileEvent.emit(DatabaseFileEvent.ClearCredentialsView(

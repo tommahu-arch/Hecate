@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.biometric.QuickUnlockPolicy
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -388,6 +389,11 @@ class MainCredentialActivity : DatabaseModeActivity() {
         when (actionTask) {
             ACTION_DATABASE_LOAD_TASK -> {
                 if (result.isSuccess) {
+                    if (mMainCredentialViewModel.fullCredential) {
+                        mMainCredentialViewModel.databaseFileUri?.let {
+                            QuickUnlockPolicy.recordFullUnlock(this, it)
+                        }
+                    }
                     mMainCredentialViewModel.onDatabaseRetrieved(database)
                 } else {
                     mainCredentialView.requestPasswordFocus()
@@ -511,7 +517,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
         }
         mMainCredentialViewModel.loadDatabase(
             mainCredential = tempMainCredential,
-            specialMode = mSpecialMode
+            specialMode = mSpecialMode,
+            fullCredential = false
         )
     }
 

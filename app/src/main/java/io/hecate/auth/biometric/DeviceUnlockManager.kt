@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.biometric
 
+import javax.crypto.SecretKeyFactory
+import android.security.keystore.KeyInfo
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -126,6 +128,10 @@ class DeviceUnlockManager(private var appContext: Context) {
                                             @Suppress("DEPRECATION")
                                             setUserAuthenticationValidityDurationSeconds(5)
                                         }
+                                        // Unusable while the screen is locked
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                            setUnlockedDeviceRequired(true)
+                                        }
                                         // To store in the security chip
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                                             && appContext.packageManager.hasSystemFeature(
@@ -140,13 +146,32 @@ class DeviceUnlockManager(private var appContext: Context) {
                     Log.e(TAG, "Unable to create a key in keystore", e)
                     throw e
                 }
-                return keyStore.getKey(DEVICE_UNLOCK_KEYSTORE_KEY, null) as SecretKey?
+                val key = keyStore.getKey(DEVICE_UNLOCK_KEYSTORE_KEY, null) as SecretKey?
+                if (key != null && !isHardwareBacked(key)) {
+                    keyStore.deleteEntry(DEVICE_UNLOCK_KEYSTORE_KEY)
+                    throw SecurityException(appContext.getString(R.string.error_key_not_in_hardware))
+                }
+                return key
             }
         } catch (e: Exception) {
             Log.e(TAG, "Unable to retrieve the key in keystore", e)
             throw e
         }
         return null
+    }
+
+    /** Whether the key stays in the secure chip or processor area, out of reach of Android itself. */
+    private fun isHardwareBacked(key: SecretKey): Boolean {
+        val info = SecretKeyFactory.getInstance(key.algorithm, DEVICE_UNLOCK_KEYSTORE)
+            .getKeySpec(key, KeyInfo::class.java) as KeyInfo
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            info.securityLevel == KeyProperties.SECURITY_LEVEL_STRONGBOX
+                    || info.securityLevel == KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT
+                    || info.securityLevel == KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE
+        } else {
+            @Suppress("DEPRECATION")
+            info.isInsideSecureHardware
+        }
     }
 
     @Synchronized fun initEncryptData(
@@ -340,7 +365,9 @@ class DeviceUnlockManager(private var appContext: Context) {
         private val TAG = DeviceUnlockManager::class.java.name
 
         private const val DEVICE_UNLOCK_KEYSTORE = "AndroidKeyStore"
-        private const val DEVICE_UNLOCK_KEYSTORE_KEY = "io.hecate.auth.biometric.key"
+        // Version 2: unusable while the device is locked
+        private const val DEVICE_UNLOCK_KEYSTORE_KEY = "io.hecate.auth.biometric.key.v2"
+        private const val FORMER_KEYSTORE_KEY = "io.hecate.auth.biometric.key"
         private const val DEVICE_UNLOCK_KEY_ALGORITHM = KeyProperties.KEY_ALGORITHM_AES
         private const val DEVICE_UNLOCK_BLOCKS_MODES = KeyProperties.BLOCK_MODE_CBC
         private const val DEVICE_UNLOCK_ENCRYPTION_PADDING = KeyProperties.ENCRYPTION_PADDING_PKCS7
@@ -371,6 +398,19 @@ class DeviceUnlockManager(private var appContext: Context) {
                     Log.e(TAG, "Unable to authenticate with weak biometric.", e)
                     BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
                 }
+            }
+        }
+
+        /** Deletes the key of an earlier version: what it encrypted has to be linked again. */
+        fun dropFormerKey(context: Context) {
+            try {
+                val keyStore = KeyStore.getInstance(DEVICE_UNLOCK_KEYSTORE).apply { load(null) }
+                if (keyStore.containsAlias(FORMER_KEYSTORE_KEY)) {
+                    keyStore.deleteEntry(FORMER_KEYSTORE_KEY)
+                    CipherDatabaseAction.getInstance(context).deleteAll()
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Unable to delete the former key", e)
             }
         }
 

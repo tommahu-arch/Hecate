@@ -1,5 +1,6 @@
 package io.hecate.auth.viewmodels
 
+import io.hecate.auth.biometric.QuickUnlockPolicy
 import android.app.Application
 import android.net.Uri
 import android.os.Build
@@ -98,6 +99,9 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
                 checkUnlockAvailability()
             }
             .launchIn(viewModelScope)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            DeviceUnlockManager.dropFormerKey(getApplication())
+        }
         cipherDatabaseAction.registerDatabaseListener(cipherDatabaseListener)
     }
 
@@ -154,6 +158,9 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
             if (isConditionToStoreCredentialVerified) {
                 // listen for encryption
                 changeMode(DeviceUnlockMode.STORE_CREDENTIAL)
+            } else if (cipherDatabase != null
+                && !QuickUnlockPolicy.allows(getApplication(), databaseUri)) {
+                changeMode(DeviceUnlockMode.FULL_CREDENTIAL_REQUIRED)
             } else if (cipherDatabase != null) {
                 // biometric available but no stored password found yet for this DB
                 // listen for decryption
@@ -290,6 +297,11 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
         // retrieve the encrypted value from preferences
         cancelAndLaunchCipherJob {
             databaseUri?.let { databaseUri ->
+                // The time limit may have passed since the prompt was offered
+                if (!QuickUnlockPolicy.allows(getApplication(), databaseUri)) {
+                    checkUnlockAvailability()
+                    return@let
+                }
                 cipherDatabase?.let { cipherDb ->
                     deviceUnlockManager?.decryptData(
                         encryptedValue = cipherDb.encryptedValue,
