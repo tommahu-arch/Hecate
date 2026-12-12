@@ -48,9 +48,25 @@ android {
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
     }
 
+    // The signing key is kept outside the repository: local.properties names a file which describes it.
+    val signing = localProperties.getProperty("hecate.signing")?.let { path ->
+        Properties().apply { file(path).inputStream().use { load(it) } }
+    }
+    signingConfigs {
+        if (signing != null) {
+            create("release") {
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
