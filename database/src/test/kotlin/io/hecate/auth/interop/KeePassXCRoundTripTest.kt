@@ -2,51 +2,17 @@ package io.hecate.auth.interop
 
 import io.hecate.auth.database.crypto.EncryptionAlgorithm
 import io.hecate.auth.database.crypto.kdf.KdfFactory
-import io.hecate.auth.database.crypto.kdf.Limits
-import io.hecate.auth.database.element.Database
 import io.hecate.auth.database.element.Entry
-import io.hecate.auth.database.element.MasterCredential
-import io.hecate.auth.encrypt.NativeLib
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import java.io.File
 
 /**
  * Databases go back and forth between KeePassXC and the code the app loads and saves with.
  * Only generated data: never point these tests at a real vault.
  */
-@RunWith(RobolectricTestRunner::class)
-class KeePassXCRoundTripTest {
-
-    @get:Rule
-    val temporary = TemporaryFolder()
-
-    private lateinit var keyFile: File
-    private val opened = mutableListOf<Database>()
-    private var saves = 0
-
-    @Before
-    fun setUp() {
-        KeePassXC.assumeAvailable()
-        // By full path first: loading by name may pick the system's libargon2, which has no JNI functions
-        val hostCrypto = System.getProperty("hecate.hostCrypto")
-        System.load("$hostCrypto/libargon2.so")
-        assertTrue("Native crypto did not load", NativeLib.init())
-        keyFile = File(temporary.root, "vault.keyx")
-        keyFile.outputStream().use { MasterCredential.createKeyFile(it) }
-    }
-
-    @After
-    fun tearDown() {
-        opened.forEach { it.clearAndClose() }
-    }
+class KeePassXCRoundTripTest : KeePassXCTest() {
 
     @Test
     fun savingKeepsEverything() {
@@ -140,39 +106,6 @@ class KeePassXCRoundTripTest {
         println("Format: ${keePassXC.version()} from KeePassXC, ${after.version()} saved here")
         assertSame(before, after.snapshot())
     }
-
-    private fun fixture(): Pair<File, KeePassXC> {
-        val xml = File(javaClass.getResource("/interop/fixture.xml")!!.toURI())
-        val file = File(temporary.root, "fixture.kdbx")
-        val keePassXC = KeePassXC(file, keyFile)
-        keePassXC.import(xml)
-        return file to keePassXC
-    }
-
-    private val limits = Limits({ _, _ -> true }, 4)
-    private fun credential() = MasterCredential(KeePassXC.PASSWORD.toCharArray(), keyFile.readBytes())
-
-    private fun load(file: File): Database {
-        val database = Database().also { opened.add(it) }
-        file.inputStream().use {
-            database.loadData(
-                it, credential(), { _, _ -> error("No hardware key") },
-                false, false, temporary.newFolder(), limits, false, null
-            )
-        }
-        return database
-    }
-
-    private fun save(database: Database): Pair<File, KeePassXC> {
-        val file = File(temporary.root, "saved${saves++}.kdbx")
-        database.saveData(
-            temporary.newFile(), { file.outputStream() }, null, { _, _ -> error("No hardware key") }, limits
-        )
-        return file to KeePassXC(file, keyFile)
-    }
-
-    private fun entry(database: Database, title: String): Entry =
-        database.rootGroup!!.getChildEntries().first { it.title == title }
 
     private fun assertSame(expected: List<String>, actual: List<String>) {
         val lost = expected - actual.toSet()
