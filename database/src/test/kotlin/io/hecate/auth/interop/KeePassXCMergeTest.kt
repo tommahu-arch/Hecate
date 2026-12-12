@@ -5,7 +5,6 @@ import io.hecate.auth.database.element.Entry
 import io.hecate.auth.database.element.Group
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 
@@ -114,7 +113,6 @@ class KeePassXCMergeTest : KeePassXCTest() {
     }
 
     /** Without the record, another copy still holding the entry would bring it back. */
-    @Ignore("Merger bug: the merger drops deletion records of the other copy")
     @Test
     fun deletionRecordFromPcIsKept() {
         val vault = Vault()
@@ -187,7 +185,6 @@ class KeePassXCMergeTest : KeePassXCTest() {
         assertTrue(paths(merged).none { "Internet" in it || "Deep" in it })
     }
 
-    @Ignore("Merger bug: the merger loops forever (firstNotDeletedParent)")
     @Test(timeout = 60_000)
     fun groupDeletedOnPcWithAnEntryAddedOnTablet() {
         val vault = Vault()
@@ -227,7 +224,6 @@ class KeePassXCMergeTest : KeePassXCTest() {
         assertAbsent(merged, "Plain entry")
     }
 
-    @Ignore("Merger bug: the merger places entries by modification time, ignoring moves")
     @Test
     fun entryMovedOnPcThenEditedOnTablet() {
         val vault = Vault()
@@ -239,6 +235,20 @@ class KeePassXCMergeTest : KeePassXCTest() {
         val merged = vault.merge()
 
         assertEquals("tablet", user(merged, "Internet/Plain entry"))
+    }
+
+    @Test
+    fun entryMovedOnTabletThenEditedOnPc() {
+        val vault = Vault()
+        tick()
+        move(vault.tablet, entry(vault.tablet, "Plain entry"), group(vault.tablet, "Internet"))
+        tick()
+        vault.pc.command("edit", "-u", "pc", "Plain entry")
+
+        val merged = vault.merge()
+
+        assertEquals("pc", user(merged, "Internet/Plain entry"))
+        assertAbsent(merged, "Plain entry")
     }
 
     @Test
@@ -282,7 +292,6 @@ class KeePassXCMergeTest : KeePassXCTest() {
         assertEquals(1, (deletions(merged) - before).size)
     }
 
-    @Ignore("Merger bug: attachments of merged history versions point into the other database")
     /** KeePassXC cannot extract attachments from history, so the app's own reader checks them. */
     @Test
     fun attachmentInPcHistorySurvives() {
