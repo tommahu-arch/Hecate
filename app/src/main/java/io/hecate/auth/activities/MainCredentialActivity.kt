@@ -19,6 +19,10 @@
  */
 package io.hecate.auth.activities
 
+import java.io.IOException
+import io.hecate.auth.utils.UriUtil.getDocumentFile
+import io.hecate.auth.utils.isForbiddenKeyFileLocation
+import io.hecate.auth.keyfile.KeyFileStore
 import io.hecate.auth.biometric.QuickUnlockPolicy
 import android.app.Activity
 import android.content.Intent
@@ -126,7 +130,42 @@ class MainCredentialActivity : DatabaseModeActivity() {
     private var openFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile(ExternalFileHelper.internalStorage) { uri ->
         uri?.let {
             mainCredentialView.populateKeyFileView(uri)
+            offerToKeepKeyFile(uri)
         }
+    }
+
+    private fun offerToKeepKeyFile(uri: Uri) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+            || uri.isForbiddenKeyFileLocation()
+            || KeyFileStore.isStored(this, uri)) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.keyfile_keep_title)
+            .setMessage(R.string.keyfile_keep_message)
+            .setPositiveButton(R.string.keyfile_keep) { _, _ ->
+                try {
+                    val name = uri.getDocumentFile(this)?.name ?: "keyfile"
+                    val data = contentResolver.openInputStream(uri)?.use { input ->
+                        // One byte more than allowed is enough to refuse it
+                        val buffer = ByteArray(KeyFileStore.MAX_SIZE + 1)
+                        var size = 0
+                        while (size < buffer.size) {
+                            val read = input.read(buffer, size, buffer.size - size)
+                            if (read < 0) break
+                            size += read
+                        }
+                        buffer.copyOf(size).also { buffer.fill(0) }
+                    } ?: throw IOException()
+                    val stored = KeyFileStore.import(this, name, data)
+                    data.fill(0)
+                    mainCredentialView.populateKeyFileView(stored)
+                    Toast.makeText(this, R.string.keyfile_kept, Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Unable to keep the key file", e)
+                    Toast.makeText(this, R.string.keyfile_not_kept, Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun manageDatabaseInfo(): Boolean  = false

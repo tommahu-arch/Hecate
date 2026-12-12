@@ -187,6 +187,10 @@
         <!-- About and Settings -->
         <!-- Only the system file picker can browse it, apps get access to what the user picks -->
         <provider
+            android:name="io.hecate.auth.keyfile.KeyFileProvider"
+            android:authorities="${applicationId}.keyfiles"
+            android:exported="false"/>
+        <provider
             android:name="io.hecate.auth.pcloud.PCloudDocumentsProvider"
             android:authorities="${applicationId}.pcloud"
             android:exported="true"

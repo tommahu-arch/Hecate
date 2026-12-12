@@ -52,6 +52,7 @@ private val ON_DEVICE_PROVIDERS = setOf(
     "com.android.externalstorage.documents", // Internal storage, SD card, USB drive
     "com.android.providers.downloads.documents",
     "com.android.providers.media.documents",
+    "io.hecate.auth.keyfiles", // Encrypted copies kept by the app
 )
 
 /**

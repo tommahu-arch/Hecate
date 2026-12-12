@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.settings
 
+import androidx.preference.EditTextPreference
+import android.text.InputType
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -211,6 +213,32 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             val deviceCredentialUnlockEnablePreference: TwoStatePreference? = findPreference(getString(R.string.device_credential_unlock_enable_key))
             val autoOpenPromptPreference: TwoStatePreference? = findPreference(getString(R.string.biometric_auto_open_prompt_key))
             val tempDeviceUnlockPreference: TwoStatePreference? = findPreference(getString(R.string.temp_device_unlock_enable_key))
+
+            val quickUnlockHoursPreference: EditTextPreference? = findPreference(getString(R.string.quick_unlock_hours_key))
+            quickUnlockHoursPreference?.setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER }
+            quickUnlockHoursPreference?.setOnPreferenceChangeListener { _, value ->
+                (value as String).toIntOrNull()?.let { it > 0 } == true
+            }
+            findPreference<ListPreference>(getString(R.string.quick_unlock_level_key))?.apply {
+                quickUnlockHoursPreference?.isEnabled = value != "standard"
+                setOnPreferenceChangeListener { _, level ->
+                    if (level == "standard") {
+                        // Weaker: only after confirmation
+                        AlertDialog.Builder(activity)
+                            .setMessage(R.string.quick_unlock_standard_warning)
+                            .setPositiveButton(android.R.string.ok) { _, _ ->
+                                value = "standard"
+                                quickUnlockHoursPreference?.isEnabled = false
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                        false
+                    } else {
+                        quickUnlockHoursPreference?.isEnabled = true
+                        true
+                    }
+                }
+            }
 
             val biometricUnlockSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 DeviceUnlockManager.biometricUnlockSupported(activity)

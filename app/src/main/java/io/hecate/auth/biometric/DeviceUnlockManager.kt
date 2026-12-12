@@ -160,20 +160,6 @@ class DeviceUnlockManager(private var appContext: Context) {
         return null
     }
 
-    /** Whether the key stays in the secure chip or processor area, out of reach of Android itself. */
-    private fun isHardwareBacked(key: SecretKey): Boolean {
-        val info = SecretKeyFactory.getInstance(key.algorithm, DEVICE_UNLOCK_KEYSTORE)
-            .getKeySpec(key, KeyInfo::class.java) as KeyInfo
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            info.securityLevel == KeyProperties.SECURITY_LEVEL_STRONGBOX
-                    || info.securityLevel == KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT
-                    || info.securityLevel == KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE
-        } else {
-            @Suppress("DEPRECATION")
-            info.isInsideSecureHardware
-        }
-    }
-
     @Synchronized fun initEncryptData(
         actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit
     ) {
@@ -411,6 +397,20 @@ class DeviceUnlockManager(private var appContext: Context) {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Unable to delete the former key", e)
+            }
+        }
+
+        /** Whether the key stays in the secure chip or processor area, out of reach of Android itself. */
+        fun isHardwareBacked(key: SecretKey): Boolean {
+            val info = SecretKeyFactory.getInstance(key.algorithm, "AndroidKeyStore")
+                .getKeySpec(key, KeyInfo::class.java) as KeyInfo
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                info.securityLevel == KeyProperties.SECURITY_LEVEL_STRONGBOX
+                        || info.securityLevel == KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT
+                        || info.securityLevel == KeyProperties.SECURITY_LEVEL_UNKNOWN_SECURE
+            } else {
+                @Suppress("DEPRECATION")
+                info.isInsideSecureHardware
             }
         }
 

@@ -830,5 +830,23 @@
     <string name="error_keyfile_not_on_device">A key file must stay on this device. Choose one in internal storage.</string>
     <string name="error_key_not_in_hardware">This device cannot keep the key in secure hardware: device unlock is not available.</string>
     <string name="full_credential_required">Password needed</string>
-    <string name="full_credential_required_explanation">Enter your password and key file. They are required after a restart and every 72 hours.</string>
+    <string name="full_credential_required_explanation">Enter your password and key file. They are required after a restart, and at the strict level after some hours.</string>
+    <string name="quick_unlock_level_title">Quick unlock level</string>
+    <string-array name="quick_unlock_level_entries">
+        <item>Strict: password again after a restart and after some hours</item>
+        <item>Standard: password again after a restart</item>
+    </string-array>
+    <string-array name="quick_unlock_level_values" translatable="false">
+        <item>strict</item>
+        <item>standard</item>
+    </string-array>
+    <string name="quick_unlock_hours_title">Hours before the password is asked again (strict)</string>
+    <string name="quick_unlock_standard_warning">Until the next restart, your fingerprint alone will open the database, however long that takes.</string>
+    <string name="keyfile_keep_title">Keep this key file in Hecate?</string>
+    <string name="keyfile_keep_message">Hecate keeps an encrypted copy and uses it for you. The copy is lost if Hecate is removed: keep the key file on a PC or a USB stick, never in a cloud. Delete the file on this device yourself once the database has opened.</string>
+    <string name="keyfile_keep">Keep</string>
+    <string name="keyfile_kept">Key file kept. Open the database once before deleting the original.</string>
+    <string name="keyfile_not_kept">The key file could not be kept.</string>
+    <string name="quick_unlock_level_key" translatable="false">quick_unlock_level_key</string>
+    <string name="quick_unlock_hours_key" translatable="false">quick_unlock_hours_key</string>
 </resources>

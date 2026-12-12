@@ -17,7 +17,8 @@
   You should have received a copy of the GNU General Public License
   along with KeePassDX.  If not, see <http://www.gnu.org/licenses/>.
 -->
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory
         android:title="@string/general">
         <Preference
@@ -39,6 +40,18 @@
             android:title="@string/biometric_auto_open_prompt_title"
             android:summary="@string/biometric_auto_open_prompt_summary"
             android:defaultValue="@bool/biometric_auto_open_prompt_default"/>
+        <ListPreference
+            android:key="@string/quick_unlock_level_key"
+            android:title="@string/quick_unlock_level_title"
+            android:entries="@array/quick_unlock_level_entries"
+            android:entryValues="@array/quick_unlock_level_values"
+            android:defaultValue="strict"
+            app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            android:key="@string/quick_unlock_hours_key"
+            android:title="@string/quick_unlock_hours_title"
+            android:defaultValue="72"
+            app:useSimpleSummaryProvider="true"/>
     </PreferenceCategory>
     <PreferenceCategory
         android:title="@string/content">

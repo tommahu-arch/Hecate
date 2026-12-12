@@ -1,26 +1,40 @@
 package io.hecate.auth.biometric
 
-import io.hecate.auth.biometric.QuickUnlockPolicy.MAX_AGE_MS
 import io.hecate.auth.biometric.QuickUnlockPolicy.Moment
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QuickUnlockPolicyTest {
 
     private val full = Moment(boot = 7, elapsed = 1000)
+    private val limit = QuickUnlockPolicy.maxAge("strict", null)!!
 
     @Test
     fun allowsWithinTheLimit() {
-        assertTrue(QuickUnlockPolicy.allows(full, Moment(7, 1000)))
-        assertTrue(QuickUnlockPolicy.allows(full, Moment(7, 999 + MAX_AGE_MS)))
+        assertTrue(QuickUnlockPolicy.allows(full, Moment(7, 1000), limit))
+        assertTrue(QuickUnlockPolicy.allows(full, Moment(7, 999 + limit), limit))
     }
 
     @Test
     fun requiresAFullUnlock() {
-        assertFalse(QuickUnlockPolicy.allows(null, Moment(7, 1000)))
-        assertFalse(QuickUnlockPolicy.allows(full, Moment(7, 1000 + MAX_AGE_MS)))
-        assertFalse(QuickUnlockPolicy.allows(full, Moment(8, 2000)))
-        assertFalse(QuickUnlockPolicy.allows(full, Moment(7, 500)))
+        assertFalse(QuickUnlockPolicy.allows(null, Moment(7, 1000), limit))
+        assertFalse(QuickUnlockPolicy.allows(full, Moment(7, 1000 + limit), limit))
+        assertFalse(QuickUnlockPolicy.allows(full, Moment(8, 2000), limit))
+        assertFalse(QuickUnlockPolicy.allows(full, Moment(7, 500), limit))
+    }
+
+    @Test
+    fun readsTheSettings() {
+        val hour = 60 * 60 * 1000L
+        assertEquals(72 * hour, QuickUnlockPolicy.maxAge(null, null))
+        assertEquals(12 * hour, QuickUnlockPolicy.maxAge("strict", "12"))
+        assertEquals(72 * hour, QuickUnlockPolicy.maxAge("strict", "0"))
+        assertEquals(72 * hour, QuickUnlockPolicy.maxAge("unknown", "abc"))
+        assertNull(QuickUnlockPolicy.maxAge("standard", "12"))
+        assertTrue(QuickUnlockPolicy.allows(full, Moment(7, Long.MAX_VALUE), null))
+        assertFalse(QuickUnlockPolicy.allows(full, Moment(8, 2000), null))
     }
 }
