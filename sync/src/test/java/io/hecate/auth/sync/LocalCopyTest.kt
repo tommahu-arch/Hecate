@@ -1,7 +1,9 @@
 package io.hecate.auth.sync
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -11,55 +13,68 @@ class LocalCopyTest {
     @get:Rule
     val temporary = TemporaryFolder()
 
-    private class FakeStore : RemoteStore {
-        var content = "abc"
-        var revision = "a9993e364706816aba3e25717850c26c9cd0d89d" // SHA-1 of abc
-        var offline = false
-        var downloads = 0
-
-        override fun list(folderId: Long) = emptyList<RemoteEntry>()
-        override fun folder(parentId: Long, name: String) = throw UnsupportedOperationException()
-        override fun put(folderId: Long, name: String, content: ByteArray) = throw UnsupportedOperationException()
-
-        override fun stat(fileId: Long): RemoteEntry {
-            if (offline) throw IOException("offline")
-            return RemoteEntry(fileId, "v.kdbx", false, revision = revision)
-        }
-
-        override fun get(fileId: Long): ByteArray {
-            downloads++
-            return content.toByteArray()
-        }
-    }
-
     private val store = FakeStore()
-    private fun copy() = LocalCopy(store, temporary.root)
+    private fun copy() = LocalCopy(temporary.root, 1)
 
     @Test
     fun downloadsOnlyWhenTheRevisionChanges() {
-        assertEquals("abc", copy().refresh(1).readText())
-        copy().refresh(1)
+        assertEquals("v1", copy().refresh(store).readText())
+        copy().refresh(store)
         assertEquals(1, store.downloads)
+        store.content = "v2"
+        assertEquals("v2", copy().refresh(store).readText())
     }
 
     @Test
-    fun servesTheCopyWhenOffline() {
-        copy().refresh(1)
+    fun servesTheCopyWhenOfflineAndSaysSo() {
+        copy().refresh(store)
         store.offline = true
-        assertEquals("abc", copy().refresh(1).readText())
+        val copy = copy()
+        assertEquals("v1", copy.refresh(store).readText())
+        assertTrue(copy.stale)
     }
 
     @Test
     fun failsWhenOfflineWithoutACopy() {
         store.offline = true
-        assertThrows(IOException::class.java) { copy().refresh(1) }
+        assertThrows(IOException::class.java) { copy().refresh(store) }
     }
 
     @Test
     fun keepsThePreviousCopyOnABadDownload() {
-        copy().refresh(1)
-        store.revision = "0000"
-        store.content = "corrupt"
-        assertEquals("abc", copy().refresh(1).readText())
+        copy().refresh(store)
+        store.content = "v2"
+        store.corruptDownloads = true
+        assertEquals("v1", copy().refresh(store).readText())
+    }
+
+    @Test
+    fun neverOverwritesChangesNotUploaded() {
+        copy().refresh(store)
+        copy().write { it.writeText("local") }
+        store.content = "v2"
+        assertEquals("local", copy().refresh(store).readText())
+    }
+
+    @Test
+    fun aFailedWriteChangesNothing() {
+        copy().refresh(store)
+        assertThrows(IOException::class.java) {
+            copy().write {
+                it.writeText("half")
+                throw IOException("disk full")
+            }
+        }
+        assertEquals("v1", copy().file.readText())
+        assertFalse(copy().dirty)
+    }
+
+    @Test
+    fun keepsAFewBackups() {
+        repeat(8) { number -> copy().write { it.writeText("v$number") } }
+        assertEquals("v7", copy().file.readText())
+        assertEquals("v6", copy().backup(1).readText())
+        assertEquals("v2", copy().backup(LocalCopy.BACKUPS).readText())
+        assertEquals(1 + LocalCopy.BACKUPS, temporary.root.listFiles()!!.count { !it.name.endsWith(".base") })
     }
 }

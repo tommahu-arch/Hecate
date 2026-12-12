@@ -21,6 +21,7 @@ package io.hecate.auth.database.action
 
 import android.content.Context
 import android.net.Uri
+import io.hecate.auth.pcloud.PCloudSync
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.MainCredential
 import io.hecate.auth.database.element.MasterCredential
@@ -63,16 +64,20 @@ open class SaveDatabaseRunnable(
             try {
                 val contentResolver = context.contentResolver
                 mMasterCredential = mainCredential?.toMasterCredential(contentResolver)
-                // Build temp database file to avoid file corruption if error
-                database.saveData(
-                    cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
-                    databaseOutputStream = {
-                        contentResolver.getUriOutputStream(databaseCopyUri ?: database.fileUri)
-                    },
-                    masterCredential = mMasterCredential,
-                    challengeResponseRetriever = cachingRetriever,
-                    limits = context.getLimits()
-                )
+                if (databaseCopyUri == null && PCloudSync.applies(database.fileUri)) {
+                    PCloudSync.save(context, database, mMasterCredential, cachingRetriever, progressTaskUpdater)
+                } else {
+                    // Build temp database file to avoid file corruption if error
+                    database.saveData(
+                        cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
+                        databaseOutputStream = {
+                            contentResolver.getUriOutputStream(databaseCopyUri ?: database.fileUri)
+                        },
+                        masterCredential = mMasterCredential,
+                        challengeResponseRetriever = cachingRetriever,
+                        limits = context.getLimits()
+                    )
+                }
                 // Indicate data was saved only if it's not a new location
                 if (databaseCopyUri == null) {
                     database.indicateUpToDateData()

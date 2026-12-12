@@ -20,6 +20,7 @@
 package io.hecate.auth.database.action
 
 import android.content.Context
+import io.hecate.auth.pcloud.PCloudSync
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.exception.UnknownDatabaseLocationException
 import io.hecate.auth.tasks.ActionRunnable
@@ -51,6 +52,7 @@ class ReloadDatabaseRunnable(
                 )
                 wasReloaded = true
                 indicateUpToDateData()
+                PCloudSync.opened(context, fileUri)
             }
         } catch (e: Exception) {
             setError(e)

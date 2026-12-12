@@ -5,7 +5,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import io.hecate.auth.pcloud.PCloudDocumentsProvider
 import io.hecate.auth.app.App
 import io.hecate.auth.app.database.FileDatabaseHistoryAction
 import io.hecate.auth.credentialprovider.SpecialMode
@@ -96,11 +95,9 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
     ) {
         databaseFileUri?.let { databaseUri ->
             mFileDatabaseHistoryAction?.getDatabaseFile(databaseUri) { databaseFile ->
-                // Force read only if the file does not exist or cannot be written
+                // Force read only if the file does not exist
                 val databaseFileExists = databaseFile?.databaseFileExists ?: false
-                // pCloud files cannot be written yet
                 mForceReadOnly = !databaseFileExists
-                        || PCloudDocumentsProvider.isPCloud(databaseUri)
                 mForceWrite = specialMode == SpecialMode.REGISTRATION
 
                 // Restore read-only state

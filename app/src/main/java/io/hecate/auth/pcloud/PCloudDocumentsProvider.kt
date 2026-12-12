@@ -24,7 +24,8 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 
 /**
- * The Hecate folder of pCloud, in the system file picker. Read only for now.
+ * The Hecate folder of pCloud, in the system file picker. Read only through this provider: the app saves an open
+ * database with [PCloudSync], which can merge the remote changes first.
  * Document ids carry the pCloud id, so a file renamed or moved elsewhere keeps its reference.
  */
 @RequiresApi(Build.VERSION_CODES.N)
@@ -43,7 +44,7 @@ class PCloudDocumentsProvider : DocumentsProvider() {
                 .add(Root.COLUMN_TITLE, requireContext().getString(R.string.pcloud))
                 .add(Root.COLUMN_SUMMARY, requireContext().getString(R.string.app_name))
                 .add(Root.COLUMN_ICON, R.mipmap.ic_launcher)
-                .add(Root.COLUMN_FLAGS, 0)
+                .add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_CREATE)
         }
         return cursor
     }
@@ -80,15 +81,43 @@ class PCloudDocumentsProvider : DocumentsProvider() {
         return cursor
     }
 
+    /**
+     * Makes a placeholder for a new vault, filled when the database is first saved. Key file names are refused,
+     * ".kdbx" is added to other names which lack it, and an existing file is never replaced.
+     */
+    override fun createDocument(parentDocumentId: String, mimeType: String, displayName: String): String {
+        if (mimeType == Document.MIME_TYPE_DIR
+            || KEY_FILE_EXTENSIONS.any { displayName.endsWith(it, ignoreCase = true) }) {
+            throw FileNotFoundException("Only vaults can be created in pCloud")
+        }
+        val entry = online { store ->
+            val folder = if (parentDocumentId == ROOT_ID) vaultFolder(store) else parse(parentDocumentId)
+            val names = store.list(folder).map { it.name.lowercase() }.toSet()
+            val base = if (displayName.endsWith(".kdbx", ignoreCase = true))
+                displayName.dropLast(".kdbx".length) else displayName
+            var name = "$base.kdbx"
+            var number = 1
+            while (name.lowercase() in names) name = "$base (${number++}).kdbx"
+            // One byte: pCloud never answers an empty upload
+            store.put(folder, name, ByteArray(1))
+        }
+        remember(entry)
+        return documentId(entry)
+    }
+
     override fun openDocument(
         documentId: String,
         mode: String,
         signal: CancellationSignal?
     ): ParcelFileDescriptor {
-        if (mode != "r") throw FileNotFoundException("pCloud files are read only for now")
+        if (mode != "r") throw FileNotFoundException("pCloud files are only written by saving an open database")
         val id = parse(documentId)
-        val copy = online { LocalCopy(it, directory(requireContext())).refresh(id) }
-        return ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)
+        val copy = localCopy(requireContext(), id)
+        val file = online { copy.refresh(it) }
+        if (copy.stale) {
+            PCloudSync.toast(requireContext(), requireContext().getString(R.string.pcloud_offline_copy))
+        }
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     /** Runs [block] on a thread where the network is allowed, whoever the caller is. */
@@ -108,7 +137,7 @@ class PCloudDocumentsProvider : DocumentsProvider() {
             .add(Document.COLUMN_DISPLAY_NAME, name)
             .add(Document.COLUMN_MIME_TYPE, if (folder) Document.MIME_TYPE_DIR else "application/octet-stream")
             .add(Document.COLUMN_SIZE, size)
-            .add(Document.COLUMN_FLAGS, 0)
+            .add(Document.COLUMN_FLAGS, if (folder) Document.FLAG_DIR_SUPPORTS_CREATE else 0)
     }
 
     private fun documentId(entry: RemoteEntry) = (if (entry.isFolder) "d" else "f") + entry.id
@@ -133,6 +162,7 @@ class PCloudDocumentsProvider : DocumentsProvider() {
         const val AUTHORITY = BuildConfig.APPLICATION_ID + ".pcloud"
         private const val ROOT_ID = "root"
         private const val FOLDER_NAME = "Hecate"
+        private val KEY_FILE_EXTENSIONS = listOf(".key", ".keyx")
 
         private val ROOT_COLUMNS = arrayOf(
             Root.COLUMN_ROOT_ID, Root.COLUMN_DOCUMENT_ID, Root.COLUMN_TITLE,
@@ -157,17 +187,32 @@ class PCloudDocumentsProvider : DocumentsProvider() {
         private fun metadata(context: Context) =
             context.getSharedPreferences("pcloud_files", Context.MODE_PRIVATE)
 
-        private fun directory(context: Context) = File(context.noBackupFilesDir, "pcloud")
+        // Not in noBackupFilesDir: the app empties that one each time a database is closed. Backup is off.
+        private fun directory(context: Context) = File(context.filesDir, "pcloud")
 
         /** Tells the file picker that the sign in state changed. */
         fun rootsChanged(context: Context) {
             context.contentResolver.notifyChange(DocumentsContract.buildRootsUri(AUTHORITY), null)
         }
 
-        /** Removes everything kept from the account. */
+        fun localCopy(context: Context, fileId: Long) = LocalCopy(directory(context), fileId)
+
+        fun updateSize(context: Context, fileId: Long, size: Long) {
+            val preferences = metadata(context)
+            val parts = preferences.getString(fileId.toString(), null)?.split('/', limit = 3)
+            if (parts?.size == 3) {
+                preferences.edit { putString(fileId.toString(), "${parts[0]}/$size/${parts[2]}") }
+            }
+        }
+
+        /** Removes what was kept from the account, except changes not uploaded yet. */
         fun forget(context: Context) {
-            directory(context).deleteRecursively()
-            metadata(context).edit { clear() }
+            val files = directory(context).listFiles().orEmpty()
+            val unsent = files.mapNotNull { it.name.toLongOrNull() }
+                .filter { localCopy(context, it).dirty }
+                .map { it.toString() }
+            files.filterNot { it.name.substringBefore('.') in unsent }.forEach { it.delete() }
+            if (unsent.isEmpty()) metadata(context).edit { clear() }
         }
     }
 }

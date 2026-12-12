@@ -7,6 +7,7 @@ data class RemoteEntry(
     val isFolder: Boolean,
     val size: Long = 0,
     val revision: String? = null,
+    val parentId: Long = 0,
 )
 
 /** Files are referred to by id, so that moving or renaming them elsewhere does not break the reference. */

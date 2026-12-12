@@ -54,6 +54,7 @@ class PCloudStore(private val access: PCloudAccess, private val http: Http = Url
             name = json.getString("name"),
             isFolder = folder,
             size = json.optLong("size", 0),
+            parentId = json.optLong("parentfolderid", 0),
         )
     }
 

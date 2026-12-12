@@ -21,6 +21,8 @@ package io.hecate.auth.database.action
 
 import android.content.Context
 import android.net.Uri
+import io.hecate.auth.R
+import io.hecate.auth.pcloud.PCloudSync
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.MainCredential
 import io.hecate.auth.database.element.MasterCredential
@@ -78,6 +80,20 @@ class LoadDatabaseRunnable(
 
         if (!result.isSuccess) {
             mDatabase.clearAndClose(binaryDir)
+        } else if (PCloudSync.applies(mDatabaseUri)) {
+            syncOnUnlock()
+        }
+    }
+
+    /** Uploads what was saved on the tablet only. The database stays open if that fails. */
+    private fun syncOnUnlock() {
+        try {
+            PCloudSync.opened(context, mDatabaseUri)
+            if (!mReadonly && PCloudSync.pending(context, mDatabaseUri)) {
+                PCloudSync.save(context, mDatabase, null, mChallengeResponseRetriever, progressTaskUpdater)
+            }
+        } catch (e: Exception) {
+            PCloudSync.toast(context, context.getString(R.string.pcloud_not_uploaded, e.message))
         }
     }
 
