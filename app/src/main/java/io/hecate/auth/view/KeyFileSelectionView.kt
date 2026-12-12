@@ -59,7 +59,7 @@ class KeyFileSelectionView @JvmOverloads constructor(context: Context,
             if (value?.isForbiddenKeyFileLocation() == true) {
                 mUri = null
                 keyFileNameView.text = ""
-                error = context.getString(R.string.error_keyfile_in_pcloud)
+                error = context.getString(R.string.error_keyfile_not_on_device)
                 return
             }
             error = null

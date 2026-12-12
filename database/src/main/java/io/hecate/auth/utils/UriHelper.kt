@@ -47,8 +47,22 @@ fun String.decodeUri(): String {
     return Uri.decode(this) ?: ""
 }
 
-/** A key file must never be stored in pCloud, next to the database it protects. */
-fun Uri.isForbiddenKeyFileLocation(): Boolean = authority?.contains("pcloud", ignoreCase = true) == true
+/** The providers of Android itself which only reach storage attached to the device. */
+private val ON_DEVICE_PROVIDERS = setOf(
+    "com.android.externalstorage.documents", // Internal storage, SD card, USB drive
+    "com.android.providers.downloads.documents",
+    "com.android.providers.media.documents",
+)
+
+/**
+ * A key file must never be in a cloud, only the database is. Any app can offer a cloud as storage, so only the
+ * known on-device locations are accepted.
+ */
+fun Uri.isForbiddenKeyFileLocation(): Boolean = when (scheme) {
+    "file" -> false
+    "content" -> authority !in ON_DEVICE_PROVIDERS
+    else -> true
+}
 
 fun Context.getBinaryDir(): File {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

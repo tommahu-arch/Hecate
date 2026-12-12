@@ -93,7 +93,7 @@ data class MainCredential(
     private fun getKeyFileData(contentResolver: ContentResolver,
                                keyFileUri: Uri): ByteArray? {
         if (keyFileUri.isForbiddenKeyFileLocation()) {
-            throw IOException("A key file cannot be read from pCloud")
+            throw IOException("A key file is only read from the storage of the device")
         }
         contentResolver.getUriInputStream(keyFileUri)?.use { keyFileInputStream ->
             return keyFileInputStream.readBytes()

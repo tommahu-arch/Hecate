@@ -827,5 +827,5 @@
     <string name="pcloud_merged">Changes from pCloud were merged.</string>
     <string name="pcloud_not_uploaded">Saved on this tablet, not uploaded to pCloud: %1$s</string>
     <string name="pcloud_offline_copy">pCloud cannot be reached: opening the copy kept on this tablet.</string>
-    <string name="error_keyfile_in_pcloud">A key file must not be stored in pCloud. Choose one in internal storage.</string>
+    <string name="error_keyfile_not_on_device">A key file must stay on this device. Choose one in internal storage.</string>
 </resources>
