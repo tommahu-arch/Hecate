@@ -43,7 +43,7 @@
                 android:layout_height="match_parent" />
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-        <com.kunzisoft.keepass.view.ToolbarAction
+        <io.hecate.auth.view.ToolbarAction
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

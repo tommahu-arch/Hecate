@@ -36,7 +36,7 @@
             android:defaultValue="@string/list_style_brightness_follow_system"
             android:entries="@array/list_style_brightness_names"
             android:entryValues="@array/list_style_brightness_values" />
-        <com.kunzisoft.keepass.settings.preference.IconPackListPreference
+        <io.hecate.auth.settings.preference.IconPackListPreference
             android:key="@string/setting_icon_pack_choose_key"
             android:title="@string/icon_pack_choose_title"
             android:summary="@string/icon_pack_choose_summary" />

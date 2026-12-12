@@ -10,21 +10,21 @@ ksp {
 }
 
 android {
-    namespace = "com.kunzisoft.keepass"
+    namespace = "io.hecate.auth"
     compileSdk = 36
 
     val gmsPackage = "com.google.android.gms"
     val credManagerPackage = "com.android.credentialmanager"
 
     defaultConfig {
-        applicationId = "com.kunzisoft.keepass"
+        applicationId = "io.hecate.auth"
         minSdk = 19
         targetSdk = 36
         versionCode = 46001
         versionName = "4.6.0"
         multiDexEnabled = true
 
-        testApplicationId = "com.kunzisoft.keepass.tests"
+        testApplicationId = "io.hecate.auth.tests"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "GOOGLE_PLAY_SERVICES_PACKAGE", "\"$gmsPackage\"")

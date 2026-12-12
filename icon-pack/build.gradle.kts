@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kunzisoft.keepass.icon"
+    namespace = "io.hecate.auth.icon"
     compileSdk = 36
 
     defaultConfig {

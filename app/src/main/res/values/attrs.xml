@@ -62,7 +62,7 @@
         <attr name="shadowRadius" format="float" />
     </declare-styleable>
     <declare-styleable name="KeyboardViewPreviewState">
-        <!-- State for {@link com.kunzisoft.keepass.magikeyboard.KeyboardView KeyboardView}
+        <!-- State for {@link io.hecate.auth.magikeyboard.KeyboardView KeyboardView}
                 key preview background. -->
         <attr name="state_long_pressable" format="boolean" />
     </declare-styleable>

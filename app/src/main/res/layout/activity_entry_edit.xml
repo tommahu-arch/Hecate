@@ -34,7 +34,7 @@
         android:layout_height="match_parent"
         android:background="?android:attr/windowBackground">
 
-        <com.kunzisoft.keepass.view.ToolbarSpecial
+        <io.hecate.auth.view.ToolbarSpecial
             android:id="@+id/special_mode_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
                         app:layout_constraintTop_toTopOf="parent" />
                     <androidx.fragment.app.FragmentContainerView
                         android:id="@+id/entry_edit_content"
-                        android:name="com.kunzisoft.keepass.activities.fragments.EntryEditFragment"
+                        android:name="io.hecate.auth.activities.fragments.EntryEditFragment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         app:layout_constraintWidth_percent="@dimen/content_percent"
@@ -78,7 +78,7 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.core.widget.NestedScrollView>
 
-            <com.kunzisoft.keepass.view.ToolbarAction
+            <io.hecate.auth.view.ToolbarAction
                 android:id="@+id/entry_edit_bottom_bar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

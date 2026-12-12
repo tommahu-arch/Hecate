@@ -62,7 +62,7 @@
 				android:maxLines="3"
 				android:hint="@string/entry_notes"/>
 		</com.google.android.material.textfield.TextInputLayout>
-		<com.kunzisoft.keepass.view.DateTimeEditFieldView
+		<io.hecate.auth.view.DateTimeEditFieldView
 			android:id="@+id/group_edit_expiration"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content" />
@@ -72,7 +72,7 @@
 			android:hint="@string/searchable"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content">
-			<com.kunzisoft.keepass.view.InheritedCompletionView
+			<io.hecate.auth.view.InheritedCompletionView
 				android:id="@+id/group_edit_searchable"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
@@ -91,7 +91,7 @@
 				android:hint="@string/auto_type"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content">
-				<com.kunzisoft.keepass.view.InheritedCompletionView
+				<io.hecate.auth.view.InheritedCompletionView
 					android:id="@+id/group_edit_auto_type_inherited"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
@@ -117,7 +117,7 @@
 			android:layout_height="wrap_content"
 			android:hint="@string/tags"
 			style="@style/KeepassDXStyle.TextInputLayout.ExposedMenu">
-			<com.kunzisoft.keepass.view.TagsCompletionView
+			<io.hecate.auth.view.TagsCompletionView
 				android:id="@+id/group_tags_completion_view"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"

@@ -94,7 +94,7 @@
 				style="@style/KeepassDXStyle.TextAppearance.TextNode" />
 
 			<!-- Expiration -->
-			<com.kunzisoft.keepass.view.DateTimeFieldView
+			<io.hecate.auth.view.DateTimeFieldView
 				android:id="@+id/group_expiration"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content" />

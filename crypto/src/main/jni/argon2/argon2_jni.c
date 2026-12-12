@@ -100,7 +100,7 @@ void throwExceptionF(JNIEnv *env, jclass exception, const char *format, ...) {
 #define ARGON2_HASHLEN 32
 
 JNIEXPORT jbyteArray
-JNICALL Java_com_kunzisoft_encrypt_argon2_NativeArgon2KeyTransformer_nTransformKey(JNIEnv *env,
+JNICALL Java_io_hecate_auth_encrypt_argon2_NativeArgon2KeyTransformer_nTransformKey(JNIEnv *env,
    jobject this, jint type, jbyteArray password, jbyteArray salt, jint parallelism, jint memory,
    jint iterations, jbyteArray secretKey, jbyteArray associatedData, jint version) {
 

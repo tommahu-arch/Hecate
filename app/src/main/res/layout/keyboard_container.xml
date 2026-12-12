@@ -62,7 +62,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="4dp"
             android:textSize="12sp"
-            tools:text="com.kunzisoft.keepass"
+            tools:text="io.hecate.auth"
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="@color/white"/>
@@ -160,7 +160,7 @@
             tools:listitem="@layout/item_keyboard_entry"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
     </LinearLayout>
-    <com.kunzisoft.keepass.credentialprovider.magikeyboard.KeyboardView
+    <io.hecate.auth.credentialprovider.magikeyboard.KeyboardView
         android:id="@+id/magikeyboard_view"
         style="@style/KeepassDXStyle.Keyboard"
         android:layout_width="match_parent"

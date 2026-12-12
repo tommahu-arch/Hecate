@@ -33,7 +33,7 @@
         android:layout_height="match_parent"
         android:background="?android:attr/windowBackground">
 
-        <com.kunzisoft.keepass.view.ToolbarSpecial
+        <io.hecate.auth.view.ToolbarSpecial
             android:id="@+id/special_mode_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

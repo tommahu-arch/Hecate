@@ -31,7 +31,7 @@
             android:summary="@string/keyboard_notification_entry_clear_close_summary"
             android:dependency="@string/keyboard_notification_entry_key"
             android:defaultValue="@bool/keyboard_notification_entry_clear_close_default"/>
-        <com.kunzisoft.keepass.settings.preference.DurationDialogPreference
+        <io.hecate.auth.settings.preference.DurationDialogPreference
             android:key="@string/keyboard_entry_timeout_key"
             android:title="@string/keyboard_entry_timeout_title"
             android:summary="@string/keyboard_entry_timeout_summary"

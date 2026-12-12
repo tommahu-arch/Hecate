@@ -20,5 +20,5 @@
 <full-backup-content>
     <include domain="sharedpref" path="."/>
     <include domain="database" path="."/>
-    <exclude domain="database" path="com.kunzisoft.keepass.database"/>
+    <exclude domain="database" path="io.hecate.auth.database"/>
 </full-backup-content>

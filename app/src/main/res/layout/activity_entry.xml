@@ -131,7 +131,7 @@
 
                     <androidx.fragment.app.FragmentContainerView
                         android:id="@+id/entry_content"
-                        android:name="com.kunzisoft.keepass.activities.fragments.EntryFragment"
+                        android:name="io.hecate.auth.activities.fragments.EntryFragment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         app:layout_constraintWidth_percent="@dimen/content_percent"

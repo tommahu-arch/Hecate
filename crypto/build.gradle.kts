@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kunzisoft.encrypt"
+    namespace = "io.hecate.auth.encrypt"
     compileSdk = 36
     ndkVersion = "25.2.9519653"
 

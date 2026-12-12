@@ -30,7 +30,7 @@
 		android:layout_height="match_parent"
 		android:orientation="vertical">
 
-		<com.kunzisoft.keepass.view.TemplateView
+		<io.hecate.auth.view.TemplateView
 			android:id="@+id/entry_template"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content" />
@@ -176,7 +176,7 @@
 
 		<androidx.fragment.app.FragmentContainerView
 			android:id="@+id/entry_history"
-			android:name="com.kunzisoft.keepass.activities.fragments.EntryHistoryFragment"
+			android:name="io.hecate.auth.activities.fragments.EntryHistoryFragment"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content" />
 	</LinearLayout>

@@ -101,14 +101,14 @@
 		android:layout_height="wrap_content"
 		android:orientation="vertical" />
 
-	<com.kunzisoft.keepass.view.SectionView
+	<io.hecate.auth.view.SectionView
 		android:id="@+id/not_referenced_fields_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		style="?attr/cardViewStyle"
 		android:layout_marginBottom="@dimen/card_view_margin_vertical"/>
 
-	<com.kunzisoft.keepass.view.SectionView
+	<io.hecate.auth.view.SectionView
 		android:id="@+id/custom_fields_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"

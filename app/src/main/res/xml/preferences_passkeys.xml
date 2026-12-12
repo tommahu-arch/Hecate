@@ -60,7 +60,7 @@
             android:title="@string/passkeys_default_group_creation_title"
             android:summary="@string/passkeys_default_group_creation_summary"
             android:enabled="false"/>
-        <com.kunzisoft.keepass.settings.preference.DialogListExplanationPreference
+        <io.hecate.auth.settings.preference.DialogListExplanationPreference
             android:key="@string/passkeys_group_creation_key"
             android:persistent="false"
             android:title="@string/passkeys_default_group_creation_title"

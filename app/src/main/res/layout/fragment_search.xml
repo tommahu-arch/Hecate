@@ -101,7 +101,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <com.kunzisoft.keepass.view.SearchFiltersView
+            <io.hecate.auth.view.SearchFiltersView
                 android:id="@+id/search_filters"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

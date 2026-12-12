@@ -73,7 +73,7 @@
     <PreferenceCategory
         android:title="@string/lock">
 
-        <com.kunzisoft.keepass.settings.preference.DurationDialogPreference
+        <io.hecate.auth.settings.preference.DurationDialogPreference
             android:key="@string/app_timeout_key"
             android:title="@string/app_timeout"
             android:summary="@string/app_timeout_summary"

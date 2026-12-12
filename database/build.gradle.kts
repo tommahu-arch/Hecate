@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kunzisoft.keepass.database"
+    namespace = "io.hecate.auth.database"
     compileSdk = 36
 
     defaultConfig {

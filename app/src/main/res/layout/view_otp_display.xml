@@ -17,7 +17,7 @@
     <FrameLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content">
-        <com.kunzisoft.keepass.view.OtpProgressView
+        <io.hecate.auth.view.OtpProgressView
             android:id="@+id/otp_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -47,7 +47,7 @@
             android:title="@string/temp_device_unlock_enable_title"
             android:summary="@string/temp_device_unlock_enable_summary"
             android:defaultValue="@bool/temp_device_unlock_enable_default"/>
-        <com.kunzisoft.keepass.settings.preference.DurationDialogPreference
+        <io.hecate.auth.settings.preference.DurationDialogPreference
             android:key="@string/temp_device_unlock_timeout_key"
             android:title="@string/temp_device_unlock_timeout_title"
             android:summary="@string/temp_device_unlock_timeout_summary"

@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:settingsSubtitle="@string/credential_provider_service_subtitle"
-    android:settingsActivity="com.kunzisoft.keepass.settings.PasskeysSettingsActivity"
+    android:settingsActivity="io.hecate.auth.settings.PasskeysSettingsActivity"
     tools:targetApi="34">
     <capabilities>
         <capability name="android.credentials.TYPE_PASSWORD_CREDENTIAL" />

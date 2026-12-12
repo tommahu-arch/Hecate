@@ -25,7 +25,7 @@
 	android:layout_height="wrap_content"
 	android:orientation="vertical">
 
-	<com.kunzisoft.keepass.view.TemplateEditView
+	<io.hecate.auth.view.TemplateEditView
 		android:id="@+id/template_view"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"/>
@@ -70,7 +70,7 @@
 			android:layout_margin="@dimen/card_view_padding"
 			android:hint="@string/tags"
 			style="@style/KeepassDXStyle.TextInputLayout.ExposedMenu">
-			<com.kunzisoft.keepass.view.TagsCompletionView
+			<io.hecate.auth.view.TagsCompletionView
 				android:id="@+id/entry_tags_completion_view"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"

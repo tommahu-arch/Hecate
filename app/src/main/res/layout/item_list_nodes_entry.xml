@@ -124,7 +124,7 @@
             app:layout_constraintBottom_toTopOf="@+id/node_path"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <com.kunzisoft.keepass.view.OtpDisplayView
+            <io.hecate.auth.view.OtpDisplayView
                 android:id="@+id/node_otp_display"
                 style="@style/KeepassDXStyle.Selectable.Item"
                 android:layout_width="wrap_content"
