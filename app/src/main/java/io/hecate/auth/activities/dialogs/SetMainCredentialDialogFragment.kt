@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.activities.dialogs
 
+import io.hecate.auth.utils.isForbiddenKeyFileLocation
+import io.hecate.auth.activities.helpers.ExternalFileHelper.registerCreateFile
 import android.app.Dialog
 import android.content.DialogInterface
 import android.net.Uri
@@ -40,7 +42,6 @@ import com.google.android.material.textfield.TextInputLayout
 import io.hecate.auth.R
 import io.hecate.auth.activities.helpers.ExternalFileHelper
 import io.hecate.auth.activities.helpers.ExternalFileHelper.createFile
-import io.hecate.auth.activities.helpers.ExternalFileHelper.registerCreateDatabaseFile
 import io.hecate.auth.activities.helpers.ExternalFileHelper.registerOpenFile
 import io.hecate.auth.activities.helpers.ExternalFileHelper.setOpenFileClickListener
 import io.hecate.auth.credentialprovider.activity.HardwareKeyActivity
@@ -76,15 +77,18 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
     private lateinit var hardwareKeyCheckBox: CompoundButton
     private lateinit var hardwareKeySelectionView: HardwareKeySelectionView
 
-    private var createKeyFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
+    private var createKeyFileResultLauncher: ActivityResultLauncher<String> = registerCreateFile(
+        initialUri = ExternalFileHelper.internalStorage
+    ) { uri ->
         uri?.let { uri ->
-            createKeyFile(uri)
+            // Nothing is written where a key file is not allowed
+            if (!uri.isForbiddenKeyFileLocation()) createKeyFile(uri)
             keyFileSelectionView.error = null
             keyFileCheckBox.isChecked = true
             keyFileSelectionView.uri = uri
         }
     }
-    private var openKeyFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
+    private var openKeyFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile(ExternalFileHelper.internalStorage) { uri ->
         uri?.let { uri ->
             uri.getDocumentFile(requireContext())?.length()?.let { lengthFile ->
                 keyFileSelectionView.error = null

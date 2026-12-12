@@ -18,6 +18,8 @@
  */
 package io.hecate.auth.database
 
+import java.io.IOException
+import io.hecate.auth.utils.isForbiddenKeyFileLocation
 import android.content.ContentResolver
 import android.net.Uri
 import android.os.Parcel
@@ -90,6 +92,9 @@ data class MainCredential(
 
     private fun getKeyFileData(contentResolver: ContentResolver,
                                keyFileUri: Uri): ByteArray? {
+        if (keyFileUri.isForbiddenKeyFileLocation()) {
+            throw IOException("A key file cannot be read from pCloud")
+        }
         contentResolver.getUriInputStream(keyFileUri)?.use { keyFileInputStream ->
             return keyFileInputStream.readBytes()
         }

@@ -47,6 +47,9 @@ fun String.decodeUri(): String {
     return Uri.decode(this) ?: ""
 }
 
+/** A key file must never be stored in pCloud, next to the database it protects. */
+fun Uri.isForbiddenKeyFileLocation(): Boolean = authority?.contains("pcloud", ignoreCase = true) == true
+
 fun Context.getBinaryDir(): File {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
         this.applicationContext.noBackupFilesDir

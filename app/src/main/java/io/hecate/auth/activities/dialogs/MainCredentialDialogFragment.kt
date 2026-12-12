@@ -40,7 +40,7 @@ class MainCredentialDialogFragment : DatabaseDialogFragment() {
 
     private var mainCredentialView: MainCredentialView? = null
 
-    private var openKeyFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
+    private var openKeyFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile(ExternalFileHelper.internalStorage) { uri ->
         uri?.let {
             mainCredentialView?.populateKeyFileView(uri)
         }

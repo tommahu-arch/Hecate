@@ -1,5 +1,6 @@
 package io.hecate.auth.view
 
+import io.hecate.auth.utils.isForbiddenKeyFileLocation
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -55,6 +56,13 @@ class KeyFileSelectionView @JvmOverloads constructor(context: Context,
             return mUri
         }
         set(value) {
+            if (value?.isForbiddenKeyFileLocation() == true) {
+                mUri = null
+                keyFileNameView.text = ""
+                error = context.getString(R.string.error_keyfile_in_pcloud)
+                return
+            }
+            error = null
             mUri = value
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 value?.let { keyFileUri ->

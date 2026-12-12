@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.activities.helpers
 
+import android.provider.DocumentsContract
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -39,6 +40,10 @@ import org.joda.time.LocalDateTime
 object ExternalFileHelper {
 
     private const val TAG = "OpenFileHelper"
+
+    /** Where key file pickers start: the internal storage of the device. */
+    val internalStorage: Uri
+        get() = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:")
     private const val BROWSER_DIALOG_TAG = "io.hecate.auth.dialog.browser"
 
     private const val DEFAULT_FILE_TYPE = "application/octet-stream"
@@ -51,6 +56,7 @@ object ExternalFileHelper {
     // TODO Not yet available typealias CreateFileResultLauncher = ActivityResultLauncher<String>
 
     fun FragmentActivity.registerOpenFile(
+        initialUri: Uri? = null,
         onFileSelected: ((uri: Uri?) -> Unit)?
     ): OpenFileResultLauncher {
         val resultCallback = ActivityResultCallback<Uri?> { result ->
@@ -59,17 +65,18 @@ object ExternalFileHelper {
         }
         return OpenFileResultLauncher(
             getContent = this.registerForActivityResult(
-                GetContent(),
+                GetContent(initialUri),
                 resultCallback
             ),
             openDocument = this.registerForActivityResult(
-                OpenDocument(),
+                OpenDocument(initialUri),
                 resultCallback
             )
         )
     }
 
     fun Fragment.registerOpenFile(
+        initialUri: Uri? = null,
         onFileSelected: ((uri: Uri?) -> Unit)?
     ): OpenFileResultLauncher {
         val resultCallback = ActivityResultCallback<Uri?> { result ->
@@ -78,11 +85,11 @@ object ExternalFileHelper {
         }
         return OpenFileResultLauncher(
             getContent = this.registerForActivityResult(
-                GetContent(),
+                GetContent(initialUri),
                 resultCallback
             ),
             openDocument = this.registerForActivityResult(
-                OpenDocument(),
+                OpenDocument(initialUri),
                 resultCallback
             )
         )
@@ -90,10 +97,11 @@ object ExternalFileHelper {
 
     fun FragmentActivity.registerCreateFile(
         typeString: String = DEFAULT_FILE_TYPE,
+        initialUri: Uri? = null,
         onFileCreated: (fileCreated: Uri?)->Unit
     ): ActivityResultLauncher<String> {
         return this.registerForActivityResult(
-            CreateDocument(typeString)
+            CreateDocument(typeString, initialUri)
         ) { result ->
             onFileCreated.invoke(result)
         }
@@ -101,10 +109,11 @@ object ExternalFileHelper {
 
     fun Fragment.registerCreateFile(
         typeString: String = DEFAULT_FILE_TYPE,
+        initialUri: Uri? = null,
         onFileCreated: (fileCreated: Uri?)->Unit
     ): ActivityResultLauncher<String> {
         return this.registerForActivityResult(
-            CreateDocument(typeString)
+            CreateDocument(typeString, initialUri)
         ) { result ->
             onFileCreated.invoke(result)
         }
@@ -113,13 +122,13 @@ object ExternalFileHelper {
     fun FragmentActivity.registerCreateDatabaseFile(
         onFileCreated: (fileCreated: Uri?)->Unit
     ): ActivityResultLauncher<String> {
-        return registerCreateFile(KEEPASS_FILE_TYPE, onFileCreated)
+        return registerCreateFile(KEEPASS_FILE_TYPE, onFileCreated = onFileCreated)
     }
 
     fun Fragment.registerCreateDatabaseFile(
         onFileCreated: (fileCreated: Uri?)->Unit
     ): ActivityResultLauncher<String> {
-        return registerCreateFile(KEEPASS_FILE_TYPE, onFileCreated)
+        return registerCreateFile(KEEPASS_FILE_TYPE, onFileCreated = onFileCreated)
     }
 
     /**
@@ -219,7 +228,7 @@ object ExternalFileHelper {
         )
     }
 
-    class OpenDocument : ActivityResultContracts.OpenDocument() {
+    class OpenDocument(private val initialUri: Uri? = null) : ActivityResultContracts.OpenDocument() {
         @SuppressLint("InlinedApi")
         override fun createIntent(context: Context, input: Array<String>): Intent {
             return super.createIntent(context, input).apply {
@@ -230,11 +239,12 @@ object ExternalFileHelper {
                 }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                startAt(initialUri)
             }
         }
     }
 
-    class GetContent : ActivityResultContracts.GetContent() {
+    class GetContent(private val initialUri: Uri? = null) : ActivityResultContracts.GetContent() {
         @SuppressLint("InlinedApi")
         override fun createIntent(context: Context, input: String): Intent {
             return super.createIntent(context, input).apply {
@@ -245,15 +255,26 @@ object ExternalFileHelper {
                 }
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                startAt(initialUri)
             }
         }
     }
 
-    class CreateDocument(typeString: String) : ActivityResultContracts.CreateDocument(typeString) {
+    class CreateDocument(
+        typeString: String,
+        private val initialUri: Uri? = null
+    ) : ActivityResultContracts.CreateDocument(typeString) {
         override fun createIntent(context: Context, input: String): Intent {
             return super.createIntent(context, input).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
+                startAt(initialUri)
             }
+        }
+    }
+
+    private fun Intent.startAt(uri: Uri?) {
+        if (uri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            putExtra(DocumentsContract.EXTRA_INITIAL_URI, uri)
         }
     }
 

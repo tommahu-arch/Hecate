@@ -120,7 +120,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
     private val mPasswordActivityEducation = PasswordActivityEducation(this)
 
     // Manage keyfile selection
-    private var openFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
+    private var openFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile(ExternalFileHelper.internalStorage) { uri ->
         uri?.let {
             mainCredentialView.populateKeyFileView(uri)
         }
