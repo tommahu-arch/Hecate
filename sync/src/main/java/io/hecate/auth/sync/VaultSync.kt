@@ -70,6 +70,15 @@ class VaultSync(private val store: RemoteStore, private val copy: LocalCopy, pri
         return Outcome(known, merged, problem)
     }
 
+    /**
+     * Writes the open database to a file just created, for a copy. A file which already holds a vault is left
+     * alone: nothing is merged in or replaced.
+     */
+    fun fill(export: (File) -> Unit): Outcome {
+        if (store.stat(fileId).size > 1) throw IOException("This file already holds a vault: choose a new name")
+        return save(null, merge = { throw IOException("The file changed, try again") }, export = export)
+    }
+
     private companion object {
         const val ATTEMPTS = 3
     }

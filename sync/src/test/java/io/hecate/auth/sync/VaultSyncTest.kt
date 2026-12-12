@@ -71,6 +71,17 @@ class VaultSyncTest {
     }
 
     @Test
+    fun aCopyNeverReplacesAnExistingVault() {
+        assertThrows(IOException::class.java) {
+            VaultSync(store, copy, 1).fill { it.writeText("copy") }
+        }
+        assertEquals("base", store.content)
+        store.content = ""
+        assertNull(VaultSync(store, copy, 1).fill { it.writeText("copy") }.problem)
+        assertEquals("copy", store.content)
+    }
+
+    @Test
     fun mergesWhenTheHeldRevisionIsUnknown() {
         store.content = "base+pc"
         save(null)

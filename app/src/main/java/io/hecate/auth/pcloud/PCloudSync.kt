@@ -18,6 +18,7 @@ import io.hecate.auth.tasks.ProgressTaskUpdater
 import io.hecate.auth.utils.AppUtil.getLimits
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -61,16 +62,7 @@ object PCloudSync {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
         val id = fileId(database.fileUri!!)
         val copy = PCloudDocumentsProvider.localCopy(context, id)
-        val export: (File) -> Unit = { file ->
-            val temporary = File.createTempFile("db_", ".tmp", context.cacheDir)
-            database.saveData(
-                cacheFile = temporary,
-                databaseOutputStream = { FileOutputStream(file) },
-                masterCredential = masterCredential,
-                challengeResponseRetriever = challengeResponseRetriever,
-                limits = context.getLimits()
-            )
-        }
+        val export = exporter(context, database, masterCredential, challengeResponseRetriever)
         val access = PCloudTokenStore(context).load()
         val problem = if (access == null) {
             copy.write(export)
@@ -94,7 +86,43 @@ object PCloudSync {
             if (outcome.merged && outcome.problem == null) toast(context, context.getString(R.string.pcloud_merged))
             outcome.problem
         }
-        PCloudDocumentsProvider.updateSize(context, id, copy.file.length())
+        finish(context, id, problem)
+    }
+
+    /** Saves a copy of [database] in the new pCloud file at [uri]. The open database stays where it is. */
+    fun saveCopy(
+        context: Context,
+        uri: Uri,
+        database: ContextualDatabase,
+        masterCredential: MasterCredential?,
+        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
+    ) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        val id = fileId(uri)
+        val access = PCloudTokenStore(context).load()
+            ?: throw IOException(context.getString(R.string.pcloud_signed_out))
+        val outcome = VaultSync(PCloudStore(access), PCloudDocumentsProvider.localCopy(context, id), id)
+            .fill(exporter(context, database, masterCredential, challengeResponseRetriever))
+        finish(context, id, outcome.problem)
+    }
+
+    private fun exporter(
+        context: Context,
+        database: ContextualDatabase,
+        masterCredential: MasterCredential?,
+        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
+    ): (File) -> Unit = { file ->
+        database.saveData(
+            cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
+            databaseOutputStream = { FileOutputStream(file) },
+            masterCredential = masterCredential,
+            challengeResponseRetriever = challengeResponseRetriever,
+            limits = context.getLimits()
+        )
+    }
+
+    private fun finish(context: Context, id: Long, problem: String?) {
+        PCloudDocumentsProvider.updateSize(context, id, PCloudDocumentsProvider.localCopy(context, id).file.length())
         if (problem != null) {
             Log.w(TAG, "Not uploaded: $problem")
             toast(context, context.getString(R.string.pcloud_not_uploaded, problem))

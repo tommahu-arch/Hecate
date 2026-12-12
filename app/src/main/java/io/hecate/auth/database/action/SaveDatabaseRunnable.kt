@@ -33,6 +33,7 @@ import io.hecate.auth.utils.AppUtil.getLimits
 import io.hecate.auth.utils.clear
 import io.hecate.auth.utils.getUriOutputStream
 import java.io.File
+import java.io.IOException
 
 open class SaveDatabaseRunnable(
     protected var context: Context,
@@ -66,6 +67,8 @@ open class SaveDatabaseRunnable(
                 mMasterCredential = mainCredential?.toMasterCredential(contentResolver)
                 if (databaseCopyUri == null && PCloudSync.applies(database.fileUri)) {
                     PCloudSync.save(context, database, mMasterCredential, cachingRetriever, progressTaskUpdater)
+                } else if (databaseCopyUri != null && PCloudSync.applies(databaseCopyUri)) {
+                    PCloudSync.saveCopy(context, databaseCopyUri!!, database, mMasterCredential, cachingRetriever)
                 } else {
                     // Build temp database file to avoid file corruption if error
                     database.saveData(
@@ -83,6 +86,8 @@ open class SaveDatabaseRunnable(
                     database.indicateUpToDateData()
                 }
             } catch (e: DatabaseException) {
+                setError(e)
+            } catch (e: IOException) {
                 setError(e)
             }
         } else if (dataModified) {
