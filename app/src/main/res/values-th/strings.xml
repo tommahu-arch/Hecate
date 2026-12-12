@@ -409,7 +409,6 @@
     <string name="education_donation_title">มีส่วนร่วม</string>
     <string name="warning_database_info_reloaded">การเปิดฐานข้อมูลซ้ำจะลบข้อมูลที่ถูกแก้ไขภายในเครื่อง</string>
     <string name="default_checkbox">ใช้เป็นฐานข้อมูลค่าเริ่มต้น</string>
-    <string name="html_about_privacy">&lt;strong&gt;ไม่มีการรวบรวมข้อมูลผู้ใช้งาน&lt;/strong&gt;, แอปพลิเคชั่นนี้ไม่ได้ติดต่อกับเซิร์ฟเวอร์ใดๆ ทำงานจำเพาะในอุปกรณ์เท่านั้น และเคารพความเป็นส่วนตัวของผู้ใช้งานอย่างเต็มที่</string>
     <string name="entry_created">ถูกสร้างแล้ว</string>
     <string name="date_of_issue">วันที่ออก</string>
     <string name="entry_notes">โน้ต</string>

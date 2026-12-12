@@ -164,7 +164,6 @@
     <string name="content_description_entry_icon">Пиктограма на запис</string>
     <string name="inherited">Наследено</string>
     <string name="menu_empty_recycle_bin">Изпразване на кошчето</string>
-    <string name="html_about_privacy">&lt;strong&gt;Не се събират никакви потребителски данни&lt;/strong&gt;, приложението не се свързва с никакви сървъри, работи изцяло локално и напълно уважава поверителността на потребителите.</string>
     <string name="searchable">Достъпно за търсене</string>
     <string name="menu_external_icon">Външна пиктограма</string>
     <string name="autofill_select_entry">Избиране на запис…</string>

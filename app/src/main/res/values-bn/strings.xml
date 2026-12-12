@@ -243,7 +243,6 @@
     <string name="configure_biometric">কোনো বায়োমেট্রিক বা ডিভাইস শংসাপত্র নথিভুক্ত করা হয় না.</string>
     <string name="content_description_nav_header">নেভিগেশন হেডার</string>
     <string name="encryption_explanation">ডেটাবেস এনক্রিপশন অ্যালগরিদম সমস্ত ডেটার জন্য ব্যবহৃত হয়</string>
-    <string name="html_about_privacy">&lt;strong&gt;কোন ব্যবহারকারীর ডেটা পুনরুদ্ধার করা হয় না&lt;/strong&gt;, এই অ্যাপ্লিকেশনটি কোনো সার্ভারের সাথে সংযোগ করে না, শুধুমাত্র স্থানীয়ভাবে কাজ করে এবং ব্যবহারকারীদের গোপনীয়তাকে সম্পূর্ণভাবে সম্মান করে।</string>
     <string name="cryptocurrency">ক্রিপ্টোকারেন্সি ওয়ালেট</string>
     <string name="international_bank_account_number">IBAN</string>
     <string name="secure_note">সুরক্ষিত নোট</string>

@@ -42,7 +42,6 @@
     <string name="decrypting_db">Məlumat bazası məzmunun şifrəsi açılır …</string>
     <string name="digits">Rəqəmlər</string>
     <string name="default_checkbox">Standart məlumat bazası olaraq istifədə et</string>
-    <string name="html_about_privacy">&lt;strong&gt;Heç bir istifadəçi məlumatı toplanmır&lt;/strong&gt;, bu tətbiq heç bir serverə bağlanmır, yalnız lokal olaraq işləyir və tamamilə istidəçilərin gizliliyinə hörmət edir.</string>
     <string name="entry_accessed">Giriş edildi</string>
     <string name="entry_cancel">Ləğv et</string>
     <string name="entry_notes">Qeydlər</string>

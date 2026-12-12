@@ -74,7 +74,6 @@
     <string name="decrypting_db">ڈیٹا بیس کے مواد کو ڈکرپٹ کیا جا رہا ہے…</string>
     <string name="default_checkbox">بطور ڈیفالٹ ڈیٹا بیس استعمال کریں</string>
     <string name="digits">ہندسے</string>
-    <string name="html_about_privacy">&lt;strong&gt;صارف کا کوئی ڈیٹا حاصل نہیں کیا جاتا&lt;/strong&gt;، یہ ایپلیکیشن کسی سرور سے منسلک نہیں ہوتی، صرف مقامی طور پر کام کرتی ہے اور صارفین کی رازداری کا مکمل احترام کرتی ہے۔</string>
     <string name="html_about_contribution">&lt;strong&gt;اپنی آزادی برقرار رکھنے&lt;/strong&gt;، &lt;strong&gt;خرابیوں کو ٹھیک کرنے&lt;/strong&gt;، &lt;strong&gt;نئے فیچرز شامل کرنے&lt;/strong&gt; اور &lt;strong&gt;ہمیشہ فعال رہنے&lt;/strong&gt; کے لیے ہم آپ کے &lt;strong&gt;تعاون&lt;/strong&gt; پر انحصار کرتے ہیں۔</string>
     <string name="html_about_get_keepro">&lt;strong&gt;KeePro سپورٹ&lt;/strong&gt; خرید کر، آپ براہ راست مسلسل فعال ڈیولپمنٹ اور مستقبل کے فیچرز کے لیے مالی معاونت کرتے ہیں، اور اختیاری بصری اسٹائلز کو غیر مقفل کرتے ہیں۔</string>
     <string name="entry_accessed">رسائی کی گئی</string>

@@ -170,7 +170,6 @@
     <string name="content_description_otp_information">פרטי סיסמה חד־פעמית</string>
     <string name="error_otp_type">סוג הסיסמה החד־פעמית (OTP) הקיים אינו מזוהה על ידי טופס זה, ייתכן שהאימות שלו לא ייצור עוד את האסימון כראוי.</string>
     <string name="hint_icon_name">שם סמל</string>
-    <string name="html_about_privacy">&lt;strong&gt;אין אחזור של נתוני משתמש&lt;/strong&gt;, יישום זה אינו מתחבר לשום שרת, פועל באופן מקומי בלבד ומכבד באופן מלא את פרטיות המשתמשים.</string>
     <string name="hardware_key">מפתח חומרה</string>
     <string name="custom_data">נתונים מותאמים אישית</string>
     <string name="otp_type">סוג סיסמה חד־פעמית</string>

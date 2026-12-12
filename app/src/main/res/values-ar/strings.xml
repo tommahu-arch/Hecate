@@ -550,7 +550,6 @@
     <string name="content_description_entry_foreground_color">لون مقدمة المدخل</string>
     <string name="keyboard_previous_fill_in_summary">العودة تلقائيًا إلى لوحة المفاتيح السابقة بعد تنفيذ \"إجراء المفتاح التلقائي\"</string>
     <string name="download_attachment">ثبِّت %1$s</string>
-    <string name="html_about_privacy">لا يتم جمع أي بيانات للمستخدم، لا يتصل هذا التطبيق بأي خادم، ويعمل محلياً فقط، و يحترم خصوصية المستخدمين احترامًا كاملًا.</string>
     <string name="error_cancel_by_user">تم الإلغاء من قبل المستخدم.</string>
     <string name="show_otp_token_title">عرض رمز OTP</string>
     <string name="show_otp_token_summary">يعرض رموز OTP افتراضيًا</string>

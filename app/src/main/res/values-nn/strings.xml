@@ -272,7 +272,6 @@
     <string name="download_canceled">Avbrote!</string>
     <string name="upload_attachment">Last opp %1$s</string>
     <string name="hardware_key">Maskinvarenøkkel</string>
-    <string name="html_about_privacy">&lt;strong&gt;Ingen brukardata blir mottatt,&lt;/strong&gt; sidan dette programmet ikkje kopler opp til ein server, fungerer berre lokalt, og respekterer personvernet til brukarane.</string>
     <string name="list_entries_show_username_title">Vis brukarnamn</string>
     <string name="error_hardware_key_unsupported">Maskinvarenøkkelen er ikkje støtta.</string>
     <string name="autofill_select_entry">Vel oppføring…</string>

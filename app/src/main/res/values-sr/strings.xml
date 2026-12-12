@@ -73,7 +73,6 @@
     <string name="database">База података</string>
     <string name="entry_created">Креирано</string>
     <string name="default_checkbox">Користи као подразумевану базу података</string>
-    <string name="html_about_privacy">&lt;strong&gt;Не преузимају се никакви кориснички подаци&lt;/strong&gt;, ова апликација се не повезује ни на један сервер, ради само локално и у потпуности поштује приватност корисника.</string>
     <string name="entry_cancel">Откажи</string>
     <string name="entry_keyfile">Датотека кључа</string>
     <string name="entry_attachments">Прилози</string>

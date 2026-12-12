@@ -622,7 +622,6 @@
     <string name="character_count">Recuento de caracteres: %1$d</string>
     <string name="screenshot_mode_banner_text">Modo de captura de pantalla</string>
     <string name="error_hardware_key_unsupported">La llave física no es compatible.</string>
-    <string name="html_about_privacy">&lt;strong&gt;No se recupera ningún dato del usuario&lt;/strong&gt;, esta aplicación no se conecta a ningún servidor y funciona solo localmente y respeta plenamente la privacidad de los usuarios.</string>
     <string name="error_unable_merge_database_kdb">No se puede fusionar con un archivo de base de datos kdb.</string>
     <string name="error_cancel_by_user">Cancelado por el usuario.</string>
     <string name="error_no_response_from_challenge">No se puede obtener la respuesta del desafío.</string>

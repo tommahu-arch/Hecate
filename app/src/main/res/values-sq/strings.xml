@@ -461,7 +461,6 @@
     <string name="select_to_copy">Përzgjidhni të kopjohet %1$s në të papastër</string>
     <string name="waiting_challenge_request">Po pritet për kërkesë sfide…</string>
     <string name="waiting_challenge_response">Po pritet për përgjigje sfide…</string>
-    <string name="html_about_privacy">&lt;strong&gt;S’merren hollësi përdoruesi&lt;/strong&gt;, ky aplikacion s’lidhet me ndonjë shërbyes, funksionon vetëm lokalisht dhe respekton plotësisht privatësinë e përdoruesve.</string>
     <string name="hardware_key">Kyç hardware</string>
     <string name="place_of_issue">Vend i problemit</string>
     <string name="error_can_not_handle_uri">S’u trajtua dot kjo URI në Hecate.</string>

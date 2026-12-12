@@ -619,7 +619,6 @@
     <string name="error_unable_merge_database_kdb">Não é possível mesclar com um arquivo de banco de dados kdb.</string>
     <string name="error_location_unknown">A localização do banco de dados é desconhecida; não é possível executar a operação.</string>
     <string name="error_empty_key">A chave não pode estar vazia.</string>
-    <string name="html_about_privacy">&lt;strong&gt;Nenhum dado do usuário é coletado&lt;/strong&gt;. Este aplicativo não se conecta a nenhum servidor, funciona apenas localmente e respeita totalmente a privacidade dos usuários.</string>
     <string name="hardware_key">Chave física</string>
     <string name="error_no_hardware_key">Selecione uma chave física.</string>
     <string name="error_XML_malformed">O XML está malformado.</string>

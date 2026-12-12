@@ -7,6 +7,9 @@
       android:normalScreens="true"
       android:largeScreens="true"
       android:anyDensity="true" />
+    <!-- pCloud sync, only used once signed in -->
+    <uses-permission
+        android:name="android.permission.INTERNET" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission
@@ -61,7 +64,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:name="io.hecate.auth.app.App"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:fullBackupContent="@xml/old_backup_rules"
         android:dataExtractionRules="@xml/backup_rules"
         android:backupAgent="io.hecate.auth.backup.SettingsBackupAgent"
@@ -182,6 +185,22 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- About and Settings -->
+        <!-- Only the system file picker can browse it, apps get access to what the user picks -->
+        <provider
+            android:name="io.hecate.auth.pcloud.PCloudDocumentsProvider"
+            android:authorities="${applicationId}.pcloud"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS"
+            tools:targetApi="n">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+        <activity
+            android:name="io.hecate.auth.pcloud.PCloudActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:exported="false" />
         <activity
             android:name="io.hecate.auth.activities.AboutActivity"
             android:exported="false"

@@ -301,7 +301,6 @@
     <string name="info">Tietoja</string>
     <string name="content_description_passphrase_word_count">Salalauseen sanamäärä</string>
     <string name="content_description_database_color">Tietokannan väri</string>
-    <string name="html_about_privacy">&lt;strong&gt;Käyttäjätietoja ei haeta&lt;/strong&gt;, tämä sovellus ei muodosta yhteyttä mihinkään palvelimeen, toimii vain paikallisesti ja kunnioittaa täysin käyttäjien yksityisyyttä.</string>
     <string name="regex">Säännöllinen lauseke</string>
     <string name="template_group_name">Mallit</string>
     <string name="navigation_drawer_open">Navigointivedin auki</string>

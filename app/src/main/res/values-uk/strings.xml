@@ -633,7 +633,6 @@
     <string name="error_location_unknown">Розташування бази даних невідоме, тому дію неможливо виконати.</string>
     <string name="error_empty_key">Ключ не може бути порожнім.</string>
     <string name="corrupted_file">Пошкоджений файл.</string>
-    <string name="html_about_privacy">&lt;strong&gt;Жодні дані користувача не збираються&lt;/strong&gt;, цей застосунок не під\'єднується до жодного сервера, працює лише локально та цілком поважає приватність користувачів.</string>
     <string name="auto_type">Автовведення</string>
     <string name="merge_success">Об’єднання успішно завершено</string>
     <string name="menu_app_settings_summary">Пошук, блокування, історія, властивості</string>

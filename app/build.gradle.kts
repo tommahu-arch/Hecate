@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +9,11 @@ plugins {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// Read from local.properties, which is not committed. Without a client id, pCloud is hidden.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -31,6 +38,11 @@ android {
         buildConfigField("String", "CREDENTIAL_MANAGER_SERVICES_PACKAGE", "\"$credManagerPackage\"")
         buildConfigField("String[]", "ICON_PACKS", "{\"classic\",\"material\"}")
         
+        for ((field, key) in listOf("PCLOUD_CLIENT_ID" to "pcloud.clientId",
+                                    "PCLOUD_REDIRECT_URI" to "pcloud.redirectUri")) {
+            buildConfigField("String", field, "\"${localProperties.getProperty(key, "")}\"")
+        }
+
         manifestPlaceholders["googleAndroidBackupAPIKey"] = "unused"
         manifestPlaceholders["googlePlayServicesPackage"] = gmsPackage
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
@@ -97,6 +109,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":sync"))
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)

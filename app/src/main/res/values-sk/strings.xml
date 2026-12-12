@@ -389,7 +389,6 @@
     <string name="biometric">Biometrika</string>
     <string name="lock_database_back_root_summary">Ak sa nachádzate na hlavnej obrazovke databázy, stlačte tlačidlo „Späť“, aby ste databázu uzamkli</string>
     <string name="lock_database_show_button_summary">Zobrazí tlačidlo uzamknutia v používateľskom rozhraní</string>
-    <string name="html_about_privacy">&lt;strong&gt;Nie sú zhromažďované žiadne užívateľské údaje&lt;/strong&gt;, táto aplikácia sa nepripája na žiadny server, pracuje iba lokálne a plne rešpektuje súkromie užívateľov.</string>
     <string name="entry_UUID">UUID</string>
     <string name="entry_history">História</string>
     <string name="searchable">Vyhľadateľné</string>

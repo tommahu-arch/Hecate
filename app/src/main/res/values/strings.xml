@@ -92,7 +92,7 @@
     <string name="default_checkbox">Use as default database</string>
     <string name="digits">Digits</string>
     <string name="html_about_licence">Hecate is a fork of KeePassDX, © %1$d Jeremy Jamet / Kunzisoft and contributors. It is &lt;strong&gt;open source&lt;/strong&gt; and &lt;strong&gt;without advertising&lt;/strong&gt;.\nIt is provided as is, under &lt;strong&gt;GPLv3&lt;/strong&gt; license, without any warranty.</string>
-    <string name="html_about_privacy">&lt;strong&gt;No user data is retrieved&lt;/strong&gt;, this application does not connect to any server, works only locally and fully respects the privacy of users.</string>
+    <string name="html_about_privacy">&lt;strong&gt;No user data is collected&lt;/strong&gt;. The application only connects to a server if you sign in to a cloud storage, and then only to that provider.</string>
     <string name="html_about_contribution">In order to &lt;strong&gt;keep our freedom&lt;/strong&gt;, &lt;strong&gt;fix bugs&lt;/strong&gt;, &lt;strong&gt;add features&lt;/strong&gt; and &lt;strong&gt;to be always active&lt;/strong&gt;, we count on your &lt;strong&gt;contribution&lt;/strong&gt;.</string>
     <string name="html_about_get_keepro">By purchasing &lt;strong&gt;KeePro Support&lt;/strong&gt;, you directly fund continued active development, future features, and unlock optional visual styles.</string>
     <string name="entry_accessed">Accessed</string>
@@ -818,4 +818,10 @@
     <string name="user_verification_database_credential">Enter the first four characters of your database password</string>
     <string name="first_chars">First chars</string>
     <string name="check">Check</string>
+    <string name="pcloud" translatable="false">pCloud</string>
+    <string name="pcloud_sign_in">Sign in to pCloud</string>
+    <string name="pcloud_sign_out">Sign out</string>
+    <string name="pcloud_signed_out">Not signed in.</string>
+    <string name="pcloud_loading">Loading…</string>
+    <string name="pcloud_empty">Signed in. The Hecate folder is empty.</string>
 </resources>

@@ -350,7 +350,6 @@
     <string name="content_description_nav_header">Títol de navegació</string>
     <string name="navigation_drawer_close">Tancar calaix de navegació</string>
     <string name="properties">Propietats</string>
-    <string name="html_about_privacy">&lt;strong&gt;No s\'agafa cap dada d\'usuari&lt;/strong&gt;, aquesta aplicació no connecta a cap servidor, només treballa localment i respecta la privacitat dels usuaris en la seva totalitat.</string>
     <string name="notification">Notificació</string>
     <string name="content_description_entry_foreground_color">Color de primer pla d\'entrada</string>
     <string name="device_unlock">Desbloqueja dispositiu</string>

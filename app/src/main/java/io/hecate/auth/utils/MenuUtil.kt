@@ -26,6 +26,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import io.hecate.auth.R
 import io.hecate.auth.activities.AboutActivity
+import io.hecate.auth.pcloud.PCloudActivity
 import io.hecate.auth.settings.SettingsActivity
 
 object MenuUtil {
@@ -33,6 +34,7 @@ object MenuUtil {
     fun defaultMenuInflater(inflater: MenuInflater, menu: Menu) {
         inflater.inflate(R.menu.settings, menu)
         inflater.inflate(R.menu.about, menu)
+        menu.findItem(R.id.menu_pcloud)?.isVisible = PCloudActivity.isAvailable()
     }
 
     fun onDefaultMenuOptionsItemSelected(activity: Activity,
@@ -42,6 +44,9 @@ object MenuUtil {
             R.id.menu_app_settings -> {
                 // To avoid flickering when launch settings in a LockingActivity
                 SettingsActivity.launch(activity, timeoutEnable)
+            }
+            R.id.menu_pcloud -> {
+                PCloudActivity.launch(activity)
             }
             R.id.menu_about -> {
                 val intent = Intent(activity, AboutActivity::class.java)

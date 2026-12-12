@@ -579,7 +579,6 @@
     <string name="show_entry_colors_summary">Viser forgrunns- og bakgrunnsfarger for en oppføring</string>
     <string name="warning_database_info_reloaded">Gjeninnlasting av databasen vil slette lokalt endret data.</string>
     <string name="colorize_password_title">Fargelegg passordene</string>
-    <string name="html_about_privacy">&lt;strong&gt;Ingen brukerdata hentes&lt;/strong&gt;, denne applikasjonen kobles ikke til noen server, fungerer kun lokalt og respekterer brukernes personvern fullt ut.</string>
     <string name="unlock_and_link_biometric">Enhetsopplåsningskobling</string>
     <string name="unlock">Lås opp</string>
     <string name="keyboard_previous_search_summary">Bytt automatisk tilbake til forrige tastatur på søkeskjermen</string>

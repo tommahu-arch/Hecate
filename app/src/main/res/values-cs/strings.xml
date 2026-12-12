@@ -629,7 +629,6 @@
     <string name="character_count">Počet znaků: %1$d</string>
     <string name="error_location_unknown">Umístění databáze je neznámé, akci na databázi nelze provést.</string>
     <string name="auto_type">Automatické zadání</string>
-    <string name="html_about_privacy">&lt;strong&gt;Nenačítají se žádná uživatelská data&lt;/strong&gt;, tato aplikace se nespojuje s žádnými servery, pracuje pouze lokálně a plně respektuje soukromí uživatelů.</string>
     <string name="hardware_key">Hardwarový klíč</string>
     <string name="error_XML_malformed">XML chybný.</string>
     <string name="error_challenge_already_requested">Výzva byla již vyžádána.</string>
