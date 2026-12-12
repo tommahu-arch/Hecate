@@ -385,24 +385,5 @@ open class Education(val activity: Activity) {
             return prefs.getBoolean(context.getString(R.string.education_validate_entry_key),
                 context.resources.getBoolean(R.bool.education_validate_entry_default))
         }
-
-        fun setEducationScreenReclickedPerformed(context: Context) {
-            getEducationSharedPreferences(context)
-                .edit()
-                .putBoolean(context.getString(R.string.education_screen_reclicked_key), true)
-                .apply()
-        }
-
-        /**
-         * Defines if the reset education preference has been reclicked
-         *
-         * @param context The context to open the SharedPreferences
-         * @return boolean value of education_screen_reclicked_key key
-         */
-        fun isEducationScreenReclickedPerformed(context: Context): Boolean {
-            val prefs = getEducationSharedPreferences(context)
-            return prefs.getBoolean(context.getString(R.string.education_screen_reclicked_key),
-                    context.resources.getBoolean(R.bool.education_screen_reclicked_default))
-        }
     }
 }

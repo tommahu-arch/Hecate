@@ -128,11 +128,6 @@
                         android:layout_marginTop="8dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"/>
-                    <TextView
-                        android:id="@+id/activity_about_contribution_text"
-                        android:layout_marginTop="8dp"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"/>
 
                     <TextView
                         android:id="@+id/activity_about_contact_title"
@@ -169,14 +164,6 @@
                         android:layout_height="wrap_content"
                         android:text="@string/issues_url"
                         android:autoLink="web"/>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/activity_about_support_button"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/default_margin"
-                        app:icon="@drawable/ic_heart_white_24dp"
-                        android:text="@string/contribute" />
 
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>

@@ -260,7 +260,7 @@ class IconPickerActivity : DatabaseLockActivity() {
             isVisible = isEnabled
         }
         menu?.findItem(R.id.menu_external_icon)?.apply {
-            isVisible = !BuildConfig.CLOSED_STORE
+            isVisible = false
         }
         return super.onPrepareOptionsMenu(menu)
     }

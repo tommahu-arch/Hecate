@@ -99,24 +99,6 @@
                             android:textColor="?attr/colorSecondary"
                             android:gravity="center"
                             android:text="@string/app_name_part2"/>
-                        <TextView
-                            android:id="@+id/file_selection_title_part_3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_marginLeft="8dp"
-                            android:paddingHorizontal="4dp"
-                            android:textSize="32sp"
-                            android:textStyle="bold"
-                            android:visibility="gone"
-                            android:shadowColor="#AD000000"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="2"
-                            android:paddingTop="?attr/actionBarSize"
-                            android:textColor="?attr/colorSecondaryContainer"
-                            android:gravity="center"
-                            android:text="@string/app_name_part3"/>
                     </LinearLayout>
 
                     <com.google.android.material.appbar.MaterialToolbar

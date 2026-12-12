@@ -27,7 +27,6 @@ import android.view.MenuItem
 import io.hecate.auth.R
 import io.hecate.auth.activities.AboutActivity
 import io.hecate.auth.settings.SettingsActivity
-import io.hecate.auth.utils.AppUtil.openContributionLink
 
 object MenuUtil {
 
@@ -40,9 +39,6 @@ object MenuUtil {
                                          item: MenuItem,
                                          timeoutEnable: Boolean = false) {
         when (item.itemId) {
-            R.id.menu_contribute -> {
-                activity.openContributionLink()
-            }
             R.id.menu_app_settings -> {
                 // To avoid flickering when launch settings in a LockingActivity
                 SettingsActivity.launch(activity, timeoutEnable)

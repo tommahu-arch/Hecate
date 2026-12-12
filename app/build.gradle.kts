@@ -55,51 +55,19 @@ android {
     productFlavors {
         create("libre") {
             dimension = "version"
-            applicationIdSuffix = ".libre"
             buildConfigField("String", "BUILD_VERSION", "\"libre\"")
             buildConfigField("boolean", "CLOSED_STORE", "false")
             buildConfigField(
                 "String[]", "STYLES_DISABLED",
-                "{\"KeepassDXStyle_Red\"," +
-                    "\"KeepassDXStyle_Red_Night\"," +
-                    "\"KeepassDXStyle_Reply\"," +
-                    "\"KeepassDXStyle_Reply_Night\"," +
-                    "\"KeepassDXStyle_Purple\"," +
-                    "\"KeepassDXStyle_Purple_Dark\"," +
-                    "\"KeepassDXStyle_Dynamic_Light\"," +
-                    "\"KeepassDXStyle_Dynamic_Night\"}"
+                "{}"
             )
             buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
-        }
-        create("free") {
-            dimension = "version"
-            applicationIdSuffix = ".free"
-            buildConfigField("String", "BUILD_VERSION", "\"free\"")
-            buildConfigField("boolean", "CLOSED_STORE", "true")
-            buildConfigField(
-                "String[]", "STYLES_DISABLED",
-                "{\"KeepassDXStyle_Blue\"," +
-                    "\"KeepassDXStyle_Blue_Night\"," +
-                    "\"KeepassDXStyle_Red\"," +
-                    "\"KeepassDXStyle_Red_Night\"," +
-                    "\"KeepassDXStyle_Reply\"," +
-                    "\"KeepassDXStyle_Reply_Night\"," +
-                    "\"KeepassDXStyle_Purple\"," +
-                    "\"KeepassDXStyle_Purple_Dark\"," +
-                    "\"KeepassDXStyle_Dynamic_Light\"," +
-                    "\"KeepassDXStyle_Dynamic_Night\"}"
-            )
-            buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
-            manifestPlaceholders["googleAndroidBackupAPIKey"] = "AEdPqrEAAAAIbRfbV8fHLItXo8OcHwrO0sSNblqhPwkc0DPTqg"
         }
     }
 
     sourceSets {
         getByName("libre") {
             res.srcDirs("src/libre/res")
-        }
-        getByName("free") {
-            res.srcDirs("src/free/res")
         }
     }
 

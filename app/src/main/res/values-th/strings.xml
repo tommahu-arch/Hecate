@@ -91,7 +91,6 @@
     <string name="loading_database">กำลังเปิดฐานข้อมูล…</string>
     <string name="device_unlock_prompt_extract_credential_title">เปิดฐานข้อมูลด้วยการปลดล็อกด้วยอุปกรณ์</string>
     <string name="waiting_challenge_response">กำลังรอการตอบกลับจากกุญแจฮาร์ดแวร์…</string>
-    <string name="html_about_licence">แอป คียพาสดีเอ็กซ์ © %1$d คุนซีซอฟต์ เป็นแอป &lt;strong&gt;โอเพนซอร์ซ&lt;/strong&gt; และ &lt;strong&gt;ไม่มีโฆษณา&lt;/strong&gt;. \nจัดให้ตามสภาพที่เป็นอยู่ ภายใต้เงื่อนไข&lt;strong&gt;จีพีเอลรุ่น3&lt;/strong&gt; ลิขสิทธิ์, ปราศจากการรับประกันใดๆ.</string>
     <string name="ssid">SSID</string>
     <string name="account">บัญชี</string>
     <string name="bank">ธนาคาร</string>
@@ -359,7 +358,7 @@
     <string name="password_size_title">ขนาดรหัสผ่านที่สร้าง</string>
     <string name="list_password_generator_options_title">อักขระรหัสผ่าน</string>
     <string name="temp_device_unlock_enable_title">การปลดล็อกด้วยอุปกรณ์ชั่วคราว</string>
-    <string name="keyboard_label">เมจิคีย์บอร์ด (KeePassDX)</string>
+    <string name="keyboard_label">เมจิคีย์บอร์ด (Hecate)</string>
     <string name="keyboard_setting_label">การตั้งค่า เมจิคีย์บอร์ด</string>
     <string name="keyboard_entry_category">รายการ</string>
     <string name="keyboard_notification_entry_title">ข้อมูลการแจ้งเตือน</string>

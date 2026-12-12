@@ -66,7 +66,6 @@ import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_
 import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_LOAD_TASK
 import io.hecate.auth.settings.PreferencesUtil
 import io.hecate.auth.tasks.ActionRunnable
-import io.hecate.auth.utils.AppUtil.isContributingUser
 import io.hecate.auth.utils.DexUtil
 import io.hecate.auth.utils.MagikeyboardUtil
 import io.hecate.auth.utils.MenuUtil
@@ -82,7 +81,6 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
     // Views
     private lateinit var coordinatorLayout: CoordinatorLayout
-    private var specialTitle: View? = null
     private var createDatabaseButtonView: View? = null
     private var openDatabaseButtonView: View? = null
 
@@ -137,9 +135,6 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
         toolbar.title = ""
         setSupportActionBar(toolbar)
-
-        // Special title
-        specialTitle = findViewById(R.id.file_selection_title_part_3)
 
         // Create database button
         createDatabaseButtonView = findViewById(R.id.create_database_button)
@@ -360,9 +355,6 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        // Define special title
-        specialTitle?.isVisible = this.isContributingUser()
 
         // Show open and create button or special mode
         when (mSpecialMode) {

@@ -224,7 +224,7 @@ abstract class NotificationServiceParam<T> : Service() {
 
     companion object {
         private const val CHANNEL_ID = "io.hecate.auth.notification.channel"
-        private const val CHANNEL_NAME = "KeePassDX notification"
+        private const val CHANNEL_NAME = "Hecate notification"
 
         fun checkNotificationsPermission(
             context: Context,

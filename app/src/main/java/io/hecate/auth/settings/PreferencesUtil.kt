@@ -37,7 +37,6 @@ import io.hecate.auth.education.Education
 import io.hecate.auth.password.PassphraseGenerator
 import io.hecate.auth.timeout.TimeoutHelper
 import io.hecate.auth.timeout.TimeoutHelper.NEVER
-import io.hecate.auth.utils.AppUtil.isContributingUser
 import io.hecate.auth.utils.KeyboardUtil.isKeyboardActivatedInSettings
 import java.util.Properties
 
@@ -202,11 +201,6 @@ object PreferencesUtil {
 
     fun setStyle(context: Context, styleString: String) {
         var tempThemeString = styleString
-        if (!context.isContributingUser()) {
-            if (tempThemeString in BuildConfig.STYLES_DISABLED) {
-                tempThemeString = Stylish.defaultStyle(context)
-            }
-        }
         // Store light style to show selection in array list
         tempThemeString = Stylish.retrieveEquivalentLightStyle(context, tempThemeString)
         PreferenceManager.getDefaultSharedPreferences(context).edit {

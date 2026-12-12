@@ -52,7 +52,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker.Builder
-import io.hecate.auth.BuildConfig
 import io.hecate.auth.R
 import io.hecate.auth.activities.dialogs.GroupDialogFragment
 import io.hecate.auth.activities.dialogs.GroupEditDialogFragment
@@ -104,8 +103,6 @@ import io.hecate.auth.settings.PreferencesUtil
 import io.hecate.auth.settings.SettingsActivity
 import io.hecate.auth.tasks.ActionRunnable
 import io.hecate.auth.timeout.TimeoutHelper
-import io.hecate.auth.utils.AppUtil.isContributingUser
-import io.hecate.auth.utils.AppUtil.openContributionLink
 import io.hecate.auth.utils.KeyboardUtil.hideKeyboard
 import io.hecate.auth.utils.TimeUtil.datePickerToDataDate
 import io.hecate.auth.view.AddNodeButtonView
@@ -347,7 +344,6 @@ class GroupActivity : DatabaseLockActivity() {
             inflateMenu(R.menu.settings)
             inflateMenu(R.menu.database_extra)
             inflateMenu(R.menu.about)
-            inflateMenu(R.menu.contribute)
             setNavigationItemSelectedListener { menuItem ->
                 when (menuItem.itemId) {
                     R.id.menu_app_settings -> {
@@ -384,9 +380,6 @@ class GroupActivity : DatabaseLockActivity() {
                     }
                     R.id.menu_lock_all -> {
                         lockAndExit()
-                    }
-                    R.id.menu_contribute -> {
-                        this@GroupActivity.openContributionLink()
                     }
                     R.id.menu_about -> {
                         startActivity(Intent(this@GroupActivity, AboutActivity::class.java))
@@ -1063,10 +1056,6 @@ class GroupActivity : DatabaseLockActivity() {
             menu.findItem(R.id.menu_merge_from)?.isVisible = mGroupViewModel.mergeFromDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_save_copy_to)?.isVisible = mGroupViewModel.copyToDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_about)?.isVisible = modeCondition
-            menu.findItem(R.id.menu_contribute)?.apply {
-                title = getString(if (BuildConfig.CLOSED_STORE) R.string.get_keepro else R.string.contribute)
-                isVisible = !context.isContributingUser() && modeCondition
-            }
         }
     }
 

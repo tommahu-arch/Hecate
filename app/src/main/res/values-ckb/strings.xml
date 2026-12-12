@@ -71,7 +71,6 @@
     <string name="decrypting_db">لادانی پەنهانکاریی ناوەڕۆکی بنکەدراوە…</string>
     <string name="default_checkbox">بەکارهێنان وەک بنکەدراوەی بنەڕەتی</string>
     <string name="digits">ژمارەکان</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft &lt;strong&gt;سەرچاوە کراوەیە&lt;/strong&gt; و &lt;strong&gt;بێ ڕیکلامە&lt;/strong&gt;. \nوەکو خۆی، لەژێر مۆڵەتی &lt;strong&gt;GPLv3&lt;/strong&gt;دا بێ هیچ گەرەنتییەک دابین کراوە.</string>
     <string name="html_about_privacy">&lt;strong&gt;هیچ داتایەکی بەکارهێنەر وەرناگیرێت&lt;/strong&gt;، ئەم بەرنامەیە پەیوەندی بە هیچ ڕاژەکارێکەوە ناکات، تەنها بە شێوەی ناوخۆیی کار دەکات و بە تەواوی ڕێز لە تایبەتیێتیی بەکارهێنەران دەگرێت.</string>
     <string name="html_about_contribution">بۆ &lt;strong&gt;پاراستنی ئازادیمان&lt;/strong&gt;، &lt;strong&gt;چاککردنی کێشەکان&lt;/strong&gt;، &lt;strong&gt;زیادکردنی تایبەتمەندییەکان&lt;/strong&gt; و &lt;strong&gt;بەردەوام چالاکبوونمان&lt;/strong&gt;، پشتبەستوو بە &lt;strong&gt;بەشدارییەکانی ئێوەین&lt;/strong&gt;.</string>
     <string name="entry_accessed">دەستپێگەیشتوو</string>

@@ -20,7 +20,6 @@ import io.hecate.auth.credentialprovider.passkey.data.AndroidPrivilegedApp
 import io.hecate.auth.credentialprovider.passkey.util.PrivilegedAllowLists.retrieveAllPrivilegedApps
 import io.hecate.auth.database.crypto.kdf.KdfLimits
 import io.hecate.auth.database.crypto.kdf.Limits
-import io.hecate.auth.education.Education
 import io.hecate.auth.model.AndroidOrigin
 import io.hecate.auth.model.AppOrigin
 import io.hecate.auth.model.SearchInfo
@@ -43,7 +42,6 @@ object AppUtil {
                 packageName,
                 PackageManager.GET_ACTIVITIES
             )
-            Education.setEducationScreenReclickedPerformed(this)
             return true
         } catch (e: Exception) {
             if (showError)
@@ -86,25 +84,6 @@ object AppUtil {
         } catch (e: Exception) {
             Log.e(AppUtil::class.simpleName, "App cannot be open", e)
         }
-    }
-
-    /**
-     * Opens the contribution link
-     */
-    fun Context.openContributionLink() {
-        if (BuildConfig.CLOSED_STORE) {
-            openExternalApp(getString(R.string.keepro_app_id))
-        } else {
-            openUrl(R.string.contribution_url)
-        }
-    }
-
-    fun Context.isKeeProAppInstalled(): Boolean = isExternalAppInstalled(
-        this.getString(R.string.keepro_app_id), false)
-
-    fun Context.isContributingUser(): Boolean {
-        return (Education.isEducationScreenReclickedPerformed(this)
-                || isKeeProAppInstalled())
     }
 
     val Activity.isExported: Boolean

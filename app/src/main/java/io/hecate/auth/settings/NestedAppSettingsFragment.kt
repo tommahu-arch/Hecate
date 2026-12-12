@@ -31,7 +31,6 @@ import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import io.hecate.auth.BuildConfig
 import io.hecate.auth.R
-import io.hecate.auth.activities.dialogs.ProFeatureDialogFragment
 import io.hecate.auth.activities.dialogs.UnavailableFeatureDialogFragment
 import io.hecate.auth.activities.stylish.Stylish
 import io.hecate.auth.app.database.FileDatabaseHistoryAction
@@ -47,7 +46,6 @@ import io.hecate.auth.settings.preferencedialogfragment.AutofillBlocklistAppIdPr
 import io.hecate.auth.settings.preferencedialogfragment.AutofillBlocklistWebDomainPreferenceDialogFragmentCompat
 import io.hecate.auth.settings.preferencedialogfragment.DurationDialogFragmentCompat
 import io.hecate.auth.settings.preferencedialogfragment.PrivilegedAppsPreferenceDialogFragmentCompat
-import io.hecate.auth.utils.AppUtil.isContributingUser
 import io.hecate.auth.utils.UriUtil.openUrl
 import io.hecate.auth.utils.UriUtil.releaseAllUnnecessaryPermissionUris
 
@@ -372,27 +370,13 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
 
         activity?.let { activity ->
             findPreference<ListPreference>(getString(R.string.setting_style_key))?.setOnPreferenceChangeListener { _, newValue ->
-                var styleEnabled = true
                 val styleIdString = newValue as String
-                if (!activity.isContributingUser()) {
-                    for (themeIdDisabled in BuildConfig.STYLES_DISABLED) {
-                        if (themeIdDisabled == styleIdString) {
-                            styleEnabled = false
-                            ProFeatureDialogFragment().show(
-                                parentFragmentManager,
-                                "pro_feature_dialog"
-                            )
-                        }
-                    }
+                Stylish.assignStyle(activity, styleIdString)
+                // Relaunch the current activity to redraw theme
+                (activity as? SettingsActivity?)?.apply {
+                    reloadActivity()
                 }
-                if (styleEnabled) {
-                    Stylish.assignStyle(activity, styleIdString)
-                    // Relaunch the current activity to redraw theme
-                    (activity as? SettingsActivity?)?.apply {
-                        reloadActivity()
-                    }
-                }
-                styleEnabled
+                true
             }
 
             findPreference<ListPreference>(getString(R.string.setting_style_brightness_key))?.setOnPreferenceChangeListener { _, _ ->
@@ -403,37 +387,18 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             }
 
             findPreference<IconPackListPreference>(getString(R.string.setting_icon_pack_choose_key))?.setOnPreferenceChangeListener { _, newValue ->
-                var iconPackEnabled = true
-                val iconPackId = newValue as String
-                if (!activity.isContributingUser()) {
-                    for (iconPackIdDisabled in BuildConfig.ICON_PACKS_DISABLED) {
-                        if (iconPackIdDisabled == iconPackId) {
-                            iconPackEnabled = false
-                            ProFeatureDialogFragment().show(
-                                parentFragmentManager,
-                                "pro_feature_dialog"
-                            )
-                        }
-                    }
-                }
-                if (iconPackEnabled) {
-                    IconPackChooser.setSelectedIconPack(iconPackId)
-                }
-                iconPackEnabled
+                IconPackChooser.setSelectedIconPack(newValue as String)
+                true
             }
 
             findPreference<Preference>(getString(R.string.reset_education_screens_key))?.setOnPreferenceClickListener {
-                // To allow only one toast
-                if (mCount == 0) {
-                    val sharedPreferences = Education.getEducationSharedPreferences(activity)
-                    val editor = sharedPreferences.edit()
-                    for (resourceId in Education.educationResourcesKeys) {
-                        editor.putBoolean(getString(resourceId), false)
-                    }
-                    editor.apply()
-                    Toast.makeText(context, R.string.reset_education_screens_text, Toast.LENGTH_SHORT).show()
+                val sharedPreferences = Education.getEducationSharedPreferences(activity)
+                val editor = sharedPreferences.edit()
+                for (resourceId in Education.educationResourcesKeys) {
+                    editor.putBoolean(getString(resourceId), false)
                 }
-                mCount++
+                editor.apply()
+                Toast.makeText(context, R.string.reset_education_screens_text, Toast.LENGTH_SHORT).show()
                 false
             }
         }
@@ -527,16 +492,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
     override fun onPause() {
         warningAlertDialog?.dismiss()
         super.onPause()
-    }
-
-    private var mCount = 0
-    override fun onStop() {
-        super.onStop()
-        activity?.let { activity ->
-            if (mCount == 10 && !BuildConfig.CLOSED_STORE) {
-                Education.setEducationScreenReclickedPerformed(activity)
-            }
-        }
     }
 
     companion object {

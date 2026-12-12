@@ -42,7 +42,6 @@
     <string name="decrypting_db">Расшифровка базы…</string>
     <string name="default_checkbox">База по умолчанию</string>
     <string name="digits">Цифры</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft — это программное обеспечение &lt;strong&gt;с открытым исходным кодом&lt;/strong&gt;, &lt;strong&gt;без рекламы&lt;/strong&gt;, &lt;strong&gt;независимое&lt;/strong&gt; и поддерживается исключительно &lt;strong&gt;добровольной&lt;/strong&gt; разработкой.\nРаспространяется под лицензией &lt;strong&gt;GPLv3&lt;/strong&gt; без каких-либо гарантий.</string>
     <string name="select_database_file">Открыть базу паролей</string>
     <string name="entry_accessed">Доступ</string>
     <string name="entry_cancel">Назад</string>
@@ -59,7 +58,7 @@
     <string name="entry_url">Ссылка</string>
     <string name="entry_user_name">Пользователь</string>
     <string name="error_arc4">Потоковый шифр Arcfour не поддерживается.</string>
-    <string name="error_can_not_handle_uri">Невозможно обработать указанный URI в KeePassDX.</string>
+    <string name="error_can_not_handle_uri">Невозможно обработать указанный URI в Hecate.</string>
     <string name="error_file_not_create">Невозможно создать файл.</string>
     <string name="error_invalid_db">Невозможно прочитать базу.</string>
     <string name="error_invalid_path">Убедитесь, что путь указан правильно.</string>
@@ -112,7 +111,7 @@
     <string name="progress_title">Обработка…</string>
     <string name="protection">Защита</string>
     <string name="read_only">Только чтение</string>
-    <string name="read_only_warning">KeePassDX необходимо разрешение на запись, чтобы иметь возможность изменить что-либо в вашей базе.</string>
+    <string name="read_only_warning">Hecate необходимо разрешение на запись, чтобы иметь возможность изменить что-либо в вашей базе.</string>
     <string name="content_description_remove_from_list">Убрать из списка</string>
     <string name="root">Корень</string>
     <string name="rounds">Раунды шифрования</string>
@@ -177,7 +176,7 @@
     <string name="menu_appearance_settings">Внешний вид</string>
     <string name="general">Общие</string>
     <string name="autofill">Автозаполнение</string>
-    <string name="autofill_sign_in_prompt">Войти с KeePassDX</string>
+    <string name="autofill_sign_in_prompt">Войти с Hecate</string>
     <string name="autofill_explanation_summary">Настройте службу для быстрого заполнения форм в других приложениях</string>
     <string name="set_credential_provider_service_title">Служба автозаполнения</string>
     <string name="password_size_title">Длина создаваемого пароля</string>
@@ -274,7 +273,7 @@
     <string name="icon_pack_choose_title">Набор значков</string>
     <string name="icon_pack_choose_summary">Набор значков, используемый в приложении</string>
     <string name="keyboard_name">Magikeyboard</string>
-    <string name="keyboard_label">Magikeyboard (KeePassDX)</string>
+    <string name="keyboard_label">Magikeyboard (Hecate)</string>
     <string name="keyboard_setting_label">Настройки Magikeyboard</string>
     <string name="build_label">Сборка %1$s</string>
     <string name="keyboard_entry_category">Запись</string>
@@ -528,7 +527,7 @@
     <string name="success_export_app_properties">Настройки приложения экспортированы</string>
     <string name="error_import_app_properties">Ошибка при импорте настроек приложения.</string>
     <string name="success_import_app_properties">Настройки приложения импортированы</string>
-    <string name="description_app_properties">Управление настройками приложения KeePassDX</string>
+    <string name="description_app_properties">Управление настройками приложения Hecate</string>
     <string name="export_app_properties_summary">Создать резервную копию настроек</string>
     <string name="export_app_properties_title">Экспорт настроек</string>
     <string name="import_app_properties_summary">Выбрать резервную копию настроек</string>
@@ -719,12 +718,12 @@
     <string name="passkeys_backup_state_summary">Указывает, резервируются ли учётные данные и защищены ли они от потери единственного устройства</string>
     <string name="credential_provider_service_subtitle">Ключи доступа, поставщик учётных данных для автозаполнения</string>
     <string name="passkey">Ключ доступа</string>
-    <string name="credential_provider_service_name">Поставщик учётных данных KeePassDX</string>
+    <string name="credential_provider_service_name">Поставщик учётных данных Hecate</string>
     <string name="passkey_creation_description">Сохранить ключ доступа в новой записи</string>
     <string name="passkey_update_description">Обновить ключ доступа в %1$s</string>
     <string name="passkey_selection_username">Ключ доступа не найден</string>
     <string name="passkey_selection_description">Выберите существующий ключ доступа</string>
-    <string name="credential_provider_database_username">База KeePassDX</string>
+    <string name="credential_provider_database_username">База Hecate</string>
     <string name="credential_provider_locked_database_description">Выберите для разблокировки</string>
     <string name="passkey_username">Пользователь ключа доступа</string>
     <string name="passkey_private_key">Закрытый ключ доступа</string>
@@ -764,7 +763,7 @@
     <string name="show_tags_title">Показывать метки</string>
     <string name="show_tags_summary">Показывать метки в списке записей</string>
     <string name="benchmarking">Тестирование…</string>
-    <string name="keyboard_share_browser">Поделиться из %1$s в KeePassDX</string>
+    <string name="keyboard_share_browser">Поделиться из %1$s в Hecate</string>
     <string name="benchmark_calculation">Вычислено за %1$s сек.</string>
     <string name="error_memory_too_large">Значение использования памяти слишком велико. Предельное значение %1$s.</string>
     <string name="error_parallelism_too_large">Значение уровня параллелизма слишком велико. Предельное значение %1$s.</string>

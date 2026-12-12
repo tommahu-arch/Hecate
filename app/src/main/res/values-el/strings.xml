@@ -42,7 +42,6 @@
     <string name="decrypting_db">Αποκρυπτογράφηση περιεχομένου βάσης δεδομένων …</string>
     <string name="default_checkbox">Χρήση ως προεπιλεγμένης βάσης δεδομένων</string>
     <string name="digits">Ψηφία</string>
-    <string name="html_about_licence">Το KeePassDX © %1$d της Kunzisoft είναι &lt;strong&gt;ανοιχτού κώδικα&lt;/strong&gt;, &lt;strong&gt;χωρίς διαφημίσεις&lt;/strong&gt;, &lt;strong&gt;ανεξάρτητο&lt;/strong&gt; και συντηρείται εξ ολοκλήρου μέσω &lt;strong&gt;εθελοντικής&lt;/strong&gt; ανάπτυξης.\nΠαρέχεται «ως έχει», υπό την άδεια &lt;strong&gt;GPLv3&lt;/strong&gt;, χωρίς καμία εγγύηση.</string>
     <string name="select_database_file">Ανοίξτε την υπάρχουσα κρύπτη</string>
     <string name="entry_accessed">Πρόσβαση</string>
     <string name="entry_cancel">Άκυρο</string>
@@ -59,7 +58,7 @@
     <string name="entry_url">Διεύθυνση URL</string>
     <string name="entry_user_name">Όνομα χρήστη</string>
     <string name="error_arc4">Η ροή κρυπτογράφησης Arcfour δεν υποστηρίζεται.</string>
-    <string name="error_can_not_handle_uri">Το KeePassDX δε μπορεί να χειριστεί αυτή τη διεύθυνση URI.</string>
+    <string name="error_can_not_handle_uri">Το Hecate δε μπορεί να χειριστεί αυτή τη διεύθυνση URI.</string>
     <string name="error_file_not_create">Δεν ήταν δυνατή η δημιουργία αρχείου.</string>
     <string name="error_invalid_db">Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων.</string>
     <string name="error_invalid_path">Βεβαιωθείτε ότι η διαδρομή είναι σωστή.</string>
@@ -110,7 +109,7 @@
     <string name="progress_create">Δημιουργία νέας βάσης δεδομένων…</string>
     <string name="progress_title">Επεξεργασία…</string>
     <string name="protection">Προστασία</string>
-    <string name="read_only_warning">Το KeePassDX χρειάζεται άδεια εγγραφής για να αλλάξει οτιδήποτε στη βάση δεδομένων σας.</string>
+    <string name="read_only_warning">Το Hecate χρειάζεται άδεια εγγραφής για να αλλάξει οτιδήποτε στη βάση δεδομένων σας.</string>
     <string name="content_description_remove_from_list">Αφαίρεση</string>
     <string name="root">Ριζικός Κατάλογος</string>
     <string name="rounds">Κύκλοι μετασχηματισμού Κρυπτογράφησης</string>
@@ -163,7 +162,7 @@
     <string name="encrypted_value_stored">Ο Κρυπτογραφημένος κωδικός έχει αποθηκευτεί</string>
     <string name="general">Γενικά</string>
     <string name="autofill">Αυτόματη συμπλήρωση</string>
-    <string name="autofill_sign_in_prompt">Συνδεθείτε με το KeePassDX</string>
+    <string name="autofill_sign_in_prompt">Συνδεθείτε με το Hecate</string>
     <string name="set_credential_provider_service_title">Ορίστε την προεπιλεγμένη υπηρεσία αυτόματης συμπλήρωσης</string>
     <string name="password_size_title">Παραγόμενο μέγεθος κωδικού πρόσβασης</string>
     <string name="password_size_summary">Ορίστε το προεπιλεγμένο μέγεθος των παραγόμενων κωδικών πρόσβασης</string>
@@ -265,7 +264,7 @@
     <string name="clipboard">Πρόχειρο</string>
     <string name="build_label">Κατασκευή %1$s</string>
     <string name="keyboard_name">Magikeybοard</string>
-    <string name="keyboard_label">Magikeybοard (KeePassDX)</string>
+    <string name="keyboard_label">Magikeybοard (Hecate)</string>
     <string name="keyboard_setting_label">Ρυθμίσεις Magikeyboard</string>
     <string name="keyboard_entry_category">Καταχώριση</string>
     <string name="keyboard_entry_timeout_title">Τέλος χρόνου</string>
@@ -528,7 +527,7 @@
     <string name="success_export_app_properties">Έγινε εξαγωγή ρυθμίσεων εφαρμογής</string>
     <string name="error_import_app_properties">Σφάλμα κατά την εισαγωγή ρυθμίσεων εφαρμογής.</string>
     <string name="success_import_app_properties">Έγινε εισαγωγή ρυθμίσεων εφαρμογής</string>
-    <string name="description_app_properties">Ιδιότητες KeePassDX για διαχείριση ρυθμίσεων εφαρμογής</string>
+    <string name="description_app_properties">Ιδιότητες Hecate για διαχείριση ρυθμίσεων εφαρμογής</string>
     <string name="export_app_properties_summary">Δημιουργήστε ένα αρχείο για εξαγωγή ρυθμίσεων εφαρμογής</string>
     <string name="export_app_properties_title">Εξαγωγή ρυθμίσεων εφαρμογής</string>
     <string name="import_app_properties_summary">Επιλέξτε ένα αρχείο για εισαγωγή ρυθμίσεων εφαρμογής</string>
@@ -760,7 +759,7 @@
     <string name="benchmarking">Βαθμολόγηση επιδόσεων…</string>
     <string name="keyboard_auto_switch_title">Αυτόματη εναλλαγή στο Magikeyboard</string>
     <string name="keyboard_auto_switch_summary">Προσπάθεια αυτόματης εναλλαγής στο Magikeyboard κατά τη συμπλήρωση καταχωρήσεων</string>
-    <string name="keyboard_share_browser">Κοινοποίηση από %1$s στο KeePassDX</string>
+    <string name="keyboard_share_browser">Κοινοποίηση από %1$s στο Hecate</string>
     <string name="autofill_suggestions_title">Προτάσεις αυτόματης συμπλήρωσης</string>
     <string name="autofill_suggestions_summary">Χρησιμοποιήστε τον αλγόριθμο αναγνώρισης φορμών για να προτείνετε καταχωρίσεις</string>
     <string name="autofill_share_magikeyboard_title">Κοινοποίηση στο Magikeyboard</string>
@@ -770,8 +769,8 @@
     <string name="education_user_verification_title">Επαλήθευση για ευαίσθητες ενέργειες</string>
     <string name="education_user_verification_summary">Αλλάξτε τη λειτουργία επαλήθευσης χρήστη για την τρέχουσα συνεδρία.\n\nΗ επιλογή «Ενεργοποιημένη επαλήθευση χρήστη» απαιτεί επαλήθευση για ενέργειες σε προστατευμένα πεδία και ρυθμίσεις της βάσης δεδομένων.\nΗ επιλογή «Απενεργοποιημένη επαλήθευση χρήστη» σάς επιτρέπει να τροποποιείτε οποιαδήποτε δεδομένα στη βάση δεδομένων σας χωρίς να απαιτείται επαλήθευση.</string>
     <string name="words">Λέξεις</string>
-    <string name="credential_provider_service_name">Πάροχος διαπιστευτηρίων KeePassDX</string>
-    <string name="credential_provider_database_username">Βάση δεδομένων KeePassDX</string>
+    <string name="credential_provider_service_name">Πάροχος διαπιστευτηρίων Hecate</string>
+    <string name="credential_provider_database_username">Βάση δεδομένων Hecate</string>
     <string name="credential_provider_locked_database_description">Επιλέξτε για ξεκλείδωμα</string>
     <string name="password_creation_description">Αποθήκευση κωδικού πρόσβασης σε νέα εγγραφή</string>
     <string name="password_selection_description">Επιλέξτε έναν υπάρχοντα κωδικό πρόσβασης</string>

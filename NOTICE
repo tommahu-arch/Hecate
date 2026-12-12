@@ -1,0 +1,16 @@
+Hecate
+Copyright (C) 2026 tommahu-arch
+
+Hecate is a modified version of KeePassDX (https://github.com/Kunzisoft/KeePassDX),
+Copyright (C) Jeremy Jamet / Kunzisoft and contributors. It is based on release
+4.6.0 and has been modified since December 2026; the git history records each
+change. Hecate is not affiliated with or endorsed by Kunzisoft.
+
+Hecate is free software, distributed under the GNU General Public License,
+version 3 or later, without any warranty. See LICENSE.
+
+Third-party components inherited from KeePassDX keep their own licenses; see the
+LICENSES directory and the headers of the individual source files.
+
+The application icon is still the KeePassDX icon. It is a temporary placeholder
+and will be replaced before any binary is released.

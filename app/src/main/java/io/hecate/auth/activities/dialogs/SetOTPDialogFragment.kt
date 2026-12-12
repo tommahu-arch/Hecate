@@ -49,7 +49,6 @@ import io.hecate.auth.otp.OtpElement.Companion.MIN_TOTP_PERIOD
 import io.hecate.auth.otp.OtpTokenType
 import io.hecate.auth.otp.OtpType
 import io.hecate.auth.otp.TokenCalculator
-import io.hecate.auth.utils.AppUtil.isContributingUser
 import io.hecate.auth.utils.UriUtil.openUrl
 import io.hecate.auth.utils.getParcelableCompat
 import io.hecate.auth.viewmodels.EntryEditViewModel
@@ -202,10 +201,7 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
                     android.R.layout.simple_spinner_item, mHotpTokenTypeArray!!).apply {
                 setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
             }
-            // Proprietary only on full version
-            mTotpTokenTypeArray = OtpTokenType.getTotpTokenTypeValues(
-                activity.isContributingUser()
-            )
+            mTotpTokenTypeArray = OtpTokenType.getTotpTokenTypeValues(true)
             totpTokenTypeAdapter = ArrayAdapter(activity,
                     android.R.layout.simple_spinner_item, mTotpTokenTypeArray!!).apply {
                 setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)

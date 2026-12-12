@@ -23,9 +23,7 @@ import android.content.res.Resources
 import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import androidx.preference.TwoStatePreference
 import io.hecate.auth.R
-import io.hecate.auth.activities.dialogs.UnderDevelopmentFeatureDialogFragment
 
 abstract class NestedSettingsFragment : PreferenceFragmentCompat() {
 
@@ -51,16 +49,6 @@ abstract class NestedSettingsFragment : PreferenceFragmentCompat() {
     }
 
     abstract fun onCreateScreenPreference(screen: Screen, savedInstanceState: Bundle?, rootKey: String?)
-
-    protected fun preferenceInDevelopment(preferenceInDev: Preference) {
-        preferenceInDev.setOnPreferenceClickListener { preference ->
-            try { // don't check if we can
-                (preference as TwoStatePreference).isChecked = false
-            } catch (_: Exception) {}
-            UnderDevelopmentFeatureDialogFragment().show(parentFragmentManager, "underDevFeatureDialog")
-            false
-        }
-    }
 
     companion object {
 
