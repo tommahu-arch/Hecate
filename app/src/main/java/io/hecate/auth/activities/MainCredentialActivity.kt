@@ -117,6 +117,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
         } else null
     }
 
+    private var mSkipDeviceUnlockConnection = false
+
     private val mPasswordActivityEducation = PasswordActivityEducation(this)
 
     // Manage keyfile selection
@@ -186,6 +188,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
         }
         val launchImmediately = intent.getBooleanExtra(KEY_LAUNCH_IMMEDIATELY, false)
         intent.removeExtra(KEY_LAUNCH_IMMEDIATELY)
+        // Loading already: no unlock prompt on the first resume
+        mSkipDeviceUnlockConnection = launchImmediately
         if (launchImmediately) {
             loadDatabase()
         } else {
@@ -341,6 +345,16 @@ class MainCredentialActivity : DatabaseModeActivity() {
                         )
                     }
                 }
+            }
+        }
+
+        // Again on each return: device unlock may have been enabled while this screen was in the background,
+        // and it needs to know the database to link. Nothing happens if it already does.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (mSkipDeviceUnlockConnection) {
+                mSkipDeviceUnlockConnection = false
+            } else {
+                mDeviceUnlockViewModel?.connect(mMainCredentialViewModel.databaseFileUri)
             }
         }
 

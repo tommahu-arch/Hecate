@@ -353,16 +353,25 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
         this@DeviceUnlockViewModel.cryptoPrompt = cryptoPrompt
         if (cryptoPromptShowPending
             || (autoOpen && PreferencesUtil.isDeviceUnlockPromptAutoOpenEnable(getApplication())))
-            showPrompt()
+            openPrompt()
     }
 
+    /**
+     * Asked by the user. A cipher serves for one operation only, and is dead after a failed one: a new one
+     * is initialized each time, and the prompt opens once it is ready.
+     */
     fun showPrompt() {
         AppLifecycleObserver.lockBackgroundEvent = true
         isAutoOpenBiometricPromptAllowed = false
+        cryptoPrompt = null
+        cryptoPromptShowPending = true
+        checkUnlockAvailability()
+    }
+
+    private fun openPrompt() {
+        AppLifecycleObserver.lockBackgroundEvent = true
+        isAutoOpenBiometricPromptAllowed = false
         cryptoPromptShowPending = false
-        if (cryptoPrompt == null) {
-            checkUnlockAvailability()
-        }
         _uiState.update { currentState ->
             currentState.copy(
                 cryptoPromptState = DeviceUnlockPromptMode.SHOW
