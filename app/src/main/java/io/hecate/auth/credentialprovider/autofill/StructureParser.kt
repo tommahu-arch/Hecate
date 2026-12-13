@@ -59,7 +59,7 @@ class StructureParser(
                 mainLoop@ for (i in 0 until structure.windowNodeCount) {
                     val windowNode = structure.getWindowNodeAt(i)
                     applicationId = windowNode.title.toString().split("/")[0]
-                    Log.d(TAG, "Autofill applicationId: $applicationId")
+                    Log.d(TAG, "Autofill applicationId found")
 
                     if (applicationId?.contains(APPLICATION_ID_POPUP_WINDOW) == false) {
                         if (parseViewNode(windowNode.rootViewNode))
@@ -95,14 +95,14 @@ class StructureParser(
         node.webDomain?.let { webDomain ->
             if (webDomain.isNotEmpty()) {
                 result?.webDomain = webDomain
-                Log.d(TAG, "Autofill domain: $webDomain")
+                Log.d(TAG, "Autofill domain found")
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             node.webScheme?.let { webScheme ->
                 if (webScheme.isNotEmpty()) {
                     result?.webScheme = webScheme
-                    Log.d(TAG, "Autofill scheme: $webScheme")
+                    Log.d(TAG, "Autofill scheme found")
                 }
             }
         }
@@ -338,7 +338,7 @@ class StructureParser(
                                 "verification_pin" -> {
                                     result?.otpTokenId = autofillId
                                     result?.otpTokenValue = node.autofillValue
-                                    Log.d(TAG, "Autofill OTP token web id: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                    Log.d(TAG, "Autofill OTP token web id")
                                     return true
                                 }
                             }
@@ -349,7 +349,7 @@ class StructureParser(
                                     if (result?.passwordId == null) {
                                         result?.usernameId = autofillId
                                         result?.usernameValue = node.autofillValue
-                                        Log.d(TAG, "Autofill username web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                        Log.d(TAG, "Autofill username web type")
                                     }
                                 }
                                 "text" -> {
@@ -357,13 +357,13 @@ class StructureParser(
                                     if (result?.passwordId == null) {
                                         usernameIdCandidate = autofillId
                                         usernameValueCandidate = node.autofillValue
-                                        Log.d(TAG, "Autofill username candidate web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                        Log.d(TAG, "Autofill username candidate web type")
                                     }
                                 }
                                 "password" -> {
                                     result?.passwordId = autofillId
                                     result?.passwordValue = node.autofillValue
-                                    Log.d(TAG, "Autofill password web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                    Log.d(TAG, "Autofill password web type")
                                     return true
                                 }
                             }

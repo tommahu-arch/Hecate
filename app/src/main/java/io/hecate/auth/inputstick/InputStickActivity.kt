@@ -114,7 +114,9 @@ class InputStickActivity : StylishActivity() {
             return
         }
         registered.sortedBy { it.label.lowercase() }.forEach { device ->
-            row(device.label, device.address) { edit(device, device.address, device.lowEnergy) }
+            val summary = if (device.key != null) device.address
+            else getString(R.string.inputstick_no_password_row, device.address)
+            row(device.label, summary) { edit(device, device.address, device.lowEnergy) }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             row(getString(R.string.inputstick_search), getString(R.string.inputstick_search_summary)) {
@@ -249,11 +251,18 @@ class InputStickActivity : StylishActivity() {
         // These two keep the dialog open
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val result = read() ?: return@setOnClickListener
-            attempt {
+            fun save() = attempt {
                 devices.put(result)
                 dialog.dismiss()
                 refresh()
             }
+            if (result.key != null) save()
+            else AlertDialog.Builder(this)
+                .setTitle(R.string.inputstick_no_password_title)
+                .setMessage(R.string.inputstick_no_password_warning)
+                .setPositiveButton(R.string.inputstick_save_anyway) { _, _ -> save() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
         }
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
             val result = read() ?: return@setOnClickListener

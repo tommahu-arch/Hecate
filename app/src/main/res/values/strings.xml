@@ -980,6 +980,10 @@
     <string name="inputstick_password_kept">Password (leave empty to keep it)</string>
     <string name="inputstick_password_remove">The key has no password any more</string>
     <string name="inputstick_bluetooth4">Bluetooth 4.0 key</string>
+    <string name="inputstick_no_password_title">Key without a password</string>
+    <string name="inputstick_no_password_warning">What is typed, passwords included, is sent to this key without InputStick encryption. Set a password on the key with InputStickUtility, then enter it here.</string>
+    <string name="inputstick_save_anyway">Save anyway</string>
+    <string name="inputstick_no_password_row">%1$s · No password: typing is not encrypted by the key</string>
     <string name="inputstick_save">Save</string>
     <string name="inputstick_test">Test</string>
     <string name="inputstick_delete">Delete</string>
