@@ -6,16 +6,15 @@ import io.hecate.auth.database.element.Entry
 import io.hecate.auth.database.element.EntryId
 import io.hecate.auth.database.element.icon.IconImage
 import io.hecate.auth.hardware.HardwareKey
-import java.util.UUID
 
 /**
- * Give custom icons to several entries in one change and one save.
+ * Give icons, standard or custom, to entries in one change and one save.
  * As KeePassXC does, no history item is added: it would push older passwords out of the history.
  */
 class SetEntryIconsRunnable(
     context: Context,
     database: ContextualDatabase,
-    private val icons: Map<EntryId, UUID>,
+    private val icons: Map<EntryId, IconImage>,
     save: Boolean,
     afterActionNodesFinish: AfterActionNodesFinish?,
     challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
@@ -30,11 +29,13 @@ class SetEntryIconsRunnable(
     private val mOldEntries = mutableListOf<Entry>()
 
     override fun nodeAction() {
-        icons.forEach { (entryId, iconId) ->
+        icons.forEach { (entryId, icon) ->
             val entry = database.getEntryById(entryId) ?: return@forEach
-            val icon = database.getCustomIcon(iconId) ?: return@forEach
+            // A custom icon keeps the standard one underneath, a standard one removes the custom
+            val newIcon = if (icon.custom.isUnknown) IconImage(icon.standard)
+            else IconImage(entry.icon.standard, database.getCustomIcon(icon.custom.uuid) ?: return@forEach)
             mOldEntries.add(Entry(entry))
-            entry.icon = IconImage(entry.icon.standard, icon)
+            entry.icon = newIcon
             entry.touch(modified = true, touchParents = false)
             database.updateEntry(entry)
         }

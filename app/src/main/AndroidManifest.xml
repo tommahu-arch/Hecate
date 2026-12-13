@@ -44,6 +44,16 @@
         android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <queries>
+        <!-- Icon packs, to use their images for entries -->
+        <intent>
+            <action android:name="org.adw.launcher.THEMES" />
+        </intent>
+        <intent>
+            <action android:name="com.novalauncher.THEME" />
+        </intent>
+        <intent>
+            <action android:name="com.anddoes.launcher.THEME" />
+        </intent>
         <!-- Apps with a launcher (getLaunchIntentForPackage)-->
         <intent>
             <action android:name="android.intent.action.MAIN" />

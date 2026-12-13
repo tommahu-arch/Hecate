@@ -63,6 +63,20 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/toolbar" />
 
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/icon_picker_favicon"
+            style="@style/KeepassDXStyle.Fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:contentDescription="@string/icon_from_site"
+            android:tooltipText="@string/icon_from_site"
+            android:src="@drawable/ic_downloading_white_24dp"
+            app:fabCustomSize="@dimen/button_small_size"
+            app:layout_constraintBottom_toBottomOf="@+id/icon_picker_upload"
+            app:layout_constraintTop_toTopOf="@+id/icon_picker_upload"
+            app:layout_constraintEnd_toStartOf="@+id/icon_picker_upload" />
+
         <include
             layout="@layout/view_button_lock"
             android:layout_width="wrap_content"

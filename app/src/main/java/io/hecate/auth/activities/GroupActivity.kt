@@ -18,13 +18,15 @@
  */
 package io.hecate.auth.activities
 
-import java.net.URL
+import io.hecate.auth.database.element.icon.IconImage
 import io.hecate.auth.database.element.Group
 import com.google.android.material.snackbar.Snackbar
-import io.hecate.auth.favicon.FaviconViewModel
+import io.hecate.auth.favicon.IconViewModel
 import io.hecate.auth.favicon.FaviconIcons
 import io.hecate.auth.favicon.FaviconFetcher
-import io.hecate.auth.favicon.FaviconDialogFragment
+import io.hecate.auth.favicon.IconDialogFragment
+import io.hecate.auth.favicon.IconTarget
+import io.hecate.auth.database.element.icon.IconImageStandard
 import com.google.android.material.chip.Chip
 import io.hecate.auth.filter.FilterController
 import android.app.Activity
@@ -161,7 +163,7 @@ class GroupActivity : DatabaseLockActivity() {
     private var loadingView: ProgressBar? = null
 
     private val mGroupViewModel: GroupViewModel by viewModels()
-    private val mFaviconViewModel: FaviconViewModel by viewModels()
+    private val mIconViewModel: IconViewModel by viewModels()
     private val mGroupEditViewModel: GroupEditViewModel by viewModels()
     private val mSearchViewModel: SearchViewModel by viewModels()
     private val mMainCredentialDialogViewModel: MainCredentialDialogViewModel by viewModels()
@@ -422,8 +424,8 @@ class GroupActivity : DatabaseLockActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    mFaviconViewModel.state.collect { state ->
-                        if (state is FaviconViewModel.State.Finished)
+                    mIconViewModel.state.collect { state ->
+                        if (state is IconViewModel.State.Finished)
                             useDownloadedIcons(state)
                     }
                 }
@@ -1114,7 +1116,8 @@ class GroupActivity : DatabaseLockActivity() {
             inflater.inflate(R.menu.search, menu)
             inflater.inflate(R.menu.tree, menu)
             inflater.inflate(R.menu.database, menu)
-            menu.add(Menu.NONE, R.id.menu_filter, 200, R.string.filter)
+            // First of the overflow menu
+            menu.add(Menu.NONE, R.id.menu_filter, 1, R.string.filter)
             if (!mGroupViewModel.saveDatabaseActionAllowed()) {
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
             }
@@ -1153,16 +1156,21 @@ class GroupActivity : DatabaseLockActivity() {
     }
 
     /**
-     * Entries of the current group and of its subgroups which have an address and no custom icon
+     * Entries of the current group and of its subgroups which still have the default icon:
+     * an icon chosen by hand is never replaced
      */
     private fun downloadGroupIcons() {
         val database = mDatabase ?: return
         val group = mGroupViewModel.mainGroup?.nodeId?.let { database.getGroupById(it) } ?: return
-        val targets = LinkedHashMap<EntryId, URL>()
+        val targets = LinkedHashMap<EntryId, IconTarget>()
         fun collect(current: Group) {
             current.getChildEntries().forEach { entry ->
-                if (entry.icon.custom.isUnknown)
-                    FaviconFetcher.siteUrl(entry.url)?.let { targets[entry.nodeId] = it }
+                if (entry.icon.custom.isUnknown && entry.icon.standard.id == IconImageStandard.KEY_ID)
+                    targets[entry.nodeId] = IconTarget(
+                        entry.title,
+                        entry.getOtpElement()?.issuer,
+                        FaviconFetcher.siteUrl(entry.url)
+                    )
             }
             current.getChildGroups()
                 .filter { it != database.recycleBin && it != database.templatesGroup }
@@ -1173,16 +1181,16 @@ class GroupActivity : DatabaseLockActivity() {
             showMessage(getString(R.string.favicon_nothing))
             return
         }
-        mFaviconViewModel.targets = targets
-        FaviconDialogFragment.show(supportFragmentManager)
+        mIconViewModel.startBulk(targets)
+        IconDialogFragment.show(supportFragmentManager)
     }
 
-    private fun useDownloadedIcons(finished: FaviconViewModel.State.Finished) {
+    private fun useDownloadedIcons(finished: IconViewModel.State.Finished) {
         val database = mDatabase ?: return
-        mFaviconViewModel.consume()
+        mIconViewModel.consume()
         val icons = FaviconIcons.addToDatabase(database, finished.images)
         if (icons.isNotEmpty())
-            setEntryIcons(icons.mapValues { it.value.uuid })
+            setEntryIcons(icons.mapValues { IconImage(it.value) })
         showMessage(getString(R.string.favicon_result, icons.size, finished.total))
     }
 

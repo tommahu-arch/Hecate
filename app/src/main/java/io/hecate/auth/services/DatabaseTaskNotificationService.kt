@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.services
 
+import io.hecate.auth.database.element.icon.IconImage
 import java.util.UUID
 import android.app.PendingIntent
 import android.content.Intent
@@ -1124,12 +1125,12 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         database: ContextualDatabase,
     ): ActionRunnable? {
         val entryIds = intent.getParcelableList<EntryId>(ENTRY_IDS_KEY) ?: return null
-        val iconIds = intent.getStringArrayListExtra(ICON_IDS_KEY) ?: return null
-        if (entryIds.size != iconIds.size) return null
+        val icons = intent.getParcelableList<IconImage>(ICONS_KEY) ?: return null
+        if (entryIds.size != icons.size) return null
         return SetEntryIconsRunnable(
             context = this,
             database = database,
-            icons = entryIds.zip(iconIds.map { UUID.fromString(it) }).toMap(),
+            icons = entryIds.zip(icons).toMap(),
             save = !database.isReadOnly && intent.getBooleanExtra(SAVE_DATABASE_KEY, false),
             afterActionNodesFinish = AfterActionNodesRunnable()
         ) { hardwareKey, seed ->
@@ -1471,7 +1472,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_TOUCH_ENTRY_TASK = "ACTION_DATABASE_TOUCH_ENTRY_TASK"
         const val ACTION_DATABASE_SET_ENTRY_ICONS_TASK = "ACTION_DATABASE_SET_ENTRY_ICONS_TASK"
         const val ENTRY_IDS_KEY = "ENTRY_IDS_KEY"
-        const val ICON_IDS_KEY = "ICON_IDS_KEY"
+        const val ICONS_KEY = "ICONS_KEY"
         const val ACTION_DATABASE_COPY_NODES_TASK = "ACTION_DATABASE_COPY_NODES_TASK"
         const val ACTION_DATABASE_MOVE_NODES_TASK = "ACTION_DATABASE_MOVE_NODES_TASK"
         const val ACTION_DATABASE_DELETE_NODES_TASK = "ACTION_DATABASE_DELETE_NODES_TASK"

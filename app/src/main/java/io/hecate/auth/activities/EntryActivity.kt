@@ -18,6 +18,9 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.favicon.CircleIcon
+import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_SET_ENTRY_ICONS_TASK
+import io.hecate.auth.database.element.icon.IconImage
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import com.google.android.material.snackbar.Snackbar
@@ -244,6 +247,11 @@ class EntryActivity : DatabaseLockActivity() {
             mEntryViewModel.sendToMagikeyboard()
         }
 
+        titleIconView?.setOnLongClickListener {
+            changeIcon()
+            true
+        }
+
         lockView?.setOnClickListener {
             lockAndExit()
         }
@@ -275,11 +283,9 @@ class EntryActivity : DatabaseLockActivity() {
                             .createBlendModeColorFilterCompat(entryState.iconBackgroundColor, BlendModeCompat.SRC_IN)
                         entryInfo?.icon?.let { icon ->
                             titleIconView?.let { iconView ->
-                                mDatabase?.iconDrawableFactory?.assignDatabaseIcon(
-                                    imageView = iconView,
-                                    icon = icon,
-                                    tintColor = entryState.iconColor
-                                )
+                                mDatabase?.let { database ->
+                                    CircleIcon.assign(iconView, database, icon, entryState.iconColor)
+                                }
                             }
                         }
                         // Toolbar customization
@@ -532,6 +538,22 @@ class EntryActivity : DatabaseLockActivity() {
         mEntryViewModel.loadDatabase(database)
     }
 
+    private val mIconPickerLauncher = IconPickerActivity.registerIconSelectionForResult(this) { icon ->
+        val entry = mEntryViewModel.mainEntryId?.let { mDatabase?.getEntryById(it) }
+            ?: return@registerIconSelectionForResult
+        // The picker also answers when nothing was chosen
+        if (icon.standard.id != entry.icon.standard.id || icon.custom.uuid != entry.icon.custom.uuid)
+            setEntryIcons(mapOf(entry.nodeId to icon))
+    }
+
+    /** Only for the current version of an entry which can be written */
+    private fun changeIcon() {
+        val database = mDatabase ?: return
+        if (database.isReadOnly || mEntryViewModel.entryIsHistory) return
+        val entry = mEntryViewModel.mainEntryId?.let { database.getEntryById(it) } ?: return
+        IconPickerActivity.launch(this, IconImage(entry.icon), mIconPickerLauncher, entry.title, entry.url)
+    }
+
     override fun onDatabaseActionFinished(
         database: ContextualDatabase,
         actionTask: String,
@@ -539,6 +561,9 @@ class EntryActivity : DatabaseLockActivity() {
     ) {
         super.onDatabaseActionFinished(database, actionTask, result)
         when (actionTask) {
+            ACTION_DATABASE_SET_ENTRY_ICONS_TASK -> {
+                mEntryViewModel.loadEntry(mEntryViewModel.mainEntryId)
+            }
             ACTION_DATABASE_RESTORE_ENTRY_HISTORY,
             ACTION_DATABASE_DELETE_ENTRY_HISTORY -> {
                 // Close the current activity after a history action

@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.activities.legacy
 
+import io.hecate.auth.database.element.icon.IconImage
 import java.util.UUID
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -262,7 +263,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         mDatabaseViewModel.createEntry(parentId, entryInfo, mAutoSaveEnable)
     }
 
-    fun setEntryIcons(icons: Map<EntryId, UUID>) {
+    fun setEntryIcons(icons: Map<EntryId, IconImage>) {
         mDatabaseViewModel.setEntryIcons(icons, mAutoSaveEnable)
     }
 

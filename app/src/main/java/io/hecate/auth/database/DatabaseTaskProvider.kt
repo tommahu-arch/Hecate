@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.database
 
+import io.hecate.auth.database.element.icon.IconImage
 import java.util.UUID
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -376,12 +377,12 @@ class DatabaseTaskProvider(
     }
 
     fun startDatabaseSetEntryIcons(
-        icons: Map<EntryId, UUID>,
+        icons: Map<EntryId, IconImage>,
         save: Boolean
     ) {
         start(Bundle().apply {
             putParcelableList(DatabaseTaskNotificationService.ENTRY_IDS_KEY, icons.keys.toList())
-            putStringArrayList(DatabaseTaskNotificationService.ICON_IDS_KEY, ArrayList(icons.values.map { it.toString() }))
+            putParcelableList(DatabaseTaskNotificationService.ICONS_KEY, icons.values.toList())
             putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
         }, DatabaseTaskNotificationService.ACTION_DATABASE_SET_ENTRY_ICONS_TASK)
     }

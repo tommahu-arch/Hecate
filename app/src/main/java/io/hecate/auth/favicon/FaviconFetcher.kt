@@ -12,14 +12,16 @@ import java.net.URL
  */
 class FaviconFetcher(
     private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
-    private val now: () -> Long = System::currentTimeMillis
+    private val now: () -> Long = System::currentTimeMillis,
+    private val maxBytes: Int = MAX_BYTES,
+    private val totalTimeoutMillis: Int = TOTAL_TIMEOUT_MILLIS
 ) {
 
     /**
      * First address of [candidates] whose content [decode] accepts, null if none
      */
     fun <T> fetch(candidates: List<URL>, isCancelled: () -> Boolean, decode: (ByteArray) -> T?): T? {
-        val deadline = now() + TOTAL_TIMEOUT_MILLIS
+        val deadline = now() + totalTimeoutMillis
         for (candidate in candidates) {
             if (isCancelled() || now() > deadline) return null
             val bytes = try {
@@ -65,7 +67,7 @@ class FaviconFetcher(
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
-                if (output.size() + count > MAX_BYTES || now() > deadline) return null
+                if (output.size() + count > maxBytes || now() > deadline) return null
                 output.write(buffer, 0, count)
             }
         }

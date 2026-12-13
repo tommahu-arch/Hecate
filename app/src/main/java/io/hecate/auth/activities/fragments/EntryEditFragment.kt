@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.activities.fragments
 
+import io.hecate.auth.favicon.CircleIcon
 import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
@@ -320,7 +321,7 @@ class EntryEditFragment: DatabaseFragment() {
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
 
         templateView.populateIconMethod = { imageView, icon ->
-            database.iconDrawableFactory.assignDatabaseIcon(imageView, icon, mIconColor)
+            CircleIcon.assign(imageView, database, icon, mIconColor)
         }
 
         mAllowMultipleAttachments = database.allowMultipleAttachments == true
@@ -358,6 +359,9 @@ class EntryEditFragment: DatabaseFragment() {
             direction = StreamDirection.UPLOAD
         )
     }
+
+    /** The title as currently typed */
+    fun currentTitle(): String = templateView.getEntryInfo().title
 
     /** The address as currently typed */
     fun currentUrl(): String = templateView.getEntryInfo().url

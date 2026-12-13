@@ -19,6 +19,17 @@
  */
 package io.hecate.auth.activities
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.io.IOException
+import androidx.appcompat.app.AlertDialog
+import android.widget.ImageView
+import android.graphics.BitmapFactory
+import io.hecate.auth.database.element.node.NodeIdUUID
+import io.hecate.auth.favicon.IconViewModel
+import io.hecate.auth.favicon.IconSourceFragment
+import io.hecate.auth.favicon.IconDialogFragment
+import io.hecate.auth.favicon.FaviconIcons
+import io.hecate.auth.favicon.FaviconFetcher
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -85,6 +96,10 @@ class IconPickerActivity : DatabaseLockActivity() {
         addCustomIcon(uri)
     }
 
+    private val iconViewModel: IconViewModel by viewModels()
+    private lateinit var faviconButton: FloatingActionButton
+    private var previewDialog: AlertDialog? = null
+
     override fun manageDatabaseInfo(): Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,6 +118,17 @@ class IconPickerActivity : DatabaseLockActivity() {
         container = findViewById(R.id.icon_picker_container)
 
         uploadButton = findViewById(R.id.icon_picker_upload)
+
+        faviconButton = findViewById(R.id.icon_picker_favicon)
+        val site = intent.getStringExtra(IconSourceFragment.EXTRA_URL)?.let(FaviconFetcher::siteUrl)
+        if (site == null) faviconButton.visibility = View.GONE
+        faviconButton.setOnClickListener {
+            // The identifier is a placeholder, only the address is used
+            site?.let {
+                iconViewModel.startSite(NodeIdUUID(), it)
+                IconDialogFragment.show(supportFragmentManager)
+            }
+        }
 
         lockView = findViewById(R.id.lock_button)
         lockView?.setOnClickListener {
@@ -130,6 +156,12 @@ class IconPickerActivity : DatabaseLockActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    iconViewModel.state.collect { state ->
+                        if (state is IconViewModel.State.Finished)
+                            useImage(state)
+                    }
+                }
                 launch {
                     iconPickerViewModel.standardIconPicked.collect { iconStandard ->
                         mIconImage.standard = iconStandard
@@ -210,6 +242,41 @@ class IconPickerActivity : DatabaseLockActivity() {
             uploadButton.setOpenFileClickListener(this, openIconFileResultLauncher)
         } else {
             uploadButton.visibility = View.GONE
+            faviconButton.visibility = View.GONE
+        }
+    }
+
+    /** An image chosen in a pack is used at once, a downloaded one is shown first */
+    private fun useImage(finished: IconViewModel.State.Finished) {
+        val png = finished.images.values.firstOrNull()
+        if (png == null) {
+            iconViewModel.consume()
+            Snackbar.make(coordinatorLayout, R.string.favicon_none, Snackbar.LENGTH_LONG).asError().show()
+            return
+        }
+        if (finished.chosen) {
+            pickImage(finished)
+        } else if (previewDialog?.isShowing != true) {
+            val image = ImageView(this).apply {
+                setImageBitmap(BitmapFactory.decodeByteArray(png, 0, png.size))
+                adjustViewBounds = true
+                minimumHeight = (96 * resources.displayMetrics.density).toInt()
+            }
+            previewDialog = AlertDialog.Builder(this)
+                .setTitle(R.string.icon_use)
+                .setView(image)
+                .setPositiveButton(android.R.string.ok) { _, _ -> pickImage(finished) }
+                .setNegativeButton(android.R.string.cancel) { _, _ -> iconViewModel.consume() }
+                .setOnCancelListener { iconViewModel.consume() }
+                .show()
+        }
+    }
+
+    private fun pickImage(finished: IconViewModel.State.Finished) {
+        val database = mDatabase ?: return
+        iconViewModel.consume()
+        FaviconIcons.addToDatabase(database, finished.images).values.firstOrNull()?.let {
+            iconPickerViewModel.pickCustomIcon(it)
         }
     }
 
@@ -305,7 +372,13 @@ class IconPickerActivity : DatabaseLockActivity() {
                                 if (customIcon != null) {
                                     iconCustomState.iconCustom = customIcon
                                     mDatabase?.let { database ->
-                                        BinaryDatabaseManager.resizeBitmapAndStoreDataInBinaryFile(
+                                        val svg = readSvg(iconToUploadUri)
+                                        if (svg != null) {
+                                            FaviconIcons.render(svg)?.let { png ->
+                                                binary?.getGzipOutputDataStream(database.binaryCache)
+                                                    ?.use { it.write(png) }
+                                            }
+                                        } else BinaryDatabaseManager.resizeBitmapAndStoreDataInBinaryFile(
                                             contentResolver,
                                             database,
                                             iconToUploadUri,
@@ -340,6 +413,22 @@ class IconPickerActivity : DatabaseLockActivity() {
                 }
             }
         }
+    }
+
+    /** The content of the file if it is a reasonably small SVG image */
+    private fun readSvg(uri: Uri): ByteArray? = try {
+        contentResolver.openInputStream(uri)?.use { input ->
+            val bytes = ByteArray(FaviconFetcher.MAX_BYTES + 1)
+            var size = 0
+            while (size < bytes.size) {
+                val count = input.read(bytes, size, bytes.size - size)
+                if (count < 0) break
+                size += count
+            }
+            bytes.copyOf(size).takeIf { size <= FaviconFetcher.MAX_BYTES && FaviconIcons.isSvg(it) }
+        }
+    } catch (e: IOException) {
+        null
     }
 
     private fun updateCustomIcon(iconImageCustom: IconImageCustom) {
@@ -384,12 +473,16 @@ class IconPickerActivity : DatabaseLockActivity() {
 
         fun launch(context: FragmentActivity,
                    previousIcon: IconImage?,
-                   resultLauncher: ActivityResultLauncher<Intent>) {
+                   resultLauncher: ActivityResultLauncher<Intent>,
+                   entryTitle: String = "",
+                   entryUrl: String = "") {
             // Create an instance to return the picker icon
             resultLauncher.launch(
                 Intent(context, IconPickerActivity::class.java).apply {
                         if (previousIcon != null)
                             putExtra(EXTRA_ICON, previousIcon)
+                        putExtra(IconSourceFragment.EXTRA_TITLE, entryTitle)
+                        putExtra(IconSourceFragment.EXTRA_URL, entryUrl)
                     }
             )
         }

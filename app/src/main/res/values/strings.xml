@@ -119,14 +119,43 @@
     <string name="custom_data">Custom data</string>
     <string name="save">Save</string>
     <string name="entry_title">Title</string>
-    <string name="favicon_download">Download icon</string>
-    <string name="favicon_download_group">Download icons</string>
     <string name="favicon_confirm_one">Contact %1$s over HTTPS to get its icon?</string>
-    <string name="favicon_confirm_many">Contact %1$d sites over HTTPS to get the icons of %2$d entries? Each site sees your IP address. Entries which already have a custom icon are skipped.</string>
+    <string name="favicon_confirm_many">Contact %1$d sites over HTTPS to get the icons of %2$d entries? Each site sees your IP address.</string>
     <string name="favicon_progress">%1$d / %2$d</string>
     <string name="favicon_result">Icons found: %1$d of %2$d</string>
     <string name="favicon_none">No icon found</string>
-    <string name="favicon_nothing">No entry here needs an icon and has a web address</string>
+    <string name="favicon_nothing">No entry here to find an icon for</string>
+    <string name="settings_icon_pack_key" translatable="false">settings_icon_pack_key</string>
+    <string name="icon_title">Icons</string>
+    <string name="icon_bulk_download">Bulk download icons</string>
+    <string name="icon_from_site">Website favicon</string>
+    <string name="icon_searching">Please wait…</string>
+    <string name="icon_apply">Apply</string>
+    <string name="icon_without_pack">Without pack</string>
+    <string name="icon_pack_needed">No icon pack is installed. Download aegis-simple-icons from github.com (about 3 MB)?</string>
+    <string name="icon_pack_failed">The icon pack could not be downloaded.</string>
+    <string name="icon_pack_matches">From the icon pack (%1$d):</string>
+    <string name="icon_pack_title">Icon pack</string>
+    <string name="icon_pack_summary">Logos used for entries, stored on this device</string>
+    <string name="icon_pack_default">Download or update aegis-simple-icons</string>
+    <string name="icon_pack_url">Download a ZIP file from a URL</string>
+    <string name="icon_pack_file">Import a ZIP file</string>
+    <string name="icon_pack_remove">Remove the icon pack</string>
+    <string name="icon_pack_none">No icon pack installed</string>
+    <string name="icon_pack_installed">%1$s, version %2$d, %3$d icons</string>
+    <string name="icon_pack_error">Failed: %1$s</string>
+    <string name="icon_section_android">Android packs</string>
+    <string name="icon_use">Use this icon?</string>
+    <string name="icon_android_none">No icon pack app is installed</string>
+    <string name="icon_android_unreadable">The icons of this pack cannot be listed</string>
+    <string-array name="icon_backgrounds">
+        <item>Dark disc</item>
+        <item>Blue disc</item>
+        <item>Green disc</item>
+        <item>Red disc</item>
+        <item>Purple disc</item>
+        <item>No disc</item>
+    </string-array>
     <string name="entry_setup_otp">Set up one-time password</string>
     <string name="otp_type">OTP type</string>
     <string name="otp_read_screenshot">Read QR code from screenshot</string>
@@ -820,7 +849,7 @@
         <item>@string/style_name_follow_system</item>
     </string-array>
     <string name="icon_section_standard">Standard</string>
-    <string name="icon_section_custom">Custom</string>
+    <string name="icon_section_custom">In database</string>
     <string name="icon_pack_choose_title">Icon pack</string>
     <string name="icon_pack_choose_summary">Icon pack used in the app</string>
     <string name="show_entry_colors_title">Entry colors</string>

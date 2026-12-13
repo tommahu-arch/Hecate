@@ -2,7 +2,10 @@ package io.hecate.auth.favicon
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import com.caverock.androidsvg.SVG
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.element.icon.IconImageCustom
 import java.io.ByteArrayOutputStream
@@ -13,6 +16,44 @@ object FaviconIcons {
 
     private const val MAX_SOURCE_DIMENSION = 1024
     private const val MAX_ICON_DIMENSION = 128
+
+    /**
+     * An SVG or bitmap image as a small PNG, null if it cannot be used
+     */
+    fun render(bytes: ByteArray): ByteArray? =
+        if (isSvg(bytes)) svgToPng(bytes) else toPng(bytes)
+
+    fun isSvg(bytes: ByteArray): Boolean =
+        String(bytes, 0, minOf(bytes.size, 4096)).contains("<svg")
+
+    /**
+     * Images of an SVG are not loaded from anywhere as no resolver is registered,
+     * entity declarations are refused so that a small file cannot expand without end.
+     */
+    private fun svgToPng(bytes: ByteArray): ByteArray? = try {
+        val text = String(bytes)
+        if (bytes.any { it == 0.toByte() } || text.contains("<!ENTITY")) null
+        else {
+            val svg = SVG.getFromString(text)
+            val width = svg.documentWidth
+            val height = svg.documentHeight
+            if (svg.documentViewBox == null && width > 0 && height > 0)
+                svg.setDocumentViewBox(0f, 0f, width, height)
+            svg.setDocumentWidth(MAX_ICON_DIMENSION.toFloat())
+            svg.setDocumentHeight(MAX_ICON_DIMENSION.toFloat())
+            val bitmap = createBitmap(MAX_ICON_DIMENSION, MAX_ICON_DIMENSION)
+            svg.renderToCanvas(Canvas(bitmap))
+            png(bitmap)
+        }
+    } catch (e: Exception) {
+        null
+    } catch (e: StackOverflowError) {
+        null
+    }
+
+    private fun png(bitmap: Bitmap): ByteArray = ByteArrayOutputStream().also {
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+    }.toByteArray()
 
     /**
      * The downloaded bytes as a small PNG, null if they are not a reasonably sized image
@@ -28,9 +69,7 @@ object FaviconIcons {
             max(1, bitmap.width * MAX_ICON_DIMENSION / largest),
             max(1, bitmap.height * MAX_ICON_DIMENSION / largest)
         )
-        return ByteArrayOutputStream().also {
-            resized.compress(Bitmap.CompressFormat.PNG, 100, it)
-        }.toByteArray()
+        return png(resized)
     }
 
     /**

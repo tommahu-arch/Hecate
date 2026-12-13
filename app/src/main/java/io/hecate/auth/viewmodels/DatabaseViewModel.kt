@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.viewmodels
 
+import io.hecate.auth.database.element.icon.IconImage
 import java.util.UUID
 import android.app.Application
 import android.net.Uri
@@ -264,7 +265,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     }
 
     fun setEntryIcons(
-        icons: Map<EntryId, UUID>,
+        icons: Map<EntryId, IconImage>,
         save: Boolean
     ) {
         mDatabaseTaskProvider.startDatabaseSetEntryIcons(icons, save)

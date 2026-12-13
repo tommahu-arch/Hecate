@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.settings
 
+import io.hecate.auth.favicon.IconPackDialogFragment
 import io.hecate.auth.inputstick.InputStickActivity
 import android.os.Build
 import android.content.Intent
@@ -111,6 +112,11 @@ class MainPreferenceFragment : PreferenceFragmentCompat() {
                 }
                 true
             }
+        }
+
+        findPreference<Preference>(getString(R.string.settings_icon_pack_key))?.setOnPreferenceClickListener {
+            IconPackDialogFragment().show(parentFragmentManager, "iconPack")
+            true
         }
 
         findPreference<Preference>(getString(R.string.settings_appearance_key))?.apply {

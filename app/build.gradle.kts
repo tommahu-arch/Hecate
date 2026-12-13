@@ -162,6 +162,7 @@ dependencies {
     implementation(libs.nbvcxz)
     // QR codes in pictures
     implementation(libs.zxing.core)
+    implementation(libs.androidsvg)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)

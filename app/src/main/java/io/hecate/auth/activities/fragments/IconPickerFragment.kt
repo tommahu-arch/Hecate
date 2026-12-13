@@ -58,11 +58,13 @@ class IconPickerFragment : DatabaseFragment() {
 
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         iconPickerPagerAdapter = IconPickerPagerAdapter(this,
-            if (database.allowCustomIcons) 2 else 1)
+            if (database.allowCustomIcons) 4 else 1)
         viewPager.adapter = iconPickerPagerAdapter
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = when (position) {
                 1 -> getString(R.string.icon_section_custom)
+                2 -> getString(R.string.icon_pack_title)
+                3 -> getString(R.string.icon_section_android)
                 else -> getString(R.string.icon_section_standard)
             }
         }.attach()

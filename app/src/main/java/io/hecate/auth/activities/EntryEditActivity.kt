@@ -18,11 +18,6 @@
  */
 package io.hecate.auth.activities
 
-import io.hecate.auth.database.element.icon.IconImage
-import io.hecate.auth.favicon.FaviconViewModel
-import io.hecate.auth.favicon.FaviconIcons
-import io.hecate.auth.favicon.FaviconFetcher
-import io.hecate.auth.favicon.FaviconDialogFragment
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -81,7 +76,6 @@ import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.element.Attachment
 import io.hecate.auth.database.element.DateInstant
 import io.hecate.auth.database.element.EntryId
-import io.hecate.auth.database.element.node.NodeIdUUID
 import io.hecate.auth.database.element.Field
 import io.hecate.auth.database.element.GroupId
 import io.hecate.auth.database.element.node.NodeId
@@ -162,8 +156,6 @@ class EntryEditActivity : DatabaseLockActivity() {
         }
     }
 
-    private val mFaviconViewModel: FaviconViewModel by viewModels()
-
     // Education
     private var mEntryEditActivityEducation = EntryEditActivityEducation(this)
 
@@ -242,12 +234,6 @@ class EntryEditActivity : DatabaseLockActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    mFaviconViewModel.state.collect { state ->
-                        if (state is FaviconViewModel.State.Finished)
-                            useDownloadedIcon(state)
-                    }
-                }
                 launch {
                     mEntryEditViewModel.entryEditUIState.collect { uiState ->
                         if (uiState.loaded)
@@ -386,7 +372,9 @@ class EntryEditActivity : DatabaseLockActivity() {
                                 IconPickerActivity.launch(
                                     context = this@EntryEditActivity,
                                     previousIcon = event.icon,
-                                    resultLauncher = mIconSelectionActivityResultLauncher
+                                    resultLauncher = mIconSelectionActivityResultLauncher,
+                                    entryTitle = currentEntryFields()?.currentTitle().orEmpty(),
+                                    entryUrl = currentEntryFields()?.currentUrl().orEmpty()
                                 )
                             }
                             is NodeEditViewModel.NodeEditEvent.OnIconSelected -> {}
@@ -665,8 +653,6 @@ class EntryEditActivity : DatabaseLockActivity() {
             isEnabled = !mEntryEditViewModel.isTemplate
             isVisible = isEnabled
         }
-        menu?.findItem(R.id.menu_download_icon)?.isVisible =
-            mDatabase?.allowCustomIcons == true && !mEntryEditViewModel.isTemplate
         menu?.findItem(R.id.menu_add_otp)?.apply {
             isEnabled = mEntryEditViewModel.allowOTP && !mEntryEditViewModel.isTemplate
             isVisible = isEnabled
@@ -757,10 +743,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                 addNewAttachment()
                 return true
             }
-            R.id.menu_download_icon -> {
-                downloadIcon()
-                return true
-            }
             R.id.menu_add_otp -> {
                 setupOtp()
                 return true
@@ -773,32 +755,8 @@ class EntryEditActivity : DatabaseLockActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun downloadIcon() {
-        val fragment = supportFragmentManager.findFragmentById(R.id.entry_edit_content)
-                as? EntryEditFragment ?: return
-        val site = FaviconFetcher.siteUrl(fragment.currentUrl())
-        if (site == null) {
-            showMessage(getString(R.string.favicon_nothing))
-            return
-        }
-        // Only the address is used, the identifier is a placeholder
-        mFaviconViewModel.targets = mapOf(NodeIdUUID() to site)
-        FaviconDialogFragment.show(supportFragmentManager)
-    }
-
-    private fun useDownloadedIcon(finished: FaviconViewModel.State.Finished) {
-        val database = mDatabase ?: return
-        mFaviconViewModel.consume()
-        val icon = FaviconIcons.addToDatabase(database, finished.images).values.firstOrNull()
-        if (icon == null)
-            showMessage(getString(R.string.favicon_none))
-        else
-            mEntryEditViewModel.selectIcon(IconImage(icon))
-    }
-
-    private fun showMessage(message: String) {
-        coordinatorLayout?.let { Snackbar.make(it, message, Snackbar.LENGTH_LONG).show() }
-    }
+    private fun currentEntryFields() =
+        supportFragmentManager.findFragmentById(R.id.entry_edit_content) as? EntryEditFragment
 
     override fun onDatabaseBackPressed() {
         mEntryEditViewModel.askToClose(
