@@ -18,6 +18,10 @@
  */
 package io.hecate.auth.activities
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.google.android.material.snackbar.Snackbar
+import io.hecate.auth.breach.BreachCheck
 import io.hecate.auth.model.FieldProtection
 import io.hecate.auth.view.TemplateView
 import io.hecate.auth.inputstick.InputStickTyping
@@ -300,6 +304,7 @@ class EntryActivity : DatabaseLockActivity() {
                             is EntryViewModel.EntryEvent.EntryLoaded -> {
                                 // To sort by access
                                 touchEntry(event.entryInfo)
+                                warnIfBreached(event.entryInfo.password.copyOf())
                             }
                             is EntryViewModel.EntryEvent.SectionSelected -> {
                                 // Update section selection
@@ -430,6 +435,30 @@ class EntryActivity : DatabaseLockActivity() {
                             else -> {}
                         }
                     }
+                }
+            }
+        }
+    }
+
+    private fun warnIfBreached(password: CharArray) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M
+            || !BreachCheck.isEnabled(this)
+            || !BreachCheck.isCheckable(password)) return
+        lifecycleScope.launch {
+            val breached = try {
+                withContext(Dispatchers.IO) { BreachCheck(applicationContext).isBreached(password) }
+            } catch (e: Exception) {
+                // Asked again the next time the entry is opened
+                Log.e(TAG, "Unable to check the password", e)
+                false
+            } finally {
+                password.fill('\u0000')
+            }
+            if (breached) {
+                coordinatorLayout?.let {
+                    Snackbar.make(it, R.string.breach_warning, Snackbar.LENGTH_INDEFINITE)
+                        .setAction(android.R.string.ok) {}
+                        .show()
                 }
             }
         }

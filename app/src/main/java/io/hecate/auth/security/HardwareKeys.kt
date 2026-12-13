@@ -51,6 +51,28 @@ object HardwareKeys {
         return key
     }
 
+    /** A key to fingerprint values with. Not in StrongBox, which is too slow to do it many times. */
+    @RequiresApi(Build.VERSION_CODES.M)
+    @Synchronized
+    fun getMacKey(alias: String): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(alias, null) as SecretKey?)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_HMAC_SHA256, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN).apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setUnlockedDeviceRequired(true)
+                }
+            }.build()
+        )
+        val key = generator.generateKey()
+        if (!DeviceUnlockManager.isHardwareBacked(key)) {
+            keyStore.deleteEntry(alias)
+            throw IOException("This device cannot keep the key in secure hardware")
+        }
+        return key
+    }
+
     fun seal(key: SecretKey, data: ByteArray): ByteArray {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key)

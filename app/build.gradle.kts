@@ -127,6 +127,7 @@ android {
 dependencies {
     implementation(project(":sync"))
     implementation(project(":typeout"))
+    implementation(project(":breach"))
     implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)

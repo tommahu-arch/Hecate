@@ -895,4 +895,13 @@
     <string name="inputstick_cannot_type">%1$s cannot type all of these characters: nothing was typed.</string>
     <string name="inputstick_no_password">This entry has no password.</string>
     <item name="menu_type_login" type="id" />
+    <string name="breach_check">Check for breached passwords</string>
+    <string name="breach_check_summary">Ask Pwned Passwords (haveibeenpwned.com) about your passwords. Only the first 5 characters of a fingerprint of each one are sent, never the password.</string>
+    <string name="breach_checking">Checking %1$d of %2$d…</string>
+    <string name="breach_failed">The check could not be completed: nothing can be concluded. Check the connection and try again.</string>
+    <string name="breach_none">None of the %1$d passwords is in the known breaches.</string>
+    <string name="breach_found">%1$d of %2$d passwords are in known breaches</string>
+    <string name="breach_warning">This password is in known data breaches: change it.</string>
+    <string name="breach_check_key" translatable="false">breach_check_key</string>
+    <item name="menu_breach_check" type="id" />
 </resources>

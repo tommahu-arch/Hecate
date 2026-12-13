@@ -18,6 +18,8 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.breach.BreachReport
+import io.hecate.auth.breach.BreachCheck
 import android.app.Activity
 import android.app.SearchManager
 import android.content.Context
@@ -1069,6 +1071,9 @@ class GroupActivity : DatabaseLockActivity() {
             inflater.inflate(R.menu.search, menu)
             inflater.inflate(R.menu.tree, menu)
             inflater.inflate(R.menu.database, menu)
+            if (BreachCheck.isEnabled(this)) {
+                menu.add(Menu.NONE, R.id.menu_breach_check, 200, R.string.breach_check)
+            }
             if (!mGroupViewModel.saveDatabaseActionAllowed()) {
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
             }
@@ -1191,6 +1196,21 @@ class GroupActivity : DatabaseLockActivity() {
             }
             R.id.menu_reload_database -> {
                 reloadDatabase()
+                return true
+            }
+            R.id.menu_breach_check -> {
+                mDatabase?.let { database ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        BreachReport.run(this, database) { entry ->
+                            EntryActivity.launch(
+                                activity = this,
+                                database = database,
+                                entryId = entry.nodeId,
+                                activityResultLauncher = mEntryActivityResultLauncher
+                            )
+                        }
+                    }
+                }
                 return true
             }
             R.id.menu_empty_recycle_bin -> {
