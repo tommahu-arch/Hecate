@@ -11,7 +11,7 @@ import androidx.annotation.StyleRes
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.preference.PreferenceManager
-import com.google.android.material.color.ColorResourcesOverride
+import com.google.android.material.color.ColorOverrideCompat
 import io.hecate.auth.R
 import org.json.JSONArray
 import org.json.JSONException
@@ -215,7 +215,7 @@ object ThemeColors {
 
     /** To call once [themeId] is set on [activity] */
     fun apply(activity: Activity, themeId: Int) {
-        if (!isAvailable) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val night = when (themeId) {
             R.style.KeepassDXStyle_Light -> false
             R.style.KeepassDXStyle_Night -> true
@@ -224,7 +224,7 @@ object ThemeColors {
         val custom = current(activity)
         if (custom == null && !overridden) return
         try {
-            val override = ColorResourcesOverride.getInstance() ?: return
+            val override = ColorOverrideCompat.getInstance() ?: return
             if (override.applyIfPossible(activity, colors(activity, custom, night))) {
                 overridden = true
                 // The override comes with a theme overlay of Material, the theme of the app goes back over it
