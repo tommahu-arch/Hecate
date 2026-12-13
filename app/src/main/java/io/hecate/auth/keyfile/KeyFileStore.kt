@@ -21,6 +21,7 @@ object KeyFileStore {
     const val MAX_SIZE = 1024 * 1024
 
     private const val TAG = "KeyFileStore"
+    private const val UNNAMED = "keyfile-unnamed"
     private const val KEY_ALIAS = "io.hecate.auth.keyfile.key"
 
     fun authority(context: Context) = "${context.packageName}.keyfiles"
@@ -34,8 +35,36 @@ object KeyFileStore {
         val file = file(context, id)
         file.parentFile?.mkdirs()
         keep(context, file, data)
-        return Uri.Builder().scheme("content").authority(authority(context))
-            .appendPath(id).appendPath(name).build()
+        nameFile(context, id).writeText(name)
+        return uri(context, id, name)
+    }
+
+    /** A kept copy. [name] is null for one made before names were kept and not used since. */
+    class Kept(val id: String, val name: String?, val added: Long)
+
+    fun list(context: Context): List<Kept> = directory(context).listFiles().orEmpty()
+        .filter { file -> file.isFile && isId(file.name) }
+        .map { Kept(it.name, readName(context, it.name), it.lastModified()) }
+        .sortedByDescending { it.added }
+
+    fun uri(context: Context, kept: Kept): Uri = uri(context, kept.id, kept.name ?: UNNAMED)
+
+    /** False for a copy which has been deleted since its [uri] was remembered. */
+    fun exists(context: Context, uri: Uri): Boolean =
+        uri.pathSegments.firstOrNull()?.let { isId(it) && file(context, it).isFile } == true
+
+    /** Keep the name of a copy which [uri] tells, so that it can be listed. */
+    fun rememberName(context: Context, uri: Uri) {
+        val name = uri.lastPathSegment ?: return
+        if (name == UNNAMED || !exists(context, uri)) return
+        val file = nameFile(context, uri.pathSegments.first())
+        if (!file.exists()) runCatching { file.writeText(name) }
+    }
+
+    fun delete(context: Context, kept: Kept) {
+        if (!isId(kept.id)) return
+        file(context, kept.id).delete()
+        nameFile(context, kept.id).delete()
     }
 
     @RequiresApi(Build.VERSION_CODES.M)
@@ -73,7 +102,20 @@ object KeyFileStore {
     private fun open(context: Context, sealed: ByteArray) =
         Envelope.open(sealed) { HardwareKeys.open(key(context), it) }
 
-    private fun file(context: Context, id: String) = File(File(context.filesDir, "keyfiles"), id)
+    private fun uri(context: Context, id: String, name: String) =
+        Uri.Builder().scheme("content").authority(authority(context))
+            .appendPath(id).appendPath(name).build()
+
+    private fun isId(name: String) = runCatching { UUID.fromString(name).toString() == name }.getOrDefault(false)
+
+    private fun directory(context: Context) = File(context.filesDir, "keyfiles")
+
+    private fun file(context: Context, id: String) = File(directory(context), id)
+
+    private fun nameFile(context: Context, id: String) = File(directory(context), "$id.name")
+
+    private fun readName(context: Context, id: String): String? =
+        runCatching { nameFile(context, id).readText().takeIf { it.isNotEmpty() } }.getOrNull()
 
     @RequiresApi(Build.VERSION_CODES.M)
     private fun key(context: Context) = HardwareKeys.get(context, KEY_ALIAS)

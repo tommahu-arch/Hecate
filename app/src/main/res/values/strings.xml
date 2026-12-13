@@ -910,6 +910,17 @@
     </string-array>
     <string name="quick_unlock_hours_title">Hours before the password is asked again (strict)</string>
     <string name="quick_unlock_standard_warning">Until the next restart, your fingerprint alone will open the database, however long that takes.</string>
+    <string name="settings_keyfiles_key" translatable="false">settings_keyfiles_key</string>
+    <string name="keyfile_kept_title">Kept key files</string>
+    <string name="keyfile_kept_summary">Copies of key files stored in Hecate</string>
+    <string name="keyfile_kept_none">Hecate keeps no key file</string>
+    <string name="keyfile_kept_other">Choose another file…</string>
+    <string name="keyfile_kept_unnamed">Unnamed key file</string>
+    <string name="keyfile_kept_item">%1$s\nAdded %2$s</string>
+    <string name="keyfile_kept_delete_title">Delete this copy?</string>
+    <string name="keyfile_kept_delete_message">%1$s\n\nHecate cannot bring it back. You need the original to open a database which uses it.</string>
+    <string name="keyfile_kept_delete_auth">Confirm it is you to delete the key file</string>
+    <string name="keyfile_kept_no_lock">Set a screen lock to delete key files</string>
     <string name="keyfile_keep_title">Keep this key file in Hecate?</string>
     <string name="keyfile_keep_message">Hecate keeps an encrypted copy and uses it for you. The copy is lost if Hecate is removed: keep the key file on a PC or a USB stick, never in a cloud. Delete the file on this device yourself once the database has opened.</string>
     <string name="keyfile_keep">Keep</string>
@@ -974,10 +985,10 @@
     <string name="filter_breached">Breached passwords</string>
     <string name="filter_reused">Reused passwords</string>
     <string name="filter_expired">Expired entries</string>
+    <string name="filter_old_password">Passwords older than 365 days</string>
     <string name="filter_otp">One-time codes (TOTP, HOTP)</string>
     <string name="filter_passkey">Passkeys</string>
     <string name="filter_count">%1$s: %2$d</string>
     <string name="filter_failed">The entries could not be filtered.</string>
     <string name="filter_breach_disabled">Turn on the breached password check in Settings first.</string>
 </resources>
-    <string name="filter_old_password">Passwords older than 365 days</string>

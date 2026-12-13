@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.activities.helpers.ExternalFileHelper.openFile
+import io.hecate.auth.keyfile.KeptKeyFiles
 import java.io.IOException
 import io.hecate.auth.utils.UriUtil.getDocumentFile
 import io.hecate.auth.utils.isForbiddenKeyFileLocation
@@ -192,6 +194,12 @@ class MainCredentialActivity : DatabaseModeActivity() {
         coordinatorLayout = findViewById(R.id.activity_password_coordinator_layout)
 
         mainCredentialView.keyFileSelectionView.setOpenFileClickListener(this, openFileResultLauncher)
+        // Copies kept by the app first, if there are any: their names only show once asked for
+        mainCredentialView.keyFileSelectionView.setOnClickListener {
+            KeptKeyFiles.choose(this, { mainCredentialView.populateKeyFileView(it) }) {
+                openFile(openFileResultLauncher, getContent = false)
+            }
+        }
 
         // If is a view intent
         getUriFromIntent(intent)

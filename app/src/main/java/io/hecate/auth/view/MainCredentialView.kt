@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.view
 
+import io.hecate.auth.keyfile.KeyFileStore
 import android.content.Context
 import android.net.Uri
 import android.os.Parcel
@@ -152,7 +153,9 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
     }
 
     fun populateKeyFileView(uri: Uri?) {
-        if (uri == null || uri.toString().isEmpty()) {
+        val deleted = uri != null && KeyFileStore.isStored(context, uri) && !KeyFileStore.exists(context, uri)
+        if (uri != null && !deleted && KeyFileStore.isStored(context, uri)) KeyFileStore.rememberName(context, uri)
+        if (uri == null || deleted || uri.toString().isEmpty()) {
             keyFileSelectionView.uri = null
             if (checkboxKeyFileView.isChecked)
                 checkboxKeyFileView.isChecked = false

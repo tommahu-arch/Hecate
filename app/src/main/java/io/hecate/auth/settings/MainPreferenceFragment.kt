@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.settings
 
+import io.hecate.auth.keyfile.KeptKeyFiles
 import io.hecate.auth.favicon.IconPackDialogFragment
 import io.hecate.auth.inputstick.InputStickActivity
 import android.os.Build
@@ -110,6 +111,14 @@ class MainPreferenceFragment : PreferenceFragmentCompat() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     startActivity(Intent(context, InputStickActivity::class.java))
                 }
+                true
+            }
+        }
+
+        findPreference<Preference>(getString(R.string.settings_keyfiles_key))?.apply {
+            isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+            setOnPreferenceClickListener {
+                KeptKeyFiles.manage(this@MainPreferenceFragment)
                 true
             }
         }

@@ -46,6 +46,12 @@
 			android:summary="@string/inputstick_settings_summary"
 			android:persistent="false" />
 		<Preference
+			android:key="@string/settings_keyfiles_key"
+			android:title="@string/keyfile_kept_title"
+			android:icon="@drawable/prefs_security_24dp"
+			android:summary="@string/keyfile_kept_summary"
+			android:persistent="false" />
+		<Preference
 			android:key="@string/settings_icon_pack_key"
 			android:title="@string/icon_pack_title"
 			android:icon="@drawable/prefs_color_lens_24dp"
