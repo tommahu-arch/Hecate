@@ -169,9 +169,19 @@ class FilterController(
             EntryFilter.REUSED ->
                 EntryFilter.byPassword(withPassword()) { it.password }.filter { it.size > 1 }.flatten()
             EntryFilter.EXPIRED -> entries.filter { it.isCurrentlyExpires }
+            EntryFilter.OLD_PASSWORD -> {
+                val now = System.currentTimeMillis()
+                withPassword().filter { EntryFilter.isOld(passwordSince(it), now) }
+            }
             EntryFilter.ONE_TIME_CODE -> entries.filter { it.getOtpElement() != null }
             EntryFilter.PASSKEY -> entries.filter { it.getPasskey() != null }
         }
+    }
+
+    private fun passwordSince(entry: Entry): Long {
+        fun version(of: Entry) = EntryFilter.Companion.Version(of.password, of.lastModificationTime.instant.millis)
+        return EntryFilter.passwordSince(
+            version(entry), entry.creationTime.instant.millis, entry.getHistory().map(::version))
     }
 
     private suspend fun newEstimator(): PasswordEntropy = suspendCancellableCoroutine { continuation ->

@@ -980,3 +980,4 @@
     <string name="filter_failed">The entries could not be filtered.</string>
     <string name="filter_breach_disabled">Turn on the breached password check in Settings first.</string>
 </resources>
+    <string name="filter_old_password">Passwords older than 365 days</string>
