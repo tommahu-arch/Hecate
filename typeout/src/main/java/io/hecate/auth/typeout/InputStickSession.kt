@@ -16,6 +16,11 @@ import com.inputstick.api.layout.KeyboardLayout
 
 sealed class TypeStep {
     class Text(val value: CharArray) : TypeStep()
+    /**
+     * A one-time code, computed once the key is ready and not before: connecting takes seconds.
+     * [waitMillis] is how long to hold on so that it does not expire while being typed.
+     */
+    class Code(val waitMillis: () -> Long, val value: () -> CharArray) : TypeStep()
     object Tab : TypeStep()
     object Enter : TypeStep()
 }
@@ -47,6 +52,7 @@ class InputStickSession(
     private val handler = Handler(Looper.getMainLooper())
     private val timeout = Runnable { finish(TypeResult.NoAnswer) }
     private var typing = false
+    private var waited = false
     private var finished = false
     private var connected = false
     private val secret = key?.copyOf()
@@ -84,6 +90,12 @@ class InputStickSession(
         if (finished) return
         if (InputStickKeyboard.isCapsLock()) return finish(TypeResult.CapsLock)
         if (!InputStickHID.isReady()) return finish(TypeResult.Failed("Connection lost", false))
+        val wait = steps.filterIsInstance<TypeStep.Code>().maxOfOrNull { it.waitMillis() } ?: 0L
+        if (wait > 0 && !waited) {
+            waited = true
+            handler.postDelayed(::type, wait)
+            return
+        }
         typing = true
         val speed = if (slowly) InputStickKeyboard.TYPING_SPEED_025X else InputStickKeyboard.TYPING_SPEED_NORMAL
         val keyboard = KeyboardLayout.getLayout(layout)
@@ -93,6 +105,12 @@ class InputStickSession(
                 is TypeStep.Text -> {
                     characters += step.value.size
                     keyboard.type(String(step.value), speed)
+                }
+                is TypeStep.Code -> {
+                    val code = step.value()
+                    characters += code.size
+                    keyboard.type(String(code), speed)
+                    code.fill('\u0000')
                 }
                 TypeStep.Tab -> InputStickKeyboard.pressAndRelease(NONE, HIDKeycodes.KEY_TAB, speed)
                 TypeStep.Enter -> InputStickKeyboard.pressAndRelease(NONE, HIDKeycodes.KEY_ENTER, speed)
@@ -119,6 +137,8 @@ class InputStickSession(
         if (finished) return
         finished = true
         handler.removeCallbacksAndMessages(null)
+        // Recorded now: a session started right after this one must already wait for the link to drop
+        if (connected) disconnections[address] = SystemClock.elapsedRealtime()
         // Posted: the library is iterating over its listeners
         handler.post {
             InputStickHID.removeStateListener(this)

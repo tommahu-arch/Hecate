@@ -23,6 +23,7 @@ class InputStickTypingTest {
                 is TypeStep.Text -> String(it.value)
                 TypeStep.Tab -> "TAB"
                 TypeStep.Enter -> "ENTER"
+                is TypeStep.Code -> "CODE"
             }
         }
         assertEquals(listOf("ab", "ENTER", "cd", "TAB", "e"), steps)
@@ -37,5 +38,15 @@ class InputStickTypingTest {
         }
         assertFalse(InputStickSession.canType("中".toCharArray(), "en-US"))
         assertTrue(InputStickSession.canType("é".toCharArray(), "fr-FR-linux"))
+    }
+
+    @Test
+    fun waitsForTheNextCodeOnlyNearExpiry() {
+        // At 28.5 s of a period of 30, the countdown shows 2
+        assertEquals(1_600L, InputStickTyping.waitMillis(28_500, 30, 3))
+        // It shows 3 until then: not below the threshold
+        assertEquals(0L, InputStickTyping.waitMillis(27_999, 30, 3))
+        // Disabled
+        assertEquals(0L, InputStickTyping.waitMillis(29_900, 30, 0))
     }
 }

@@ -1,5 +1,8 @@
 package io.hecate.auth.inputstick
 
+import io.hecate.auth.otp.OtpType
+import io.hecate.auth.otp.OtpElement
+import io.hecate.auth.model.OtpModel
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -31,8 +34,31 @@ object InputStickTyping {
     /** A choice of the dialog: its name and what gets typed. */
     class Way(val label: Int, val slowly: Boolean, val steps: List<TypeStep>)
 
-    fun field(activity: Activity, name: String, value: CharArray) {
-        val text = steps(value)
+    fun field(activity: Activity, name: String, value: CharArray) = choose(activity, name, steps(value))
+
+    /**
+     * Types the code of [otpElement] as it is when the key is ready. With fewer than
+     * [minSeconds] left, waits for the next one instead.
+     */
+    fun code(activity: Activity, name: String, otpElement: OtpElement, minSeconds: Int) {
+        // A copy: the screen may clear its own while the key connects
+        val otp = OtpElement(OtpModel(otpElement.otpModel))
+        val wait = {
+            if (otp.type == OtpType.TOTP)
+                waitMillis(System.currentTimeMillis(), otp.period, minSeconds)
+            else 0L
+        }
+        choose(activity, name, listOf(TypeStep.Code(wait) { otp.token }))
+    }
+
+    /** Time to the next period if fewer than [minSeconds] are left of the current one, else 0. */
+    fun waitMillis(now: Long, period: Int, minSeconds: Int): Long {
+        val remaining = period - (now / 1000 % period)
+        // A little past the change of period
+        return if (remaining < minSeconds) period * 1000L - now % (period * 1000L) + 100 else 0
+    }
+
+    private fun choose(activity: Activity, name: String, text: List<TypeStep>) {
         val enter = text + TypeStep.Enter
         show(activity, name, listOf(
             Way(R.string.inputstick_type, false, text),
@@ -179,7 +205,13 @@ object InputStickTyping {
             return toast(activity, activity.getString(R.string.inputstick_bluetooth_off))
         }
         // Refused as a whole rather than typed with holes. Which characters is not said: it may be a password
-        if (way.steps.any { it is TypeStep.Text && !InputStickSession.canType(it.value, layout) }) {
+        if (way.steps.any {
+                when (it) {
+                    is TypeStep.Text -> !InputStickSession.canType(it.value, layout)
+                    is TypeStep.Code -> !InputStickSession.canType(it.value(), layout)
+                    else -> false
+                }
+            }) {
             return toast(activity, activity.getString(
                 R.string.inputstick_cannot_type, KeyboardLayouts.NAMES.getValue(layout)))
         }

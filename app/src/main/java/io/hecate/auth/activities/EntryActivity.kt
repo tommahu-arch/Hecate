@@ -494,7 +494,13 @@ class EntryActivity : DatabaseLockActivity() {
         if (action == UserVerificationActionType.TYPE_LOGIN) {
             InputStickTyping.login(this, templateView()?.getUsername() ?: CharArray(0), value)
         } else {
-            InputStickTyping.field(this, field.name, value)
+            val otpElement = templateView()?.getOtpElement(field.name)
+            if (otpElement != null) {
+                InputStickTyping.code(this, field.name, otpElement,
+                    PreferencesUtil.getOtpCopyNextSeconds(this))
+            } else {
+                InputStickTyping.field(this, field.name, value)
+            }
         }
     }
 

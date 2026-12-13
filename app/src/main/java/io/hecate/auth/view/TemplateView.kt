@@ -189,6 +189,10 @@ class TemplateView @JvmOverloads constructor(
         return null
     }
 
+    /** @return the one-time password shown in the field of this [label], if it is that field */
+    fun getOtpElement(label: String): OtpElement? =
+        getOtpTokenView()?.takeIf { it.label == label }?.otpElement
+
     private fun assignOtp(otpModel: OtpModel?) {
         val otpView = getOtpTokenView()
         if (otpModel != null && otpView != null) {
