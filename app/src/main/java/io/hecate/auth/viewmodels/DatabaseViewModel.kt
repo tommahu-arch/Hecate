@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.viewmodels
 
+import java.util.UUID
 import android.app.Application
 import android.net.Uri
 import android.os.Bundle
@@ -260,6 +261,13 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
             updateEntry = updateEntry,
             save = save
         )
+    }
+
+    fun setEntryIcons(
+        icons: Map<EntryId, UUID>,
+        save: Boolean
+    ) {
+        mDatabaseTaskProvider.startDatabaseSetEntryIcons(icons, save)
     }
 
     fun touchEntry(entryInfo: EntryInfo) {

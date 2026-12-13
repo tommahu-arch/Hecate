@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.activities.legacy
 
+import java.util.UUID
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import io.hecate.auth.pcloud.PCloudSync
@@ -259,6 +260,10 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         entryInfo: EntryInfo
     ) {
         mDatabaseViewModel.createEntry(parentId, entryInfo, mAutoSaveEnable)
+    }
+
+    fun setEntryIcons(icons: Map<EntryId, UUID>) {
+        mDatabaseViewModel.setEntryIcons(icons, mAutoSaveEnable)
     }
 
     fun updateEntry(

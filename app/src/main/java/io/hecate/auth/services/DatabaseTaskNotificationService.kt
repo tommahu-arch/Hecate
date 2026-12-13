@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.services
 
+import java.util.UUID
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
@@ -49,6 +50,7 @@ import io.hecate.auth.database.action.UpdateCompressionBinariesDatabaseRunnable
 import io.hecate.auth.database.action.UpdateKeyDerivationDatabaseRunnable
 import io.hecate.auth.database.action.history.DeleteEntryHistoryDatabaseRunnable
 import io.hecate.auth.database.action.history.RestoreEntryHistoryDatabaseRunnable
+import io.hecate.auth.database.action.node.SetEntryIconsRunnable
 import io.hecate.auth.database.action.node.ActionNodesValues
 import io.hecate.auth.database.action.node.AddEntryRunnable
 import io.hecate.auth.database.action.node.AddGroupRunnable
@@ -361,6 +363,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_CREATE_ENTRY_TASK -> buildDatabaseCreateEntryActionTask(intent, database)
             ACTION_DATABASE_UPDATE_ENTRY_TASK -> buildDatabaseUpdateEntryActionTask(intent, database)
             ACTION_DATABASE_TOUCH_ENTRY_TASK -> buildDatabaseTouchEntryActionTask(intent, database)
+            ACTION_DATABASE_SET_ENTRY_ICONS_TASK -> buildDatabaseSetEntryIconsActionTask(intent, database)
             ACTION_DATABASE_COPY_NODES_TASK -> buildDatabaseCopyNodesActionTask(intent, database)
             ACTION_DATABASE_MOVE_NODES_TASK -> buildDatabaseMoveNodesActionTask(intent, database)
             ACTION_DATABASE_DELETE_NODES_TASK -> buildDatabaseDeleteNodesActionTask(intent, database)
@@ -1116,6 +1119,24 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
+    private fun buildDatabaseSetEntryIconsActionTask(
+        intent: Intent,
+        database: ContextualDatabase,
+    ): ActionRunnable? {
+        val entryIds = intent.getParcelableList<EntryId>(ENTRY_IDS_KEY) ?: return null
+        val iconIds = intent.getStringArrayListExtra(ICON_IDS_KEY) ?: return null
+        if (entryIds.size != iconIds.size) return null
+        return SetEntryIconsRunnable(
+            context = this,
+            database = database,
+            icons = entryIds.zip(iconIds.map { UUID.fromString(it) }).toMap(),
+            save = !database.isReadOnly && intent.getBooleanExtra(SAVE_DATABASE_KEY, false),
+            afterActionNodesFinish = AfterActionNodesRunnable()
+        ) { hardwareKey, seed ->
+            retrieveResponseFromChallenge(hardwareKey, seed)
+        }
+    }
+
     private fun buildDatabaseTouchEntryActionTask(
         intent: Intent,
         database: ContextualDatabase,
@@ -1448,6 +1469,9 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_CREATE_ENTRY_TASK = "ACTION_DATABASE_CREATE_ENTRY_TASK"
         const val ACTION_DATABASE_UPDATE_ENTRY_TASK = "ACTION_DATABASE_UPDATE_ENTRY_TASK"
         const val ACTION_DATABASE_TOUCH_ENTRY_TASK = "ACTION_DATABASE_TOUCH_ENTRY_TASK"
+        const val ACTION_DATABASE_SET_ENTRY_ICONS_TASK = "ACTION_DATABASE_SET_ENTRY_ICONS_TASK"
+        const val ENTRY_IDS_KEY = "ENTRY_IDS_KEY"
+        const val ICON_IDS_KEY = "ICON_IDS_KEY"
         const val ACTION_DATABASE_COPY_NODES_TASK = "ACTION_DATABASE_COPY_NODES_TASK"
         const val ACTION_DATABASE_MOVE_NODES_TASK = "ACTION_DATABASE_MOVE_NODES_TASK"
         const val ACTION_DATABASE_DELETE_NODES_TASK = "ACTION_DATABASE_DELETE_NODES_TASK"

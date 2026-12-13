@@ -359,6 +359,9 @@ class EntryEditFragment: DatabaseFragment() {
         )
     }
 
+    /** The address as currently typed */
+    fun currentUrl(): String = templateView.getEntryInfo().url
+
     private fun retrieveEntryInfo(): EntryInfo {
         return templateView.getEntryInfo().apply {
             tags = tagsCompletionView.getTags()

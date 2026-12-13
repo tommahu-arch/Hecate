@@ -25,6 +25,10 @@
         android:orderInCategory="95"
         app:iconTint="?attr/colorControlNormal"
         app:showAsAction="ifRoom" />
+    <item android:id="@+id/menu_download_icons"
+        android:title="@string/favicon_download_group"
+        android:orderInCategory="98"
+        app:showAsAction="never" />
     <item android:id="@+id/menu_merge_database"
         android:icon="@drawable/ic_merge_white_24dp"
         android:title="@string/menu_merge_database"

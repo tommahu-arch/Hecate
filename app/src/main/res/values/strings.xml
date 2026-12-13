@@ -119,6 +119,14 @@
     <string name="custom_data">Custom data</string>
     <string name="save">Save</string>
     <string name="entry_title">Title</string>
+    <string name="favicon_download">Download icon</string>
+    <string name="favicon_download_group">Download icons</string>
+    <string name="favicon_confirm_one">Contact %1$s over HTTPS to get its icon?</string>
+    <string name="favicon_confirm_many">Contact %1$d sites over HTTPS to get the icons of %2$d entries? Each site sees your IP address. Entries which already have a custom icon are skipped.</string>
+    <string name="favicon_progress">%1$d / %2$d</string>
+    <string name="favicon_result">Icons found: %1$d of %2$d</string>
+    <string name="favicon_none">No icon found</string>
+    <string name="favicon_nothing">No entry here needs an icon and has a web address</string>
     <string name="entry_setup_otp">Set up one-time password</string>
     <string name="otp_type">OTP type</string>
     <string name="otp_read_screenshot">Read QR code from screenshot</string>

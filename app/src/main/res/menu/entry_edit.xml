@@ -39,4 +39,7 @@
         android:orderInCategory="95"
         app:iconTint="?attr/colorControlNormal"
         app:showAsAction="ifRoom" />
+    <item android:id="@+id/menu_download_icon"
+        android:title="@string/favicon_download"
+        app:showAsAction="never" />
 </menu>

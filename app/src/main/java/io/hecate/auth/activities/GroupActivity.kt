@@ -18,6 +18,13 @@
  */
 package io.hecate.auth.activities
 
+import java.net.URL
+import io.hecate.auth.database.element.Group
+import com.google.android.material.snackbar.Snackbar
+import io.hecate.auth.favicon.FaviconViewModel
+import io.hecate.auth.favicon.FaviconIcons
+import io.hecate.auth.favicon.FaviconFetcher
+import io.hecate.auth.favicon.FaviconDialogFragment
 import com.google.android.material.chip.Chip
 import io.hecate.auth.filter.FilterController
 import android.app.Activity
@@ -154,6 +161,7 @@ class GroupActivity : DatabaseLockActivity() {
     private var loadingView: ProgressBar? = null
 
     private val mGroupViewModel: GroupViewModel by viewModels()
+    private val mFaviconViewModel: FaviconViewModel by viewModels()
     private val mGroupEditViewModel: GroupEditViewModel by viewModels()
     private val mSearchViewModel: SearchViewModel by viewModels()
     private val mMainCredentialDialogViewModel: MainCredentialDialogViewModel by viewModels()
@@ -413,6 +421,12 @@ class GroupActivity : DatabaseLockActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    mFaviconViewModel.state.collect { state ->
+                        if (state is FaviconViewModel.State.Finished)
+                            useDownloadedIcons(state)
+                    }
+                }
                 if (mSearchViewModel.isSearchActivated)
                     showSearch()
                 launch {
@@ -1116,6 +1130,12 @@ class GroupActivity : DatabaseLockActivity() {
             ) {
                 menu.findItem(R.id.menu_reload_database)?.isVisible = false
             }
+            if (mDatabase?.allowCustomIcons != true
+                || mDatabase?.isReadOnly != false
+                || mSpecialMode != SpecialMode.DEFAULT
+            ) {
+                menu.findItem(R.id.menu_download_icons)?.isVisible = false
+            }
             // Menu for recycle bin
             if (mGroupViewModel.recycleBinActionsAllowed()) {
                 inflater.inflate(R.menu.recycle_bin, menu)
@@ -1130,6 +1150,44 @@ class GroupActivity : DatabaseLockActivity() {
         }
 
         return true
+    }
+
+    /**
+     * Entries of the current group and of its subgroups which have an address and no custom icon
+     */
+    private fun downloadGroupIcons() {
+        val database = mDatabase ?: return
+        val group = mGroupViewModel.mainGroup?.nodeId?.let { database.getGroupById(it) } ?: return
+        val targets = LinkedHashMap<EntryId, URL>()
+        fun collect(current: Group) {
+            current.getChildEntries().forEach { entry ->
+                if (entry.icon.custom.isUnknown)
+                    FaviconFetcher.siteUrl(entry.url)?.let { targets[entry.nodeId] = it }
+            }
+            current.getChildGroups()
+                .filter { it != database.recycleBin && it != database.templatesGroup }
+                .forEach(::collect)
+        }
+        collect(group)
+        if (targets.isEmpty()) {
+            showMessage(getString(R.string.favicon_nothing))
+            return
+        }
+        mFaviconViewModel.targets = targets
+        FaviconDialogFragment.show(supportFragmentManager)
+    }
+
+    private fun useDownloadedIcons(finished: FaviconViewModel.State.Finished) {
+        val database = mDatabase ?: return
+        mFaviconViewModel.consume()
+        val icons = FaviconIcons.addToDatabase(database, finished.images)
+        if (icons.isNotEmpty())
+            setEntryIcons(icons.mapValues { it.value.uuid })
+        showMessage(getString(R.string.favicon_result, icons.size, finished.total))
+    }
+
+    private fun showMessage(message: String) {
+        coordinatorLayout?.let { Snackbar.make(it, message, Snackbar.LENGTH_LONG).show() }
     }
 
     private fun performedNextEducation(menu: Menu) {
@@ -1215,6 +1273,10 @@ class GroupActivity : DatabaseLockActivity() {
             }
             R.id.menu_save_database -> {
                 saveDatabase()
+                return true
+            }
+            R.id.menu_download_icons -> {
+                downloadGroupIcons()
                 return true
             }
             R.id.menu_merge_database -> {

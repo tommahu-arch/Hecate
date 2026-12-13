@@ -1,0 +1,52 @@
+package io.hecate.auth.database.action.node
+
+import android.content.Context
+import io.hecate.auth.database.ContextualDatabase
+import io.hecate.auth.database.element.Entry
+import io.hecate.auth.database.element.EntryId
+import io.hecate.auth.database.element.icon.IconImage
+import io.hecate.auth.hardware.HardwareKey
+import java.util.UUID
+
+/**
+ * Give custom icons to several entries in one change and one save.
+ * As KeePassXC does, no history item is added: it would push older passwords out of the history.
+ */
+class SetEntryIconsRunnable(
+    context: Context,
+    database: ContextualDatabase,
+    private val icons: Map<EntryId, UUID>,
+    save: Boolean,
+    afterActionNodesFinish: AfterActionNodesFinish?,
+    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
+) : ActionNodeDatabaseRunnable(
+    context,
+    database,
+    afterActionNodesFinish,
+    save,
+    challengeResponseRetriever
+) {
+
+    private val mOldEntries = mutableListOf<Entry>()
+
+    override fun nodeAction() {
+        icons.forEach { (entryId, iconId) ->
+            val entry = database.getEntryById(entryId) ?: return@forEach
+            val icon = database.getCustomIcon(iconId) ?: return@forEach
+            mOldEntries.add(Entry(entry))
+            entry.icon = IconImage(entry.icon.standard, icon)
+            entry.touch(modified = true, touchParents = false)
+            database.updateEntry(entry)
+        }
+    }
+
+    override fun nodeFinish(): ActionNodesValues {
+        if (!result.isSuccess) {
+            mOldEntries.forEach { database.updateEntry(it) }
+        }
+        return ActionNodesValues(
+            oldEntriesIds = mOldEntries.map { it.nodeId },
+            newEntriesIds = mOldEntries.map { it.nodeId }
+        )
+    }
+}
