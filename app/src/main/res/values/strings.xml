@@ -899,9 +899,16 @@
     <string name="breach_check_summary">Ask Pwned Passwords (haveibeenpwned.com) about your passwords. Only the first 5 characters of a fingerprint of each one are sent, never the password.</string>
     <string name="breach_checking">Checking %1$d of %2$d…</string>
     <string name="breach_failed">The check could not be completed: nothing can be concluded. Check the connection and try again.</string>
-    <string name="breach_none">None of the %1$d passwords is in the known breaches.</string>
-    <string name="breach_found">%1$d of %2$d passwords are in known breaches</string>
     <string name="breach_warning">This password is in known data breaches: change it.</string>
     <string name="breach_check_key" translatable="false">breach_check_key</string>
-    <item name="menu_breach_check" type="id" />
+    <item name="menu_filter" type="id" />
+    <string name="filter_weak">Weak passwords</string>
+    <string name="filter_breached">Breached passwords</string>
+    <string name="filter_reused">Reused passwords</string>
+    <string name="filter_expired">Expired entries</string>
+    <string name="filter_otp">One-time codes (TOTP, HOTP)</string>
+    <string name="filter_passkey">Passkeys</string>
+    <string name="filter_count">%1$s: %2$d</string>
+    <string name="filter_failed">The entries could not be filtered.</string>
+    <string name="filter_breach_disabled">Turn on the breached password check in Settings first.</string>
 </resources>

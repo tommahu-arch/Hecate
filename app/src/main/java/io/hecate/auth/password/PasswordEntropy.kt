@@ -70,6 +70,32 @@ class PasswordEntropy(actionOnInitFinished: (() -> Unit)? = null) {
         }
     }
 
+    /** The estimation itself, for many passwords in a row: not for the main thread, once initialized. */
+    fun estimateNow(passwordString: String): EntropyStrength {
+        if (passwordString.length > MAX_PASSWORD_LENGTH) {
+            return EntropyStrength(Strength.VERY_UNGUESSABLE, HIGH_ENTROPY, 100)
+        }
+        val estimate = mPasswordEntropyCalculator?.estimate(passwordString)
+        val basicScore = estimate?.basicScore ?: 0
+        val entropy = estimate?.entropy ?: 0.0
+        val percentScore = min(entropy * 100 / 200, 100.0).toInt()
+        val strength =
+            if (basicScore == 0 || percentScore < 10) {
+                Strength.RISKY
+            } else if (basicScore == 1 || percentScore < 20) {
+                Strength.VERY_GUESSABLE
+            } else if (basicScore == 2 || percentScore < 33) {
+                Strength.SOMEWHAT_GUESSABLE
+            } else if (basicScore == 3 || percentScore < 50) {
+                Strength.SAFELY_UNGUESSABLE
+            } else if (basicScore == 4) {
+                Strength.VERY_UNGUESSABLE
+            } else {
+                Strength.RISKY
+            }
+        return EntropyStrength(strength, entropy, percentScore)
+    }
+
     fun getEntropyStrength(passwordString: String,
                            entropyStrengthResult: (EntropyStrength) -> Unit) {
 
@@ -79,29 +105,7 @@ class PasswordEntropy(actionOnInitFinished: (() -> Unit)? = null) {
             withContext(Dispatchers.IO) {
                 val asyncResult: Deferred<EntropyStrength?> = async {
                     try {
-                        if (passwordString.length <= MAX_PASSWORD_LENGTH) {
-                            val estimate = mPasswordEntropyCalculator?.estimate(passwordString)
-                            val basicScore = estimate?.basicScore ?: 0
-                            val entropy = estimate?.entropy ?: 0.0
-                            val percentScore = min(entropy * 100 / 200, 100.0).toInt()
-                            val strength =
-                                if (basicScore == 0 || percentScore < 10) {
-                                    Strength.RISKY
-                                } else if (basicScore == 1 || percentScore < 20) {
-                                    Strength.VERY_GUESSABLE
-                                } else if (basicScore == 2 || percentScore < 33) {
-                                    Strength.SOMEWHAT_GUESSABLE
-                                } else if (basicScore == 3 || percentScore < 50) {
-                                    Strength.SAFELY_UNGUESSABLE
-                                } else if (basicScore == 4) {
-                                    Strength.VERY_UNGUESSABLE
-                                } else {
-                                    Strength.RISKY
-                                }
-                            EntropyStrength(strength, entropy, percentScore)
-                        } else {
-                            EntropyStrength(Strength.VERY_UNGUESSABLE, HIGH_ENTROPY, 100)
-                        }
+                        estimateNow(passwordString)
                     } catch (e: Exception) {
                         e.printStackTrace()
                         null

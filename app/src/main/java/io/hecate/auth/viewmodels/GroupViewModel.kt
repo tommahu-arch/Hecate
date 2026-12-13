@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.viewmodels
 
+import io.hecate.auth.filter.EntryFilter
+import io.hecate.auth.database.element.EntryId
 import android.content.Context
 import io.hecate.auth.pcloud.PCloudSync
 import android.app.Application
@@ -121,9 +123,44 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
         )
     }
 
+    // Entries shown instead of the content of the group, when a filter is chosen
+    private var mFilteredEntries: List<EntryId>? = null
+    var filter: EntryFilter? = null
+    private val _filterTitle = MutableStateFlow<String?>(null)
+    val filterTitle: StateFlow<String?> = _filterTitle.asStateFlow()
+
     fun loadGroup() {
         loadMainGroup()
     }
+
+    /** Names the filter in use, and lists [entries] when they are known. */
+    fun showFilter(title: String, entries: List<EntryId>? = null) {
+        _filterTitle.value = title
+        entries?.let {
+            mFilteredEntries = it
+            loadMainGroup(mMainGroupState?.copy(firstVisibleItem = null))
+        }
+    }
+
+    fun clearFilter() {
+        if (_filterTitle.value == null) return
+        _filterTitle.value = null
+        if (mFilteredEntries != null) {
+            mFilteredEntries = null
+            loadMainGroup()
+        }
+    }
+
+    private fun filteredChildren(database: ContextualDatabase, ids: List<EntryId>): List<SortedNodeInfo> =
+        ids.mapNotNull { id ->
+            database.getEntryById(id)?.let { entry ->
+                SortedEntryInfo(
+                    entryToCopy = database.getEntryInfoFrom(entry),
+                    indexInParent = entry.indexInParent(),
+                    path = entry.getPathString()
+                )
+            }
+        }
 
     private fun loadMainGroup(
         groupState: GroupState? = mMainGroupState
@@ -154,14 +191,16 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
                             nodeFilter = mNodeFilter
                         ) ?: listOf()
                         // Children
-                        val children = mDatabase?.getSortedChildrenOf(
+                        val filtered = mFilteredEntries
+                        val children = if (filtered != null) filteredChildren(database, filtered)
+                        else mDatabase?.getSortedChildrenOf(
                             parentId = group.nodeId,
                             recursiveNumberOfEntries = mRecursiveNumberEntries,
                             nodeFilter = mNodeFilter
                         ) ?: listOf()
                         // To enable add button
-                        val addGroupEnabled = database.allowAddGroupIn(group = group)
-                        val addEntryEnabled = database.allowAddEntryIn(group = group)
+                        val addGroupEnabled = filtered == null && database.allowAddGroupIn(group = group)
+                        val addEntryEnabled = filtered == null && database.allowAddEntryIn(group = group)
                         mAddGroupOrEntryAllowed = addGroupEnabled || addEntryEnabled
                         withContext(Dispatchers.Main) {
                             _groupUIState.update { groupState ->
@@ -192,6 +231,9 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
     fun loadGroup(
         groupId: GroupId?
     ) {
+        // Going to a group leaves the filter
+        mFilteredEntries = null
+        _filterTitle.value = null
         // Save the last not virtual group and it's position
         mMainGroupState?.let {
             mPreviousGroupsStates.add(it)

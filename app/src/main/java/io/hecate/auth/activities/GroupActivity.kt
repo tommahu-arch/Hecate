@@ -18,8 +18,8 @@
  */
 package io.hecate.auth.activities
 
-import io.hecate.auth.breach.BreachReport
-import io.hecate.auth.breach.BreachCheck
+import com.google.android.material.chip.Chip
+import io.hecate.auth.filter.FilterController
 import android.app.Activity
 import android.app.SearchManager
 import android.content.Context
@@ -306,6 +306,7 @@ class GroupActivity : DatabaseLockActivity() {
         databaseNameView = findViewById(R.id.database_name)
         breadcrumbListView = findViewById(R.id.breadcrumb_list)
         searchView = findViewById(R.id.search_content_view)
+        initFilterBar()
         toolbarAction = findViewById(R.id.toolbar_action)
         lockView = findViewById(R.id.lock_button)
         loadingView = findViewById(R.id.loading)
@@ -838,6 +839,7 @@ class GroupActivity : DatabaseLockActivity() {
         // Update view
         mBreadcrumbAdapter?.iconDrawableFactory = database.iconDrawableFactory
         invalidateOptionsMenu()
+        mFilterController.refresh()
     }
 
     override fun onDatabaseActionFinished(
@@ -1036,8 +1038,34 @@ class GroupActivity : DatabaseLockActivity() {
             .show(supportFragmentManager, MainCredentialDialogFragment.TAG_ASK_MAIN_CREDENTIAL)
     }
 
+    private val mFilterController by lazy {
+        FilterController(
+            activity = this,
+            database = { mDatabase },
+            show = { title, entries -> mGroupViewModel.showFilter(title, entries) },
+            filter = mGroupViewModel::filter
+        )
+    }
+
+    private fun initFilterBar() {
+        val bar = findViewById<Chip>(R.id.filter_bar)
+        bar.setOnCloseIconClickListener { mGroupViewModel.clearFilter() }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.CREATED) {
+                mGroupViewModel.filterTitle.collect { title ->
+                    bar.text = title
+                    bar.isVisible = title != null
+                    // Left by the bar, the back button or a group
+                    if (title == null) mFilterController.stop()
+                }
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        // What was solved in an entry leaves the list
+        mFilterController.refresh()
 
         // Show the lock button
         lockView?.visibility = if (PreferencesUtil.showLockDatabaseButton(this)) {
@@ -1071,9 +1099,7 @@ class GroupActivity : DatabaseLockActivity() {
             inflater.inflate(R.menu.search, menu)
             inflater.inflate(R.menu.tree, menu)
             inflater.inflate(R.menu.database, menu)
-            if (BreachCheck.isEnabled(this)) {
-                menu.add(Menu.NONE, R.id.menu_breach_check, 200, R.string.breach_check)
-            }
+            menu.add(Menu.NONE, R.id.menu_filter, 200, R.string.filter)
             if (!mGroupViewModel.saveDatabaseActionAllowed()) {
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
             }
@@ -1198,19 +1224,8 @@ class GroupActivity : DatabaseLockActivity() {
                 reloadDatabase()
                 return true
             }
-            R.id.menu_breach_check -> {
-                mDatabase?.let { database ->
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        BreachReport.run(this, database) { entry ->
-                            EntryActivity.launch(
-                                activity = this,
-                                database = database,
-                                entryId = entry.nodeId,
-                                activityResultLauncher = mEntryActivityResultLauncher
-                            )
-                        }
-                    }
-                }
+            R.id.menu_filter -> {
+                mFilterController.choose()
                 return true
             }
             R.id.menu_empty_recycle_bin -> {
@@ -1257,6 +1272,9 @@ class GroupActivity : DatabaseLockActivity() {
             mGroupViewModel.nodeActionState.value.nodeActionMode != null -> {
                 // After isSearchActivated to permit search close
                 finishNodeAction()
+            }
+            mGroupViewModel.filterTitle.value != null -> {
+                mGroupViewModel.clearFilter()
             }
             mGroupViewModel.previousGroupExists() -> {
                 // Load the previous group
