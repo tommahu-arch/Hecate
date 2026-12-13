@@ -32,6 +32,10 @@
         android:orderInCategory="1030"
         app:iconTint="?attr/colorControlNormal"
         app:showAsAction="ifRoom" />
+    <item android:id="@+id/menu_move_otp"
+        android:title="@string/otp_move"
+        android:orderInCategory="1080"
+        app:showAsAction="never" />
     <item android:id="@+id/menu_delete"
         android:icon="@drawable/ic_content_delete_white_24dp"
         android:title="@string/menu_delete"

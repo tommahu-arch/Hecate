@@ -1,0 +1,4 @@
+otpauth://totp/GitHub:alice%40example.com?algorithm=sha1&digits=6&issuer=GitHub&period=30&secret=JBSWY3DPEHPK3PXP
+otpauth://hotp/Bank:bob?algorithm=SHA256&counter=7&digits=8&issuer=Bank&secret=KRSXG5CTMVRXEZLU
+otpauth://steam/Steam:carol?algorithm=sha1&digits=5&issuer=Steam&period=30&secret=ONSWG4TFORSWY3DP
+otpauth://totp/Old:dave?secret=MFRGGZDFMZTWQ2LK&issuer=Old&codeDisplay=%7B%22trashed%22%3Atrue%7D

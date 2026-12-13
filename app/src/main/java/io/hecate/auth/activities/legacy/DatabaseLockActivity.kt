@@ -263,6 +263,18 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         mDatabaseViewModel.createEntry(parentId, entryInfo, mAutoSaveEnable)
     }
 
+    fun moveOtp(sourceId: EntryId, targetId: EntryId) {
+        mDatabaseViewModel.moveOtp(sourceId, targetId, mAutoSaveEnable)
+    }
+
+    fun importOtp() {
+        mDatabaseViewModel.importOtp(mAutoSaveEnable)
+    }
+
+    fun advanceHotp(entryId: EntryId) {
+        mDatabaseViewModel.advanceHotp(entryId, mAutoSaveEnable)
+    }
+
     fun setEntryIcons(icons: Map<EntryId, IconImage>) {
         mDatabaseViewModel.setEntryIcons(icons, mAutoSaveEnable)
     }

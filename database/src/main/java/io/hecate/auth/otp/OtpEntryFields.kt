@@ -428,6 +428,30 @@ object OtpEntryFields {
         return output
     }
 
+    /** True for a field holding a one-time code or one of its settings, in any of the known formats */
+    fun isOtpField(name: String): Boolean =
+        name.equals(OTP_FIELD, ignoreCase = true)
+                || name.startsWith("HmacOtp-") || name.startsWith("TimeOtp-")
+                || name == TOTP_SEED_FIELD || name == TOTP_SETTING_FIELD
+
+    /**
+     * The field to write, and its new value, for a counter based code to move to the next one.
+     * The entry keeps the format it has. Null if its code is not counter based.
+     */
+    fun nextCounterField(getField: (id: String) -> CharArray?): Pair<String, String>? {
+        val element = parseFields(getField) ?: return null
+        if (element.type != OtpType.HOTP || element.counter == Long.MAX_VALUE) return null
+        val next = element.counter + 1
+        val uri = getField(OTP_FIELD)?.let { String(it) }
+        if (uri != null && isOTPUri(uri)) {
+            val parameter = Regex("([?&]$COUNTER_URL_PARAM=)[^&#]*")
+            return OTP_FIELD to
+                    if (parameter.containsMatchIn(uri)) parameter.replace(uri) { it.groupValues[1] + next }
+                    else "$uri&$COUNTER_URL_PARAM=$next"
+        }
+        return HMACOTP_SECRET_COUNTER_FIELD to next.toString()
+    }
+
     /**
      * Build Otp field from an OtpElement
      */

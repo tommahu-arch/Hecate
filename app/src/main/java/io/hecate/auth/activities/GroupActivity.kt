@@ -18,6 +18,15 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.otp.importer.OtpMoveDialog
+import androidx.appcompat.app.AlertDialog
+import android.provider.DocumentsContract
+import androidx.activity.result.contract.ActivityResultContracts
+import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_IMPORT_OTP_TASK
+import io.hecate.auth.otp.importer.PendingOtpImport
+import io.hecate.auth.otp.importer.OtpImportViewModel
+import io.hecate.auth.otp.importer.OtpImportDialogFragment
+import io.hecate.auth.otp.importer.ExistingEntry
 import io.hecate.auth.database.element.icon.IconImage
 import io.hecate.auth.database.element.Group
 import com.google.android.material.snackbar.Snackbar
@@ -140,7 +149,7 @@ import kotlinx.coroutines.launch
 import java.util.EnumSet
 
 
-class GroupActivity : DatabaseLockActivity() {
+class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
 
     // Views
     private var header: ViewGroup? = null
@@ -164,6 +173,13 @@ class GroupActivity : DatabaseLockActivity() {
 
     private val mGroupViewModel: GroupViewModel by viewModels()
     private val mIconViewModel: IconViewModel by viewModels()
+    private val mOtpImportViewModel: OtpImportViewModel by viewModels()
+    private var mImportedCount = 0
+    private val mOtpExportPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        mPickedExport = uri
+        openPickedExport()
+    }
+    private var mPickedExport: Uri? = null
     private val mGroupEditViewModel: GroupEditViewModel by viewModels()
     private val mSearchViewModel: SearchViewModel by viewModels()
     private val mMainCredentialDialogViewModel: MainCredentialDialogViewModel by viewModels()
@@ -231,6 +247,15 @@ class GroupActivity : DatabaseLockActivity() {
                         menu?.removeItem(R.id.menu_copy)
                     }
 
+                    // Its one-time code, for a single entry which has one
+                    val single = (nodes.singleOrNull() as? EntryInfo)?.nodeId
+                    if (database.isReadOnly
+                        || mGroupViewModel.containsRecycleBin(database, nodes.filterIsInstance<NodeInfo>())
+                        || single?.let { database.getEntryById(it)?.getOtpFields() }.isNullOrEmpty()
+                    ) {
+                        menu?.removeItem(R.id.menu_move_otp)
+                    }
+
                     // Deletion
                     if (database.isReadOnly || mGroupViewModel.containsRecycleBin(
                             database, nodes.filterIsInstance<NodeInfo>())) {
@@ -267,6 +292,12 @@ class GroupActivity : DatabaseLockActivity() {
                     mGroupViewModel.onMoveNodesClicked()
                     true
                 }
+                R.id.menu_move_otp -> {
+                    val selected = mGroupViewModel.nodeActionState.value.selectedNodes.singleOrNull()
+                    (selected as? EntryInfo)?.nodeId?.let { showMoveOtp(it) }
+                    mode?.finish()
+                    true
+                }
                 R.id.menu_delete -> {
                     mGroupViewModel.onDeleteNodesClicked()
                     true
@@ -291,6 +322,11 @@ class GroupActivity : DatabaseLockActivity() {
     }
 
     override fun manageDatabaseInfo(): Boolean = true
+
+    override fun onDestroy() {
+        mMoveOtpDialog?.dismiss()
+        super.onDestroy()
+    }
 
     override fun errorCoordinatorView(): View? = coordinatorError
 
@@ -834,6 +870,7 @@ class GroupActivity : DatabaseLockActivity() {
         super.onDatabaseRetrieved(database)
 
         mGroupViewModel.onDatabaseLoaded(database)
+        openPickedExport()
 
         mBreadcrumbAdapter?.apply {
             // Open group on breadcrumb click
@@ -864,6 +901,10 @@ class GroupActivity : DatabaseLockActivity() {
         result: ActionRunnable.Result
     ) {
         super.onDatabaseActionFinished(database, actionTask, result)
+        if (actionTask == ACTION_DATABASE_IMPORT_OTP_TASK && result.isSuccess) {
+            showMessage(getString(R.string.otp_import_done, mImportedCount))
+            offerToDeleteExport()
+        }
         when (actionTask) {
             ACTION_DATABASE_UPDATE_ENTRY_TASK -> {
                 if (result.isSuccess) {
@@ -1139,6 +1180,12 @@ class GroupActivity : DatabaseLockActivity() {
             ) {
                 menu.findItem(R.id.menu_download_icons)?.isVisible = false
             }
+            if (mDatabase?.allowOTP != true
+                || mDatabase?.isReadOnly != false
+                || mSpecialMode != SpecialMode.DEFAULT
+            ) {
+                menu.findItem(R.id.menu_import_otp)?.isVisible = false
+            }
             // Menu for recycle bin
             if (mGroupViewModel.recycleBinActionsAllowed()) {
                 inflater.inflate(R.menu.recycle_bin, menu)
@@ -1153,6 +1200,68 @@ class GroupActivity : DatabaseLockActivity() {
         }
 
         return true
+    }
+
+    private var mMoveOtpDialog: AlertDialog? = null
+
+    private fun showMoveOtp(sourceId: EntryId) {
+        val entries = existingEntries()
+        val source = entries.firstOrNull { it.id == sourceId } ?: return
+        mMoveOtpDialog = OtpMoveDialog.show(this, source, entries) { moveOtp(sourceId, it) }
+    }
+
+    /** Once the database is there to compare with, the activity may have been made again meanwhile */
+    private fun openPickedExport() {
+        val uri = mPickedExport ?: return
+        if (mDatabase?.rootGroup == null) return
+        mPickedExport = null
+        mOtpImportViewModel.open(uri, existingEntries())
+        OtpImportDialogFragment.show(supportFragmentManager)
+    }
+
+    /** Every entry, to compare the imported codes with, without those of the bin and the templates */
+    private fun existingEntries(): List<ExistingEntry<EntryId>> {
+        val database = mDatabase ?: return emptyList()
+        val entries = mutableListOf<ExistingEntry<EntryId>>()
+        fun collect(group: Group) {
+            group.getChildEntries().forEach { entry ->
+                val secret = entry.getOtpElement()?.secret
+                entries.add(ExistingEntry(
+                    entry.nodeId, entry.title, entry.username,
+                    FaviconFetcher.siteUrl(entry.url)?.host, secret,
+                    secret != null || entry.getExtraFields().any { it.name.equals("otp", ignoreCase = true) }
+                ))
+            }
+            group.getChildGroups()
+                .filter { it != database.recycleBin && it != database.templatesGroup }
+                .forEach(::collect)
+        }
+        database.rootGroup?.let(::collect)
+        return entries
+    }
+
+    override fun importCodes(items: List<PendingOtpImport.Item>) {
+        mImportedCount = items.size
+        PendingOtpImport.put(PendingOtpImport.Request(items, getString(R.string.otp_import_group)))
+        mOtpImportViewModel.handedOver()
+        importOtp()
+    }
+
+    /** The export holds secrets: offer to remove it once they are in the database */
+    private fun offerToDeleteExport() {
+        val source = mOtpImportViewModel.source ?: return
+        mOtpImportViewModel.cancel()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.otp_import_delete_title)
+            .setMessage(R.string.otp_import_delete_message)
+            .setPositiveButton(R.string.menu_delete) { _, _ ->
+                val deleted = runCatching { DocumentsContract.deleteDocument(contentResolver, source) }
+                    .getOrDefault(false)
+                showMessage(getString(
+                    if (deleted) R.string.otp_import_deleted else R.string.otp_import_not_deleted))
+            }
+            .setNegativeButton(R.string.otp_import_keep, null)
+            .show()
     }
 
     /**
@@ -1281,6 +1390,10 @@ class GroupActivity : DatabaseLockActivity() {
             }
             R.id.menu_save_database -> {
                 saveDatabase()
+                return true
+            }
+            R.id.menu_import_otp -> {
+                mOtpExportPicker.launch(arrayOf("*/*"))
                 return true
             }
             R.id.menu_download_icons -> {

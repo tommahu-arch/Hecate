@@ -27,5 +27,8 @@ one of KeePassXC (https://github.com/keepassxreboot/keepassxc), GPL-2 or GPL-3.
 AndroidSVG (https://github.com/BigBadaboom/androidsvg), which draws SVG icons, is under the
 Apache License 2.0.
 
+app/src/test/resources/otpimport/aegis_*.json are test vaults of Aegis
+(https://github.com/beemdevelopment/Aegis), GPL-3.
+
 The application icon (art/hecate_icon.png and the launcher images made from it)
 is Hecate's own, by its owner.

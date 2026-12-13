@@ -264,6 +264,18 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         )
     }
 
+    fun moveOtp(sourceId: EntryId, targetId: EntryId, save: Boolean) {
+        mDatabaseTaskProvider.startDatabaseMoveOtp(sourceId, targetId, save)
+    }
+
+    fun importOtp(save: Boolean) {
+        mDatabaseTaskProvider.startDatabaseImportOtp(save)
+    }
+
+    fun advanceHotp(entryId: EntryId, save: Boolean) {
+        mDatabaseTaskProvider.startDatabaseAdvanceHotp(entryId, save)
+    }
+
     fun setEntryIcons(
         icons: Map<EntryId, IconImage>,
         save: Boolean

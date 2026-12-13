@@ -19,6 +19,8 @@
  */
 package io.hecate.auth.view
 
+import io.hecate.auth.otp.OtpType
+import androidx.appcompat.widget.AppCompatButton
 import io.hecate.auth.model.FieldProtection
 import io.hecate.auth.timeout.copyOtpToClipboard
 import androidx.core.content.ContextCompat
@@ -56,6 +58,19 @@ open class OtpTextFieldView @JvmOverloads constructor(
     private var mNextCopyButton: View? = null
 
     private var mLastToken: CharArray = charArrayOf()
+
+    private var mNewCodeButton: View? = null
+
+    /** To move a counter based code to the next one, the button is hidden if null */
+    var onNewCode: (() -> Unit)? = null
+        set(value) {
+            field = value
+            updateNewCodeButton()
+        }
+
+    private fun updateNewCodeButton() {
+        mNewCodeButton?.isVisible = onNewCode != null && otpElement?.type == OtpType.HOTP
+    }
 
     val otpElement: OtpElement?
         get() = otpProgressView.otpElement
@@ -119,6 +134,23 @@ open class OtpTextFieldView @JvmOverloads constructor(
                 it.addRule(ALIGN_BOTTOM, nextCopyButton.id)
                 it.addRule(ALIGN_START, valueViewId)
                 it.addRule(ALIGN_LEFT, valueViewId)
+            }
+        }.also { addView(it) }
+        mNewCodeButton = AppCompatButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            setText(R.string.otp_new_code)
+            isVisible = false
+            layoutParams = LayoutParams(
+                LayoutParams.WRAP_CONTENT,
+                LayoutParams.WRAP_CONTENT
+            ).also {
+                it.addRule(BELOW, valueViewId)
+                it.addRule(ALIGN_START, valueViewId)
+                it.addRule(ALIGN_LEFT, valueViewId)
+            }
+            setOnClickListener {
+                // One code at a time: the view is filled again once the counter is saved
+                isEnabled = false
+                onNewCode?.invoke()
             }
         }.also { addView(it) }
         assignPreferences()
@@ -190,6 +222,8 @@ open class OtpTextFieldView @JvmOverloads constructor(
         assignPreferences()
         clearData()
         val otpElement = OtpElement(otpModel)
+        mNewCodeButton?.isEnabled = true
+        mNewCodeButton?.isVisible = onNewCode != null && otpElement.type == OtpType.HOTP
         setProtection(
             isProtected = !mShowOTP,
             isRevealedByDefault = mShowOTP,

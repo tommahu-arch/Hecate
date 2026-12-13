@@ -36,12 +36,7 @@ class SetEntryIconsRunnable(
             val newIcon = if (icon.custom.isUnknown) IconImage(icon.standard)
             else IconImage(entry.icon.standard, database.getCustomIcon(icon.custom.uuid) ?: return@forEach)
             mOldEntries.add(Entry(entry))
-            // If the last edit changed the password, keep its date: touching the entry would lose it
-            val previous = entry.getHistory().maxByOrNull { it.lastModificationTime.instant }
-            if (previous != null && !previous.password.contentEquals(entry.password)) {
-                entry.addEntryToHistory(Entry(entry, copyHistory = false))
-                database.removeOldestEntryHistory(entry, database.attachmentPool)
-            }
+            keepPasswordDate(database, entry)
             entry.icon = newIcon
             entry.touch(modified = true, touchParents = false)
             database.updateEntry(entry)

@@ -39,6 +39,9 @@ class TemplateView @JvmOverloads constructor(
         findViewWithTag<TextFieldView?>(FIELD_PASSWORD_TAG)?.fieldProtection()
     var onOtpUpdatedListener: ((OtpElement?) -> Unit)? = null
 
+    /** Set before the template, only if the entry can be written */
+    var onNewHotpCode: (() -> Unit)? = null
+
     private var firstTimeAskAllowCopyProtectedFields: Boolean = false
     private var allowCopyProtectedFields: Boolean = false
 
@@ -70,6 +73,7 @@ class TemplateView @JvmOverloads constructor(
                 TemplateField.isOtpLabel(context, templateAttribute.label) -> {
                     buildTextField = OtpTextFieldView(it).apply {
                         setOnOtpUpdatedListener(onOtpUpdatedListener)
+                        onNewCode = onNewHotpCode
                     }
                     needUserVerificationToReveal = false
                 }

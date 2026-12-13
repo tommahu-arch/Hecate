@@ -25,6 +25,10 @@
         android:orderInCategory="95"
         app:iconTint="?attr/colorControlNormal"
         app:showAsAction="ifRoom" />
+    <item android:id="@+id/menu_import_otp"
+        android:title="@string/otp_import_title"
+        android:orderInCategory="99"
+        app:showAsAction="never" />
     <item android:id="@+id/menu_download_icons"
         android:title="@string/icon_bulk_download"
         android:orderInCategory="98"

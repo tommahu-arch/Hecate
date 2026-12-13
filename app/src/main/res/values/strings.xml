@@ -156,6 +156,35 @@
         <item>Purple disc</item>
         <item>No disc</item>
     </string-array>
+    <string name="otp_import_title">Import one-time codes</string>
+    <string name="otp_import_group">One-time codes</string>
+    <string name="otp_import_password">Password of the export</string>
+    <string name="otp_import_wrong_password">Wrong password, or the file is damaged</string>
+    <string name="otp_import_unknown">This is not an export of Ente Auth or Aegis, nor a list of otpauth addresses</string>
+    <string name="otp_import_unreadable">The file cannot be read</string>
+    <string name="otp_import_summary">%1$d codes, %2$d already in the database, %3$d not supported. Tap a code to choose its entry.</string>
+    <string name="otp_import_select_all">Select all</string>
+    <string name="otp_import_count">Import (%1$d)</string>
+    <string name="otp_import_new">New entry</string>
+    <string name="otp_import_add">Add to %1$s</string>
+    <string name="otp_import_choose">Choose an entry</string>
+    <string name="otp_import_other">Another entry…</string>
+    <string name="otp_import_present">Already in %1$s</string>
+    <string name="otp_import_repeated">Twice in this file</string>
+    <string name="otp_import_conflict">New entry: %1$s has another code</string>
+    <string name="otp_import_type">Not imported: type not supported</string>
+    <string name="otp_import_invalid">Not imported: invalid data</string>
+    <string name="otp_import_done">%1$d codes imported</string>
+    <string name="otp_import_delete_title">Delete the export file?</string>
+    <string name="otp_import_delete_message">It holds the secrets of your codes. They are now in the database.</string>
+    <string name="otp_import_keep">Keep</string>
+    <string name="otp_import_deleted">File deleted</string>
+    <string name="otp_import_not_deleted">The file could not be deleted, remove it by hand</string>
+    <string name="otp_move">Move one-time code to…</string>
+    <string name="otp_move_title">Move the code of %1$s to</string>
+    <string name="otp_move_search">Search entries</string>
+    <string name="otp_move_confirm">Move the one-time code of %1$s to %2$s?</string>
+    <string name="otp_new_code">New code</string>
     <string name="entry_setup_otp">Set up one-time password</string>
     <string name="otp_type">OTP type</string>
     <string name="otp_read_screenshot">Read QR code from screenshot</string>

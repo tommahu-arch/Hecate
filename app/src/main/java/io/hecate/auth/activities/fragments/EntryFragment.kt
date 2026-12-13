@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.activities.fragments
 
+import io.hecate.auth.activities.EntryActivity
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -74,6 +75,7 @@ class EntryFragment: DatabaseFragment() {
     private lateinit var uuidReferenceView: TextView
 
     private val mEntryViewModel: EntryViewModel by activityViewModels()
+    private var mWritable = false
     private val mAttachmentsViewModel: AttachmentsViewModel by activityViewModels()
 
     override fun onCreateView(inflater: LayoutInflater,
@@ -197,6 +199,7 @@ class EntryFragment: DatabaseFragment() {
 
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         attachmentsAdapter?.binaryCache = database.binaryCache
+        mWritable = !database.isReadOnly
     }
 
     override fun onDestroyView() {
@@ -216,6 +219,10 @@ class EntryFragment: DatabaseFragment() {
     }
 
     private fun assignEntryInfo(entryInfo: EntryInfo) {
+        templateView.onNewHotpCode = if (mWritable && !mEntryViewModel.entryIsHistory) {
+            { (activity as? EntryActivity)?.newHotpCode() ?: Unit }
+        } else null
+
         // Set template
         templateView.setTemplate(entryInfo.template)
 

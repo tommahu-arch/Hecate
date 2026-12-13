@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.database.element
 
+import io.hecate.auth.database.element.security.ProtectedString
 import android.os.Parcel
 import android.os.Parcelable
 import io.hecate.auth.database.element.binary.AttachmentPool
@@ -355,6 +356,25 @@ class Entry : Node, EntryVersionedInterface<Group> {
             }
         }
         return null
+    }
+
+    /** The fields holding its one-time code, as they are */
+    fun getOtpFields(): List<Field> =
+        getExtraFields().filter { OtpEntryFields.isOtpField(it.name) }
+
+    fun removeOtpFields() {
+        getOtpFields().forEach { entryKDBX?.removeField(it.name) }
+    }
+
+    /** Move a counter based code to the next one. False if the entry has none. */
+    fun advanceHotpCounter(): Boolean {
+        val kdbx = entryKDBX ?: return false
+        val (name, value) = OtpEntryFields.nextCounterField { key ->
+            kdbx.getFieldValue(key)?.charArrayValue
+        } ?: return false
+        val protected = kdbx.getFieldValue(name)?.isProtected ?: false
+        kdbx.putField(Field(name, ProtectedString(protected, value)))
+        return true
     }
 
     fun getCreditCard(): CreditCard? {

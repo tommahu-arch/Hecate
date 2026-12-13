@@ -18,6 +18,7 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_ADVANCE_HOTP_TASK
 import io.hecate.auth.favicon.CircleIcon
 import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_SET_ENTRY_ICONS_TASK
 import io.hecate.auth.database.element.icon.IconImage
@@ -554,6 +555,10 @@ class EntryActivity : DatabaseLockActivity() {
         IconPickerActivity.launch(this, IconImage(entry.icon), mIconPickerLauncher, entry.title, entry.url)
     }
 
+    fun newHotpCode() {
+        mEntryViewModel.mainEntryId?.let { advanceHotp(it) }
+    }
+
     override fun onDatabaseActionFinished(
         database: ContextualDatabase,
         actionTask: String,
@@ -561,6 +566,7 @@ class EntryActivity : DatabaseLockActivity() {
     ) {
         super.onDatabaseActionFinished(database, actionTask, result)
         when (actionTask) {
+            ACTION_DATABASE_ADVANCE_HOTP_TASK,
             ACTION_DATABASE_SET_ENTRY_ICONS_TASK -> {
                 mEntryViewModel.loadEntry(mEntryViewModel.mainEntryId)
             }

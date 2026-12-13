@@ -19,6 +19,10 @@
  */
 package io.hecate.auth.services
 
+import io.hecate.auth.database.action.node.MoveOtpRunnable
+import io.hecate.auth.otp.importer.PendingOtpImport
+import io.hecate.auth.database.action.node.ImportOtpRunnable
+import io.hecate.auth.database.action.node.AdvanceHotpCounterRunnable
 import io.hecate.auth.database.element.icon.IconImage
 import java.util.UUID
 import android.app.PendingIntent
@@ -365,6 +369,9 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_UPDATE_ENTRY_TASK -> buildDatabaseUpdateEntryActionTask(intent, database)
             ACTION_DATABASE_TOUCH_ENTRY_TASK -> buildDatabaseTouchEntryActionTask(intent, database)
             ACTION_DATABASE_SET_ENTRY_ICONS_TASK -> buildDatabaseSetEntryIconsActionTask(intent, database)
+            ACTION_DATABASE_ADVANCE_HOTP_TASK -> buildDatabaseAdvanceHotpActionTask(intent, database)
+            ACTION_DATABASE_IMPORT_OTP_TASK -> buildDatabaseImportOtpActionTask(intent, database)
+            ACTION_DATABASE_MOVE_OTP_TASK -> buildDatabaseMoveOtpActionTask(intent, database)
             ACTION_DATABASE_COPY_NODES_TASK -> buildDatabaseCopyNodesActionTask(intent, database)
             ACTION_DATABASE_MOVE_NODES_TASK -> buildDatabaseMoveNodesActionTask(intent, database)
             ACTION_DATABASE_DELETE_NODES_TASK -> buildDatabaseDeleteNodesActionTask(intent, database)
@@ -1120,6 +1127,57 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
+    private fun buildDatabaseMoveOtpActionTask(
+        intent: Intent,
+        database: ContextualDatabase,
+    ): ActionRunnable? {
+        val sourceId: EntryId = intent.getParcelableExtraCompat(ENTRY_ID_KEY) ?: return null
+        val targetId: EntryId = intent.getParcelableExtraCompat(TARGET_ENTRY_ID_KEY) ?: return null
+        return MoveOtpRunnable(
+            context = this,
+            database = database,
+            sourceId = sourceId,
+            targetId = targetId,
+            recycleBinTitle = getString(R.string.recycle_bin),
+            save = !database.isReadOnly && intent.getBooleanExtra(SAVE_DATABASE_KEY, false),
+            afterActionNodesFinish = AfterActionNodesRunnable()
+        ) { hardwareKey, seed ->
+            retrieveResponseFromChallenge(hardwareKey, seed)
+        }
+    }
+
+    private fun buildDatabaseImportOtpActionTask(
+        intent: Intent,
+        database: ContextualDatabase,
+    ): ActionRunnable? {
+        val request = PendingOtpImport.take() ?: return null
+        return ImportOtpRunnable(
+            context = this,
+            database = database,
+            request = request,
+            save = !database.isReadOnly && intent.getBooleanExtra(SAVE_DATABASE_KEY, false),
+            afterActionNodesFinish = AfterActionNodesRunnable()
+        ) { hardwareKey, seed ->
+            retrieveResponseFromChallenge(hardwareKey, seed)
+        }
+    }
+
+    private fun buildDatabaseAdvanceHotpActionTask(
+        intent: Intent,
+        database: ContextualDatabase,
+    ): ActionRunnable? {
+        val entryId: EntryId = intent.getParcelableExtraCompat(ENTRY_ID_KEY) ?: return null
+        return AdvanceHotpCounterRunnable(
+            context = this,
+            database = database,
+            entryId = entryId,
+            save = !database.isReadOnly && intent.getBooleanExtra(SAVE_DATABASE_KEY, false),
+            afterActionNodesFinish = AfterActionNodesRunnable()
+        ) { hardwareKey, seed ->
+            retrieveResponseFromChallenge(hardwareKey, seed)
+        }
+    }
+
     private fun buildDatabaseSetEntryIconsActionTask(
         intent: Intent,
         database: ContextualDatabase,
@@ -1470,6 +1528,10 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_CREATE_ENTRY_TASK = "ACTION_DATABASE_CREATE_ENTRY_TASK"
         const val ACTION_DATABASE_UPDATE_ENTRY_TASK = "ACTION_DATABASE_UPDATE_ENTRY_TASK"
         const val ACTION_DATABASE_TOUCH_ENTRY_TASK = "ACTION_DATABASE_TOUCH_ENTRY_TASK"
+        const val ACTION_DATABASE_MOVE_OTP_TASK = "ACTION_DATABASE_MOVE_OTP_TASK"
+        const val TARGET_ENTRY_ID_KEY = "TARGET_ENTRY_ID_KEY"
+        const val ACTION_DATABASE_IMPORT_OTP_TASK = "ACTION_DATABASE_IMPORT_OTP_TASK"
+        const val ACTION_DATABASE_ADVANCE_HOTP_TASK = "ACTION_DATABASE_ADVANCE_HOTP_TASK"
         const val ACTION_DATABASE_SET_ENTRY_ICONS_TASK = "ACTION_DATABASE_SET_ENTRY_ICONS_TASK"
         const val ENTRY_IDS_KEY = "ENTRY_IDS_KEY"
         const val ICONS_KEY = "ICONS_KEY"

@@ -163,6 +163,7 @@ dependencies {
     // QR codes in pictures
     implementation(libs.zxing.core)
     implementation(libs.androidsvg)
+    implementation(libs.bouncycastle.pkix)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
