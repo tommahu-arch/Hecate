@@ -1,5 +1,6 @@
 package io.hecate.auth.view
 
+import android.os.Build
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
@@ -30,6 +31,12 @@ class TemplateView @JvmOverloads constructor(
     var onChangeFieldProtectionClickListener: ((FieldProtection) -> Unit)? = null
     var onAskCopySafeClickListener: (() -> Unit)? = null
     var onCopyActionClickListener: ((FieldProtection) -> Unit)? = null
+    var onTypeActionClickListener: ((FieldProtection) -> Unit)? = null
+
+    fun getUsername(): CharArray? = findViewWithTag<TextFieldView?>(FIELD_USERNAME_TAG)?.value
+
+    fun getPasswordProtection(): FieldProtection? =
+        findViewWithTag<TextFieldView?>(FIELD_PASSWORD_TAG)?.fieldProtection()
     var onOtpUpdatedListener: ((OtpElement?) -> Unit)? = null
 
     private var firstTimeAskAllowCopyProtectedFields: Boolean = false
@@ -115,6 +122,11 @@ class TemplateView @JvmOverloads constructor(
                     setCopyButtonState(TextFieldView.ButtonState.ACTIVATE)
                     setCopyButtonClickListener { fieldProtection ->
                         onCopyActionClickListener?.invoke(fieldProtection)
+                    }
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    setTypeButtonClickListener { fieldProtection ->
+                        onTypeActionClickListener?.invoke(fieldProtection)
                     }
                 }
                 mFields[field.name] = this

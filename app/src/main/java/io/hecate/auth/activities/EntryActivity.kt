@@ -18,6 +18,11 @@
  */
 package io.hecate.auth.activities
 
+import io.hecate.auth.model.FieldProtection
+import io.hecate.auth.view.TemplateView
+import io.hecate.auth.inputstick.InputStickTyping
+import android.widget.Toast
+import android.os.Build
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -347,6 +352,10 @@ class EntryActivity : DatabaseLockActivity() {
                                     copyToClipboard(event.fieldProtection.field)
                                 }
                             }
+                            is EntryViewModel.EntryEvent.RequestTypeField -> {
+                                verifiedThen(event.fieldProtection,
+                                    UserVerificationActionType.TYPE_PROTECTED_FIELD)
+                            }
                             is EntryViewModel.EntryEvent.ChangeFieldProtectionRequested -> {
                                 mDatabase?.let { database ->
                                     if (mDatabaseAllowUserVerification
@@ -410,6 +419,10 @@ class EntryActivity : DatabaseLockActivity() {
                                 // Copy field value
                                 copyToClipboard(data.fieldProtection?.field)
                             }
+                            UserVerificationActionType.TYPE_PROTECTED_FIELD,
+                            UserVerificationActionType.TYPE_LOGIN -> {
+                                typeOut(data.fieldProtection, data.actionType)
+                            }
                             UserVerificationActionType.EDIT_ENTRY -> {
                                 // Edit Entry
                                 editEntry(data.database, data.entryId)
@@ -420,6 +433,47 @@ class EntryActivity : DatabaseLockActivity() {
                 }
             }
         }
+    }
+
+    /** Typing a hidden value needs the same verification as copying it. */
+    private fun verifiedThen(fieldProtection: FieldProtection, action: UserVerificationActionType) {
+        if (mDatabaseAllowUserVerification
+            && fieldProtection.field.protectedValue.isProtected
+            && fieldProtection.needUserVerificationToReveal
+            && !fieldProtection.isRevealed) {
+            mDatabase?.let { database ->
+                checkUserVerification(
+                    userVerificationViewModel = mUserVerificationViewModel,
+                    dataToVerify = UserVerificationData(
+                        actionType = action,
+                        database = database,
+                        fieldProtection = fieldProtection,
+                    )
+                )
+            }
+        } else {
+            typeOut(fieldProtection, action)
+        }
+    }
+
+    private fun templateView(): TemplateView? = findViewById(R.id.entry_template)
+
+    private fun typeOut(fieldProtection: FieldProtection?, action: UserVerificationActionType) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val field = fieldProtection?.field ?: return
+        val value = field.protectedValue.toString().toCharArray()
+        if (action == UserVerificationActionType.TYPE_LOGIN) {
+            InputStickTyping.login(this, templateView()?.getUsername() ?: CharArray(0), value)
+        } else {
+            InputStickTyping.field(this, field.name, value)
+        }
+    }
+
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            InputStickTyping.cancel()
+        }
+        super.onDestroy()
     }
 
     private fun copyToClipboard(field: Field?) {
@@ -498,6 +552,12 @@ class EntryActivity : DatabaseLockActivity() {
 
             if (mEntryViewModel.entryHistoryActionsAllowed()) {
                 inflater.inflate(R.menu.entry_history, menu)
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                menu.add(Menu.NONE, R.id.menu_type_login, Menu.NONE, R.string.inputstick_login)
+                    .setIcon(R.drawable.ic_usb_stick_24dp)
+                    .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
             }
 
             // Show education views
@@ -607,6 +667,14 @@ class EntryActivity : DatabaseLockActivity() {
                         mainEntryId,
                         mEntryViewModel.historyPosition
                     )
+                }
+            }
+            R.id.menu_type_login -> {
+                val password = templateView()?.getPasswordProtection()
+                if (password == null) {
+                    Toast.makeText(this, R.string.inputstick_no_password, Toast.LENGTH_LONG).show()
+                } else {
+                    verifiedThen(password, UserVerificationActionType.TYPE_LOGIN)
                 }
             }
             R.id.menu_save_database -> {

@@ -40,6 +40,12 @@
 			android:summary="@string/menu_device_unlock_settings_summary"
 			android:persistent="false" />
 		<Preference
+			android:key="@string/settings_inputstick_key"
+			android:title="@string/inputstick_title"
+			android:icon="@drawable/prefs_usb_stick_24dp"
+			android:summary="@string/inputstick_settings_summary"
+			android:persistent="false" />
+		<Preference
 			android:key="@string/settings_appearance_key"
 			android:title="@string/menu_appearance_settings"
 			android:icon="@drawable/prefs_color_lens_24dp"

@@ -15,5 +15,8 @@ LICENSES directory and the headers of the individual source files.
 sync/src/main/java/io/hecate/auth/sync/PCloudAuth.kt is adapted from Epicormick and is
 under the Mozilla Public License 2.0.
 
-The application icon is still the KeePassDX icon. It is a temporary placeholder
-and will be replaced before any binary is released.
+typeout/src/main/java/com/inputstick is InputStickAPI-Android, Copyright (c) 2015 Jakub Zawadzki Embedded
+Solutions, inputstick.com, under the MIT License: see typeout/LICENSE.
+
+The application icon (art/hecate_icon.png and the launcher images made from it)
+is Hecate's own, by its owner.

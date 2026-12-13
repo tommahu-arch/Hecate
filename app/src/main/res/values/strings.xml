@@ -849,4 +849,50 @@
     <string name="keyfile_not_kept">The key file could not be kept.</string>
     <string name="quick_unlock_level_key" translatable="false">quick_unlock_level_key</string>
     <string name="quick_unlock_hours_key" translatable="false">quick_unlock_hours_key</string>
+    <string name="inputstick_title">InputStick keys</string>
+    <string name="inputstick_settings_summary">Register, amend and delete your InputStick keys</string>
+    <string name="inputstick_search">Search for a key</string>
+    <string name="inputstick_search_summary">Plug the key into a computer first. All keys have the same name: power one at a time to tell them apart.</string>
+    <string name="inputstick_searching">Devices around</string>
+    <string name="inputstick_add_address">Enter an address by hand</string>
+    <string name="inputstick_register">Register a key</string>
+    <string name="inputstick_amend">Amend the key</string>
+    <string name="inputstick_label">Name of the key</string>
+    <string name="inputstick_label_needed">Give it a name</string>
+    <string name="inputstick_address">Bluetooth address (00:11:22:33:44:55)</string>
+    <string name="inputstick_address_wrong">Not a Bluetooth address</string>
+    <string name="inputstick_password">Password of the key (empty if none)</string>
+    <string name="inputstick_password_kept">Password (leave empty to keep it)</string>
+    <string name="inputstick_password_remove">The key has no password any more</string>
+    <string name="inputstick_bluetooth4">Bluetooth 4.0 key</string>
+    <string name="inputstick_save">Save</string>
+    <string name="inputstick_test">Test</string>
+    <string name="inputstick_delete">Delete</string>
+    <string name="inputstick_delete_confirm">Delete %1$s?</string>
+    <string name="inputstick_testing">Connecting to the key…</string>
+    <string name="inputstick_test_ok">The key answers and is ready.</string>
+    <string name="inputstick_layouts">Keyboard layouts of your computers</string>
+    <string name="inputstick_layout_default">Default layout</string>
+    <string name="inputstick_test_failed">%1$s\nA key takes one connection at a time: disconnect it in any other app (USB Remote, InputStickUtility).</string>
+    <string name="inputstick_permission_needed">Hecate needs the permission to find nearby devices.</string>
+    <string name="inputstick_bluetooth_off">Turn Bluetooth on first.</string>
+    <string name="inputstick_unreadable">The list of keys cannot be read.</string>
+    <string name="inputstick_failed">That did not work.</string>
+    <string name="settings_inputstick_key" translatable="false">settings_inputstick_key</string>
+    <string name="inputstick_type">Type</string>
+    <string name="inputstick_type_enter">Type + Enter</string>
+    <string name="inputstick_type_slowly">Type slowly</string>
+    <string name="inputstick_type_slowly_enter">Type slowly + Enter</string>
+    <string name="inputstick_login">User name ⇥ Password ⏎</string>
+    <string name="inputstick_type_field">Type with InputStick</string>
+    <string name="inputstick_other_layout">Other…</string>
+    <string name="inputstick_typed">Typed.</string>
+    <string name="inputstick_caps_lock">Caps Lock is on on the computer: nothing was typed.</string>
+    <string name="inputstick_no_answer">No answer from the key</string>
+    <string name="inputstick_partly_typed">Part of the text may already be on the computer: check the field.</string>
+    <string name="inputstick_none">Register a key first: Settings, InputStick keys.</string>
+    <string name="inputstick_permission_again">Allow nearby devices, then choose again.</string>
+    <string name="inputstick_cannot_type">%1$s cannot type all of these characters: nothing was typed.</string>
+    <string name="inputstick_no_password">This entry has no password.</string>
+    <item name="menu_type_login" type="id" />
 </resources>

@@ -1,0 +1,41 @@
+package io.hecate.auth.inputstick
+
+import io.hecate.auth.typeout.InputStickSession
+import io.hecate.auth.typeout.TypeStep
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class InputStickTypingTest {
+
+    @Test
+    fun showsMoreLayoutsOnAWiderScreen() {
+        assertEquals(2, InputStickTyping.columns(360, 5))
+        assertEquals(5, InputStickTyping.columns(1280, 5))
+        assertEquals(1, InputStickTyping.columns(1280, 1))
+    }
+
+    @Test
+    fun turnsLineBreaksAndTabsIntoKeys() {
+        val steps = InputStickTyping.steps("ab\r\ncd\te".toCharArray()).map {
+            when (it) {
+                is TypeStep.Text -> String(it.value)
+                TypeStep.Tab -> "TAB"
+                TypeStep.Enter -> "ENTER"
+            }
+        }
+        assertEquals(listOf("ab", "ENTER", "cd", "TAB", "e"), steps)
+    }
+
+    @Test
+    fun theUsualLayoutsTypeEveryPrintableAsciiCharacter() {
+        val ascii = CharArray(95) { (32 + it).toChar() }
+        for (layout in listOf("fr-FR-linux", "fr-FR", "en-US")) {
+            val missing = ascii.filterNot { InputStickSession.canType(charArrayOf(it), layout) }
+            assertEquals(layout, emptyList<Char>(), missing)
+        }
+        assertFalse(InputStickSession.canType("中".toCharArray(), "en-US"))
+        assertTrue(InputStickSession.canType("é".toCharArray(), "fr-FR-linux"))
+    }
+}

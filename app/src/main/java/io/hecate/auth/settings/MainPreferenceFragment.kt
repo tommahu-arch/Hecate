@@ -19,6 +19,9 @@
  */
 package io.hecate.auth.settings
 
+import io.hecate.auth.inputstick.InputStickActivity
+import android.os.Build
+import android.content.Intent
 import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.activityViewModels
@@ -97,6 +100,16 @@ class MainPreferenceFragment : PreferenceFragmentCompat() {
             onPreferenceClickListener = Preference.OnPreferenceClickListener {
                 mCallback?.onNestedPreferenceSelected(NestedSettingsFragment.Screen.DEVICE_UNLOCK)
                 false
+            }
+        }
+
+        findPreference<Preference>(getString(R.string.settings_inputstick_key))?.apply {
+            isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+            setOnPreferenceClickListener {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    startActivity(Intent(context, InputStickActivity::class.java))
+                }
+                true
             }
         }
 

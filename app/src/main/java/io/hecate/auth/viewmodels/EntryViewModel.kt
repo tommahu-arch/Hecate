@@ -181,6 +181,12 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         }
     }
 
+    fun requestTypeField(fieldProtection: FieldProtection) {
+        viewModelScope.launch {
+            _entryEvents.emit(EntryEvent.RequestTypeField(fieldProtection))
+        }
+    }
+
     fun requestCopyField(fieldProtection: FieldProtection) {
         viewModelScope.launch {
             _entryEvents.emit(EntryEvent.RequestCopyProtectedField(fieldProtection))
@@ -275,6 +281,10 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         ) : EntryEvent()
 
         data class RequestCopyProtectedField(
+            val fieldProtection: FieldProtection,
+        ) : EntryEvent()
+
+        data class RequestTypeField(
             val fieldProtection: FieldProtection,
         ) : EntryEvent()
 

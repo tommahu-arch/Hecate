@@ -104,6 +104,7 @@ class EntryFragment: DatabaseFragment() {
             onChangeFieldProtectionClickListener = mEntryViewModel::requestChangeFieldProtection
             onAskCopySafeClickListener = ::showClipboardDialog
             onCopyActionClickListener = mEntryViewModel::requestCopyField
+            onTypeActionClickListener = mEntryViewModel::requestTypeField
             // OTP timer updated
             onOtpUpdatedListener = mEntryViewModel::onOtpElementUpdated
         }
@@ -204,6 +205,7 @@ class EntryFragment: DatabaseFragment() {
             onChangeFieldProtectionClickListener = null
             onAskCopySafeClickListener = null
             onCopyActionClickListener = null
+            onTypeActionClickListener = null
             onOtpUpdatedListener = null
         }
         attachmentsAdapter?.apply {

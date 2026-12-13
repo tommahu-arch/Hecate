@@ -136,8 +136,22 @@ open class TextFieldView @JvmOverloads constructor(
         contentDescription = context.getString(R.string.menu_copy)
     }
 
+    private var typeButton = AppCompatImageButton(
+        ContextThemeWrapper(context, R.style.KeepassDXStyle_ImageButton_Simple), null, 0).apply {
+        layoutParams = LayoutParams(
+            LayoutParams.WRAP_CONTENT,
+            LayoutParams.WRAP_CONTENT)
+        setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_usb_stick_24dp))
+        contentDescription = context.getString(R.string.inputstick_type_field)
+        id = ViewCompat.generateViewId()
+        // Coloured and usable like the copy button
+        isActivated = false
+        visibility = GONE
+    }
+
     init {
         buildViews()
+        addView(typeButton)
         addView(copyButton)
         addView(showButton)
         addView(containerView)
@@ -145,7 +159,36 @@ open class TextFieldView @JvmOverloads constructor(
         addView(valueView)
     }
 
+    fun setTypeButtonClickListener(listener: ((FieldProtection) -> Unit)?) {
+        typeButton.setOnClickListener(if (listener == null) null else OnClickListener {
+            listener.invoke(fieldProtection())
+        })
+        typeButton.isVisible = listener != null
+        invalidate()
+    }
+
+    fun fieldProtection() = FieldProtection(
+        field = Field(
+            name = label,
+            value = ProtectedString(enableProtection = isProtected, value = value)
+        ),
+        isRevealed = isRevealed(),
+        needUserVerificationToReveal = needUserVerificationToReveal
+    )
+
     private fun buildViews() {
+        // Between the show and the copy buttons
+        typeButton.apply {
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).also {
+                if (copyButton.isVisible) {
+                    it.addRule(LEFT_OF, copyButtonId)
+                    it.addRule(START_OF, copyButtonId)
+                } else {
+                    it.addRule(ALIGN_PARENT_RIGHT)
+                    it.addRule(ALIGN_PARENT_END)
+                }
+            }
+        }
         copyButton.apply {
             id = copyButtonId
             layoutParams = (layoutParams as LayoutParams?)?.also {
@@ -156,7 +199,11 @@ open class TextFieldView @JvmOverloads constructor(
         showButton.apply {
             id = showButtonId
             layoutParams = (layoutParams as LayoutParams?)?.also {
-                if (copyButton.isVisible) {
+                listOf(LEFT_OF, START_OF, ALIGN_PARENT_RIGHT, ALIGN_PARENT_END).forEach { rule -> it.addRule(rule, 0) }
+                if (typeButton.isVisible) {
+                    it.addRule(LEFT_OF, typeButton.id)
+                    it.addRule(START_OF, typeButton.id)
+                } else if (copyButton.isVisible) {
                     it.addRule(LEFT_OF, copyButtonId)
                     it.addRule(START_OF, copyButtonId)
                 } else {

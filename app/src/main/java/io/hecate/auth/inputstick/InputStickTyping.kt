@@ -1,0 +1,210 @@
+package io.hecate.auth.inputstick
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import android.view.View
+import android.view.WindowManager
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.Toast
+import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.edit
+import io.hecate.auth.R
+import io.hecate.auth.typeout.InputStickSession
+import io.hecate.auth.typeout.TypeResult
+import io.hecate.auth.typeout.TypeStep
+
+/** Asks which key, what and with which layout, then types on the computer. */
+@RequiresApi(Build.VERSION_CODES.M)
+object InputStickTyping {
+
+    private var session: InputStickSession? = null
+
+    /** A choice of the dialog: its name and what gets typed. */
+    class Way(val label: Int, val slowly: Boolean, val steps: List<TypeStep>)
+
+    fun field(activity: Activity, name: String, value: CharArray) {
+        val text = steps(value)
+        val enter = text + TypeStep.Enter
+        show(activity, name, listOf(
+            Way(R.string.inputstick_type, false, text),
+            Way(R.string.inputstick_type_enter, false, enter),
+            Way(R.string.inputstick_type_slowly, true, text),
+            Way(R.string.inputstick_type_slowly_enter, true, enter)
+        ))
+    }
+
+    fun login(activity: Activity, username: CharArray, password: CharArray) {
+        val steps = steps(username) + TypeStep.Tab + steps(password) + TypeStep.Enter
+        show(activity, activity.getString(R.string.inputstick_login), listOf(
+            Way(R.string.inputstick_type, false, steps),
+            Way(R.string.inputstick_type_slowly, true, steps)
+        ))
+    }
+
+    /** Line breaks and tabs become the keys of the same name. */
+    fun steps(value: CharArray): List<TypeStep> {
+        val steps = mutableListOf<TypeStep>()
+        var start = 0
+        fun text(end: Int) {
+            if (end > start) steps.add(TypeStep.Text(value.copyOfRange(start, end)))
+        }
+        value.forEachIndexed { index, char ->
+            if (char == '\n' || char == '\t' || char == '\r') {
+                text(index)
+                if (char == '\n') steps.add(TypeStep.Enter)
+                if (char == '\t') steps.add(TypeStep.Tab)
+                start = index + 1
+            }
+        }
+        text(value.size)
+        return steps
+    }
+
+    fun cancel() {
+        session?.cancel()
+        session = null
+    }
+
+    fun message(context: Context, result: TypeResult, done: Int): String = when (result) {
+        TypeResult.Done -> context.getString(done)
+        TypeResult.CapsLock -> context.getString(R.string.inputstick_caps_lock)
+        TypeResult.NoAnswer -> context.getString(
+            R.string.inputstick_test_failed, context.getString(R.string.inputstick_no_answer))
+        is TypeResult.Failed -> context.getString(
+            R.string.inputstick_test_failed, result.reason
+        ) + if (result.mayBePartlyTyped) "\n" + context.getString(R.string.inputstick_partly_typed) else ""
+    }
+
+    private fun show(activity: Activity, title: String, ways: List<Way>) {
+        val devices = try {
+            InputStickDevices(activity).list()
+        } catch (e: Exception) {
+            return toast(activity, activity.getString(R.string.inputstick_unreadable))
+        }
+        if (devices.isEmpty()) return toast(activity, activity.getString(R.string.inputstick_none))
+        val preferences = activity.getSharedPreferences("inputstick_use", Context.MODE_PRIVATE)
+        val last = preferences.getString(LAST, null)
+        // The last used first
+        val sorted = devices.sortedWith(compareBy({ it.id != last }, { it.label.lowercase() }))
+        val layouts = KeyboardLayouts.load(activity)
+        val padding = (16 * activity.resources.displayMetrics.density).toInt()
+        val content = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padding, padding, padding, 0)
+        }
+        val keys = Spinner(activity).apply {
+            adapter = ArrayAdapter(
+                activity, android.R.layout.simple_spinner_dropdown_item, sorted.map { it.label })
+        }
+        content.addView(keys)
+        lateinit var dialog: AlertDialog
+        // As many layouts side by side as the screen holds, the others behind a list
+        val screen = activity.resources.configuration.screenWidthDp
+        val columns = columns(screen, layouts.enabled.size)
+        val inOrder = listOf(layouts.default) + layouts.alternates
+        val shown = if (inOrder.size <= columns) inOrder else inOrder.take(columns - 1)
+        val others = inOrder - shown.toSet()
+
+        fun send(way: Way, layout: String) {
+            val device = sorted[keys.selectedItemPosition]
+            preferences.edit { putString(LAST, device.id) }
+            dialog.dismiss()
+            type(activity, device, way, layout)
+        }
+
+        fun button(row: LinearLayout, text: String, onClick: () -> Unit) {
+            row.addView(Button(activity).apply {
+                this.text = text
+                isAllCaps = false
+                setOnClickListener { onClick() }
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        }
+
+        ways.forEach { way ->
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+            }
+            row.addView(TextView(activity).apply { setText(way.label) },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            shown.forEach { layout ->
+                button(row, KeyboardLayouts.NAMES.getValue(layout)) { send(way, layout) }
+            }
+            if (others.isNotEmpty()) {
+                button(row, activity.getString(R.string.inputstick_other_layout)) {
+                    AlertDialog.Builder(activity)
+                        .setItems(others.map { KeyboardLayouts.NAMES.getValue(it) }.toTypedArray()) { _, index ->
+                            send(way, others[index])
+                        }
+                        .show()
+                }
+            }
+            content.addView(row)
+        }
+        dialog = AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setView(ScrollView(activity).apply { addView(content as View) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        val width = dialogWidth(screen, shown.size + if (others.isEmpty()) 0 else 1)
+        dialog.window?.setLayout(
+            (width * activity.resources.displayMetrics.density).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+    }
+
+    /** Buttons per row, out of [layouts] enabled: at least the default and one choice more. */
+    fun columns(screenWidthDp: Int, layouts: Int): Int =
+        ((screenWidthDp * 95 / 100 - LABEL_DP) / BUTTON_DP).coerceAtLeast(2).coerceAtMost(layouts)
+
+    private fun dialogWidth(screenWidthDp: Int, buttons: Int): Int =
+        (LABEL_DP + buttons * BUTTON_DP).coerceAtLeast(MINIMUM_DP).coerceAtMost(screenWidthDp * 95 / 100)
+
+    private fun type(activity: Activity, device: InputStickDevice, way: Way, layout: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            activity.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            activity.requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 0)
+            return toast(activity, activity.getString(R.string.inputstick_permission_again))
+        }
+        val bluetooth = activity.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+        if (bluetooth?.isEnabled != true) {
+            return toast(activity, activity.getString(R.string.inputstick_bluetooth_off))
+        }
+        // Refused as a whole rather than typed with holes. Which characters is not said: it may be a password
+        if (way.steps.any { it is TypeStep.Text && !InputStickSession.canType(it.value, layout) }) {
+            return toast(activity, activity.getString(
+                R.string.inputstick_cannot_type, KeyboardLayouts.NAMES.getValue(layout)))
+        }
+        cancel()
+        toast(activity, activity.getString(R.string.inputstick_testing))
+        val context = activity.applicationContext
+        try {
+            session = InputStickSession(
+                activity.application, device.address, device.key, device.lowEnergy,
+                way.steps, layout, way.slowly
+            ) { result ->
+                session = null
+                toast(context, message(context, result, R.string.inputstick_typed))
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("InputStickTyping", "Unable to type", e)
+            toast(activity, activity.getString(R.string.inputstick_failed))
+        }
+    }
+
+    private fun toast(context: Context, message: String) =
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+
+    private const val LAST = "last_key"
+    private const val LABEL_DP = 220
+    private const val BUTTON_DP = 140
+    private const val MINIMUM_DP = 500
+}
