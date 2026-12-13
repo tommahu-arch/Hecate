@@ -160,6 +160,11 @@ dependencies {
     implementation(libs.commons.io)
     // Credentials
     implementation(libs.nbvcxz)
+    // QR codes in pictures
+    implementation(libs.zxing.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
     implementation(libs.androidx.credentials)
     // Modules import
     implementation(project(":database"))

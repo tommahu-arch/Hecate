@@ -71,7 +71,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     private var mLockReceiver: LockReceiver? = null
     private var mExitLock: Boolean = false
     protected var mDatabaseAllowUserVerification: Boolean = true
-    private var mAutoSaveEnable: Boolean = true
+    protected var mAutoSaveEnable: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -19,6 +19,21 @@
  */
 package io.hecate.auth.activities.dialogs
 
+import android.os.Build
+import io.hecate.auth.otp.ScreenshotPicker
+import io.hecate.auth.otp.QrScannerDialogFragment
+import android.content.pm.PackageManager
+import android.content.ActivityNotFoundException
+import android.net.Uri
+import android.util.Log
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import io.hecate.auth.otp.OtpEntryFields
+import io.hecate.auth.otp.QrImage
+import io.hecate.auth.otp.ScreenshotListDialogFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.os.Bundle
@@ -104,8 +119,32 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
     private var mPeriodWellFormed = false
     private var mDigitsWellFormed = false
 
+    // Picture the current values were read from
+    private var mScannedPicture: Uri? = null
+
     override fun overrideTimeoutTouchAndFocusEvents(): Boolean {
         return true
+    }
+
+    private val mPickPicture = registerForActivityResult(ScreenshotPicker()) { uri ->
+        uri?.let { readQrCode(it) }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        parentFragmentManager.setFragmentResultListener(
+            ScreenshotListDialogFragment.REQUEST_KEY, this
+        ) { _, result ->
+            resetAppTimeout()
+            result.getParcelableCompat<Uri>(ScreenshotListDialogFragment.KEY_URI)
+                ?.let { readQrCode(it) }
+        }
+        parentFragmentManager.setFragmentResultListener(
+            QrScannerDialogFragment.REQUEST_KEY, this
+        ) { _, result ->
+            resetAppTimeout()
+            fillFromQrCode(result.getString(QrScannerDialogFragment.KEY_TEXT), null)
+        }
     }
 
     override fun onDetach() {
@@ -118,6 +157,7 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
 
         // Retrieve OTP model from instance state
         if (savedInstanceState != null) {
+            mScannedPicture = savedInstanceState.getParcelableCompat<Uri>(KEY_PICTURE)
             if (savedInstanceState.containsKey(KEY_OTP)) {
                 savedInstanceState.getParcelableCompat<OtpModel>(KEY_OTP)?.let { otpModel ->
                     mOtpElement.clear()
@@ -227,6 +267,29 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
 
             attachListeners()
 
+            root?.findViewById<View>(R.id.setup_otp_read_picture)?.setOnClickListener {
+                resetAppTimeout()
+                try {
+                    mPickPicture.launch(arrayOf("image/*"))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(activity, R.string.otp_qr_no_picker, Toast.LENGTH_LONG).show()
+                }
+            }
+            root?.findViewById<View>(R.id.setup_otp_read_camera)?.apply {
+                visibility = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                    && activity.packageManager
+                        .hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) View.VISIBLE
+                else View.GONE
+                setOnClickListener {
+                    resetAppTimeout()
+                    QrScannerDialogFragment().show(parentFragmentManager, "qrScanner")
+                }
+            }
+            root?.findViewById<View>(R.id.setup_otp_read_screenshot)?.setOnClickListener {
+                resetAppTimeout()
+                ScreenshotListDialogFragment().show(parentFragmentManager, "screenshotList")
+            }
+
             val builder = AlertDialog.Builder(activity)
             builder.apply {
                 setView(root)
@@ -255,6 +318,7 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
                     && mPeriodWellFormed
                     && mDigitsWellFormed) {
                 entryEditViewModel.createOtp(mOtpElement)
+                mScannedPicture?.let { entryEditViewModel.scannedPicture = it }
                 dismiss()
             }
         }
@@ -385,6 +449,48 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
         })
     }
 
+    /** Fill the form from the QR code of the picture at [uri] */
+    private fun readQrCode(uri: Uri) {
+        val contentResolver = requireContext().applicationContext.contentResolver
+        lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                try {
+                    QrImage.read(contentResolver, uri)
+                } catch (e: Exception) {
+                    // The class only: the message could quote the content
+                    Log.w(TAG, "Unable to read the picture: ${e.javaClass.simpleName}")
+                    null
+                } catch (_: OutOfMemoryError) {
+                    null
+                }
+            }
+            fillFromQrCode(text, uri)
+        }
+    }
+
+    /** Fill the form from the [text] of a QR code, [picture] being the file it comes from */
+    private fun fillFromQrCode(text: String?, picture: Uri?) {
+        val otpElement = text?.let { OtpEntryFields.parseOTPUri(it) }
+        if (otpElement?.secret != null) {
+            // Selections set by code must not count as made by the user,
+            // choosing a token type resets the digits, period and algorithm
+            mManualEvent = false
+            mOtpElement.clear()
+            mOtpElement = otpElement
+            upgradeType()
+            upgradeTokenType()
+            upgradeParameters()
+            picture?.let { mScannedPicture = it }
+        } else {
+            val error = when {
+                text == null -> R.string.otp_qr_not_found
+                text.startsWith("otpauth-migration:") -> R.string.otp_qr_migration
+                else -> R.string.otp_qr_not_otp
+            }
+            Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun upgradeType() {
         otpTypeSpinner?.setSelection(OtpType.entries.indexOf(mOtpElement.type))
     }
@@ -454,11 +560,14 @@ class SetOTPDialogFragment : DatabaseDialogFragment() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putParcelable(KEY_OTP, mOtpElement.otpModel)
+        outState.putParcelable(KEY_PICTURE, mScannedPicture)
     }
 
     companion object {
 
+        private val TAG = SetOTPDialogFragment::class.java.name
         private const val KEY_OTP = "KEY_OTP"
+        private const val KEY_PICTURE = "KEY_PICTURE"
 
         fun build(otpModel: OtpModel? = null): SetOTPDialogFragment {
             return SetOTPDialogFragment().apply {

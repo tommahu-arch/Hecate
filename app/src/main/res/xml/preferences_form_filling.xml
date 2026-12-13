@@ -92,6 +92,13 @@
             android:title="@string/clipboard_otp_notifications_title"
             android:defaultValue="@bool/clipboard_otp_notifications_default"
             android:summary="@string/clipboard_otp_notifications_summary" />
+        <EditTextPreference
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:key="@string/screenshots_folder_key"
+            android:title="@string/screenshots_folder_title"
+            android:dialogTitle="@string/screenshots_folder_title"
+            android:defaultValue="@string/screenshots_folder_default"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

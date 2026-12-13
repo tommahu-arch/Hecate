@@ -18,5 +18,8 @@ under the Mozilla Public License 2.0.
 typeout/src/main/java/com/inputstick is InputStickAPI-Android, Copyright (c) 2015 Jakub Zawadzki Embedded
 Solutions, inputstick.com, under the MIT License: see typeout/LICENSE.
 
+ZXing core (https://github.com/zxing/zxing), which reads the QR codes, is under the
+Apache License 2.0.
+
 The application icon (art/hecate_icon.png and the launcher images made from it)
 is Hecate's own, by its owner.

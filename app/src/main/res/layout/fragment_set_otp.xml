@@ -125,6 +125,27 @@
                         android:hint="@string/otp_secret" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/setup_otp_read_screenshot"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/otp_read_screenshot" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/setup_otp_read_picture"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/otp_read_picture" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/setup_otp_read_camera"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/otp_read_camera" />
+
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 

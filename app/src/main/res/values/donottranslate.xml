@@ -222,6 +222,9 @@
     <string name="show_tags_key" translatable="false">show_tags_key</string>
     <bool name="show_tags_default" translatable="false">true</bool>
     <string name="show_otp_token_key" translatable="false">show_otp_token_key</string>
+    <string name="screenshots_folder_key" translatable="false">screenshots_folder_key</string>
+    <string name="screenshots_tree_key" translatable="false">screenshots_tree_key</string>
+    <string name="screenshots_folder_default" translatable="false">/storage/emulated/0/DCIM/Screenshots</string>
     <bool name="show_otp_token_default" translatable="false">true</bool>
     <string name="show_uuid_key" translatable="false">show_uuid_key</string>
     <bool name="show_uuid_default" translatable="false">false</bool>

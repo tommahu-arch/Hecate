@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.viewmodels
 
+import android.net.Uri
 import androidx.lifecycle.viewModelScope
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.element.EntryId
@@ -49,6 +50,11 @@ import kotlinx.coroutines.withContext
 class EntryEditViewModel: NodeEditViewModel() {
 
     private var mDatabase: ContextualDatabase? = null
+
+    // Picture of the QR code read for this entry, offered for deletion once the entry is saved
+    var scannedPicture: Uri? = null
+    // Saved entry kept while that question is open, so that it survives a rotation
+    var savedEntry: EntryInfo? = null
     private var mEntryId: EntryId? = null
     private var mParentId: GroupId? = null
     private var mRegisterInfo: RegisterInfo? = null

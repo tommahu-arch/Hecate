@@ -27,6 +27,7 @@ import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.documentfile.provider.DocumentFile
+import io.hecate.auth.settings.PreferencesUtil
 import io.hecate.auth.R
 import io.hecate.auth.app.database.FileDatabaseHistoryAction
 import java.io.File
@@ -146,6 +147,10 @@ object UriUtil {
                     it.keyFileUri?.let { keyFileUri ->
                         listToNotRemove.add(keyFileUri)
                     }
+                }
+                // Kept to list the screenshots when a QR code is read
+                PreferencesUtil.getScreenshotsTree(appContext)?.let {
+                    listToNotRemove.add(it)
                 }
                 // Remove URI permission for not database files
                 val resolver = appContext.contentResolver

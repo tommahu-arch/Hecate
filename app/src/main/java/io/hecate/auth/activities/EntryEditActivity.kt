@@ -30,9 +30,11 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
 import android.widget.AdapterView
 import android.widget.ProgressBar
 import android.widget.Spinner
+import androidx.appcompat.app.AlertDialog
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -84,6 +86,7 @@ import io.hecate.auth.model.EntryAttachmentState
 import io.hecate.auth.model.EntryInfo
 import io.hecate.auth.model.RegisterInfo
 import io.hecate.auth.model.SearchInfo
+import io.hecate.auth.otp.ScannedPicture
 import io.hecate.auth.services.AttachmentFileNotificationService
 import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_ENTRY_TASK
 import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
@@ -126,6 +129,7 @@ class EntryEditActivity : DatabaseLockActivity() {
     private var entryEditAddToolBar: ToolbarAction? = null
     private var validateButton: View? = null
     private var lockView: View? = null
+    private var mDeletePictureDialog: AlertDialog? = null
     private var loadingView: ProgressBar? = null
 
     private val mEntryEditViewModel: EntryEditViewModel by viewModels()
@@ -501,42 +505,8 @@ class EntryEditActivity : DatabaseLockActivity() {
                 try {
                     if (result.isSuccess) {
                         result.data?.getNewEntry(database)?.let { entry ->
-                            EntrySelectionHelper.doSpecialAction(
-                                activity = this,
-                                defaultAction = {
-                                    // Finish naturally
-                                    finishForEntryResult(entry)
-                                },
-                                searchAction = {
-                                    // Nothing when search retrieved
-                                },
-                                selectionAction = { _, typeMode, _ ->
-                                    when(typeMode) {
-                                        TypeMode.DEFAULT -> {}
-                                        TypeMode.MAGIKEYBOARD ->
-                                            entryValidatedForKeyboardSelection(entry)
-                                        TypeMode.AUTOFILL ->
-                                            entryValidatedForAutofill(entry)
-                                        TypeMode.PASSWORD ->
-                                            entryValidatedForPassword(entry)
-                                        TypeMode.PASSKEY ->
-                                            entryValidatedForPasskey(entry)
-                                    }
-                                },
-                                registrationAction = { _, typeMode, _ ->
-                                    when(typeMode) {
-                                        TypeMode.DEFAULT ->
-                                            entryValidatedForSave(entry)
-                                        TypeMode.MAGIKEYBOARD -> {}
-                                        TypeMode.AUTOFILL ->
-                                            entryValidatedForAutofill(entry)
-                                        TypeMode.PASSWORD ->
-                                            entryValidatedForPassword(entry)
-                                        TypeMode.PASSKEY ->
-                                            entryValidatedForPasskey(entry)
-                                    }
-                                }
-                            )
+                            mEntryEditViewModel.savedEntry = entry
+                            concludeSave()
                         }
                     }
                 } catch (e: Exception) {
@@ -593,6 +563,9 @@ class EntryEditActivity : DatabaseLockActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        // Ask again about the picture after a rotation
+        concludeSave()
 
         lockView?.visibility = if (PreferencesUtil.showLockDatabaseButton(this)) {
             View.VISIBLE
@@ -796,6 +769,83 @@ class EntryEditActivity : DatabaseLockActivity() {
         return Bundle().apply {
             putParcelable(ADD_OR_UPDATE_ENTRY_KEY, entry.nodeId)
         }
+    }
+
+    override fun onDestroy() {
+        mDeletePictureDialog?.dismiss()
+        super.onDestroy()
+    }
+
+    /** Ask about the picture of the QR code if there is one, then leave */
+    private fun concludeSave() {
+        val entry = mEntryEditViewModel.savedEntry ?: return
+        val picture = mEntryEditViewModel.scannedPicture
+        if (picture == null) {
+            mEntryEditViewModel.savedEntry = null
+            leaveAfterSave(entry)
+            return
+        }
+        if (mDeletePictureDialog?.isShowing == true) return
+        val name = ScannedPicture.name(contentResolver, picture) ?: ""
+        var message = getString(R.string.otp_qr_delete_message, name)
+        if (!mAutoSaveEnable)
+            message += "\n\n" + getString(R.string.otp_qr_delete_unsaved)
+        fun answer(delete: Boolean) {
+            if (delete) {
+                val deleted = ScannedPicture.delete(contentResolver, picture)
+                Toast.makeText(applicationContext,
+                    if (deleted) R.string.otp_qr_deleted else R.string.otp_qr_delete_failed,
+                    Toast.LENGTH_LONG).show()
+            }
+            mEntryEditViewModel.scannedPicture = null
+            concludeSave()
+        }
+        mDeletePictureDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.otp_qr_delete_title)
+            .setMessage(message)
+            .setCancelable(false)
+            .setPositiveButton(R.string.otp_qr_delete) { _, _ -> answer(true) }
+            .setNegativeButton(R.string.otp_qr_keep) { _, _ -> answer(false) }
+            .show()
+    }
+
+    private fun leaveAfterSave(entry: EntryInfo) {
+        EntrySelectionHelper.doSpecialAction(
+            activity = this,
+            defaultAction = {
+                // Finish naturally
+                finishForEntryResult(entry)
+            },
+            searchAction = {
+                // Nothing when search retrieved
+            },
+            selectionAction = { _, typeMode, _ ->
+                when(typeMode) {
+                    TypeMode.DEFAULT -> {}
+                    TypeMode.MAGIKEYBOARD ->
+                        entryValidatedForKeyboardSelection(entry)
+                    TypeMode.AUTOFILL ->
+                        entryValidatedForAutofill(entry)
+                    TypeMode.PASSWORD ->
+                        entryValidatedForPassword(entry)
+                    TypeMode.PASSKEY ->
+                        entryValidatedForPasskey(entry)
+                }
+            },
+            registrationAction = { _, typeMode, _ ->
+                when(typeMode) {
+                    TypeMode.DEFAULT ->
+                        entryValidatedForSave(entry)
+                    TypeMode.MAGIKEYBOARD -> {}
+                    TypeMode.AUTOFILL ->
+                        entryValidatedForAutofill(entry)
+                    TypeMode.PASSWORD ->
+                        entryValidatedForPassword(entry)
+                    TypeMode.PASSKEY ->
+                        entryValidatedForPasskey(entry)
+                }
+            }
+        )
     }
 
     private fun finishForEntryResult(entry: EntryInfo) {

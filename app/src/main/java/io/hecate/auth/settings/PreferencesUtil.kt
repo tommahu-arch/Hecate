@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.settings
 
+import androidx.core.net.toUri
 import android.app.backup.BackupManager
 import android.content.Context
 import android.content.SharedPreferences
@@ -182,6 +183,26 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.show_otp_token_key),
             context.resources.getBoolean(R.bool.show_otp_token_default))
+    }
+
+    /** Where the picker of QR code pictures starts */
+    fun getScreenshotsFolder(context: Context): String {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val default = context.getString(R.string.screenshots_folder_default)
+        return prefs.getString(context.getString(R.string.screenshots_folder_key), default) ?: default
+    }
+
+    /** Access granted by the user to the screenshots folder */
+    fun getScreenshotsTree(context: Context): Uri? {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getString(context.getString(R.string.screenshots_tree_key), null)?.toUri()
+    }
+
+    fun setScreenshotsTree(context: Context, tree: Uri, path: String) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit {
+            putString(context.getString(R.string.screenshots_tree_key), tree.toString())
+            putString(context.getString(R.string.screenshots_folder_key), path)
+        }
     }
 
     fun showUUID(context: Context): Boolean {
@@ -987,6 +1008,7 @@ object PreferencesUtil {
                 context.getString(R.string.show_tags_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.show_otp_token_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.show_uuid_key) -> editor.putBoolean(name, value.toBoolean())
+                context.getString(R.string.screenshots_folder_key) -> editor.putString(name, value)
                 context.getString(R.string.list_size_key) -> editor.putString(name, value)
                 context.getString(R.string.monospace_font_fields_enable_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.enable_education_screens_key) -> editor.putBoolean(name, value.toBoolean())

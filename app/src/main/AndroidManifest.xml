@@ -8,6 +8,14 @@
       android:largeScreens="true"
       android:anyDensity="true" />
     <!-- pCloud sync, only used once signed in -->
+    <!-- CameraX needs Android 5, the camera button is hidden below -->
+    <uses-sdk tools:overrideLibrary="androidx.camera.core, androidx.camera.camera2,
+        androidx.camera.camera2.internal.compat.quirk, androidx.camera.lifecycle,
+        androidx.camera.view, androidx.camera.video" />
+    <!-- To scan the QR code of a one-time password, asked on first use -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission
         android:name="android.permission.INTERNET" />
     <uses-permission
