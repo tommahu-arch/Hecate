@@ -245,6 +245,7 @@
             android:label="@string/about" />
         <activity
             android:name="io.hecate.auth.settings.SettingsActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false" />
         <activity
             android:name="io.hecate.auth.settings.DeviceUnlockSettingsActivity"

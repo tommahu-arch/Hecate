@@ -678,4 +678,11 @@
     <color name="purple_theme_night_inversePrimary">#2E006E</color>
     <color name="purple_theme_night_textPrimary">@color/purple_lighter</color>
 
+    <!-- Elements which custom themes color on their own -->
+    <color name="theme_icon_circle">@color/orange</color>
+    <color name="theme_switch">@color/orange</color>
+    <color name="theme_switch_off">@color/orange_lighter</color>
+    <color name="theme_tag">@color/orange</color>
+    <color name="theme_button_outline">@color/orange</color>
+    <color name="theme_button_outline_pressed">@color/orange_lighter</color>
 </resources>

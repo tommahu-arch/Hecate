@@ -4,7 +4,7 @@
         <shape>
             <corners android:radius="25dp" />
             <stroke
-                android:color="@color/orange"
+                android:color="@color/theme_tag"
                 android:width="1dp"
                 android:dashWidth="8px"
                 android:dashGap="8px"/>

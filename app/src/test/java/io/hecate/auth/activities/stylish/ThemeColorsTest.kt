@@ -1,8 +1,11 @@
 package io.hecate.auth.activities.stylish
 
+import android.content.Context
 import android.graphics.Color
-import androidx.core.graphics.ColorUtils
+import androidx.test.core.app.ApplicationProvider
+import io.hecate.auth.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -13,29 +16,38 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class ThemeColorsTest {
 
-    private val green = Color.parseColor("#43a047")
-    private val paleSurface = Color.parseColor("#E5F6E4")
-
-    private fun hsl(color: Int) = FloatArray(3).also { ColorUtils.colorToHSL(color, it) }
+    private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun aShadeTakesTheChosenHueAndStaysAsLight() {
-        val shade = ThemeColors.recolor(paleSurface, green, Color.parseColor("#1565C0"))
-        assertTrue(hsl(shade)[0] in 180f..280f)
-        assertEquals(ColorUtils.calculateLuminance(paleSurface), ColorUtils.calculateLuminance(shade), 0.03)
+    fun aCopyTakesTheColorsOfItsTemplateInBothModes() {
+        val theme = ThemeColors.copy(context, "a", ThemeColors.templates.first())
+        assertEquals(context.getColor(R.color.forest_theme_light_surface), theme.light[CustomTheme.Role.BACKGROUND])
+        assertEquals(context.getColor(R.color.forest_theme_night_surface), theme.night[CustomTheme.Role.BACKGROUND])
+        assertEquals(CustomTheme.Role.entries.size, theme.light.size)
     }
 
     @Test
-    fun aGrayGivesGrays() {
-        val shade = ThemeColors.recolor(paleSurface, green, Color.GRAY)
-        assertTrue(maxOf(Color.red(shade), Color.green(shade), Color.blue(shade)) -
-                minOf(Color.red(shade), Color.green(shade), Color.blue(shade)) < 8)
+    fun themesAreKeptAsTheyWere() {
+        val themes = ThemeColors.templates.take(2).mapIndexed { index, template ->
+            ThemeColors.copy(context, "theme $index", template)
+        }
+        assertEquals(themes, CustomTheme.read(CustomTheme.write(themes)))
+        assertTrue(CustomTheme.read("damaged").isEmpty())
     }
 
     @Test
-    fun aColorWhichWouldNotShowIsShaded() {
-        val yellow = Color.parseColor("#FFF59D")
-        assertTrue(ColorUtils.calculateContrast(ThemeColors.readable(yellow, paleSurface), paleSurface) >= 2.5)
-        assertEquals(yellow, ThemeColors.readable(yellow, Color.BLACK))
+    fun noResourceBelongsToTwoRoles() {
+        listOf(false, true).forEach { night ->
+            val ids = CustomTheme.Role.entries.flatMap { (if (night) it.nightIds else it.lightIds).toList() }
+            assertEquals(ids.size, ids.toSet().size)
+        }
+    }
+
+    @Test
+    fun warnsAboutTextWhichWouldNotShow() {
+        val colors = mapOf(CustomTheme.Role.BACKGROUND to Color.WHITE, CustomTheme.Role.TEXT to Color.LTGRAY)
+        val theme = CustomTheme("a", colors, colors + (CustomTheme.Role.BACKGROUND to Color.BLACK))
+        assertTrue(theme.isHardToRead(CustomTheme.Role.TEXT, false))
+        assertFalse(theme.isHardToRead(CustomTheme.Role.TEXT, true))
     }
 }

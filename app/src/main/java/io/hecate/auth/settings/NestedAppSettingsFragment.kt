@@ -402,10 +402,10 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
         warningAlertDialog?.show()
     }
 
-    private var mThemeColorDialog: AlertDialog? = null
+    private var mThemeDialogs: CustomThemeDialogs? = null
 
     override fun onDestroyView() {
-        mThemeColorDialog?.dismiss()
+        mThemeDialogs?.dismiss()
         super.onDestroyView()
     }
 
@@ -430,20 +430,16 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                 true
             }
 
-            listOf(
-                "theme_color_main_preference" to ThemeColors.Role.MAIN,
-                "theme_color_accent_preference" to ThemeColors.Role.ACCENT
-            ).forEach { (key, role) ->
-                findPreference<Preference>(key)?.apply {
-                    isVisible = ThemeColors.isAvailable
-                    summary = ThemeColorDialog.summary(activity, role)
-                    setOnPreferenceClickListener {
-                        mThemeColorDialog = ThemeColorDialog.show(activity, role) {
-                            DATABASE_PREFERENCE_CHANGED = true
-                            (activity as? SettingsActivity?)?.reloadActivity()
-                        }
-                        true
-                    }
+            findPreference<Preference>("custom_theme_preference")?.apply {
+                isVisible = ThemeColors.isAvailable
+                summary = getString(R.string.theme_custom_summary,
+                    ThemeColors.current(activity)?.name ?: getString(R.string.theme_custom_none))
+                setOnPreferenceClickListener {
+                    mThemeDialogs = CustomThemeDialogs(activity) {
+                        DATABASE_PREFERENCE_CHANGED = true
+                        (activity as? SettingsActivity?)?.reloadActivity()
+                    }.also { it.choose() }
+                    true
                 }
             }
 

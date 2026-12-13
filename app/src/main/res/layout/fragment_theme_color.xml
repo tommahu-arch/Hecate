@@ -20,10 +20,4 @@
         android:inputType="textNoSuggestions|textCapCharacters"
         android:maxLength="7"
         android:maxLines="1" />
-    <TextView
-        android:id="@+id/theme_color_warning"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/theme_color_shaded"
-        android:visibility="invisible" />
 </LinearLayout>

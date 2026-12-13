@@ -6,70 +6,226 @@ import android.content.Context
 import android.graphics.Color
 import android.os.Build
 import android.util.Log
-import androidx.annotation.ColorInt
+import android.view.ContextThemeWrapper
+import androidx.annotation.StyleRes
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.preference.PreferenceManager
 import com.google.android.material.color.ColorResourcesOverride
-import com.google.android.material.color.utilities.Hct
 import io.hecate.auth.R
-import kotlin.math.min
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+import com.google.android.material.R as MaterialR
 
 /**
- * The main and accent colors chosen by the user for the default theme. The colors of that theme are
- * replaced while the app runs, their shades being derived from the two chosen ones.
+ * A theme of the user: one color for each role in light mode, another in dark mode, used as they are
+ */
+data class CustomTheme(val name: String, val light: Map<Role, Int>, val night: Map<Role, Int>) {
+
+    /**
+     * What a color paints.
+     * [attribute] gives its value in the theme which is copied, [onBackground] the role it has to be read on.
+     */
+    enum class Role(
+        val label: Int,
+        val attribute: Int,
+        val lightIds: IntArray,
+        val nightIds: IntArray = lightIds,
+        val onBackground: String? = null
+    ) {
+        BACKGROUND(R.string.theme_role_background, MaterialR.attr.colorSurface,
+            intArrayOf(R.color.forest_theme_light_surface, R.color.forest_theme_light_background),
+            intArrayOf(R.color.forest_theme_night_surface, R.color.forest_theme_night_background)),
+        CARDS(R.string.theme_role_cards, MaterialR.attr.colorSurfaceContainer,
+            intArrayOf(R.color.forest_theme_light_surfaceContainer, R.color.forest_theme_light_surfaceContainerLowest,
+                R.color.forest_theme_light_surfaceContainerLow, R.color.forest_theme_light_surfaceContainerHighest,
+                R.color.forest_theme_light_surfaceVariant, R.color.forest_theme_light_primaryDark),
+            intArrayOf(R.color.forest_theme_night_surfaceContainer, R.color.forest_theme_night_surfaceContainerLowest,
+                R.color.forest_theme_night_surfaceContainerLow, R.color.forest_theme_night_surfaceContainerHighest,
+                R.color.forest_theme_night_surfaceVariant, R.color.forest_theme_night_primaryDark)),
+        DIALOGS(R.string.theme_role_dialogs, MaterialR.attr.colorSurfaceContainerHigh,
+            intArrayOf(R.color.forest_theme_light_surfaceContainerHigh),
+            intArrayOf(R.color.forest_theme_night_surfaceContainerHigh)),
+        TEXT(R.string.theme_role_text, MaterialR.attr.colorOnSurface,
+            intArrayOf(R.color.forest_theme_light_onSurface, R.color.forest_theme_light_onBackground),
+            intArrayOf(R.color.forest_theme_night_onSurface, R.color.forest_theme_night_onBackground),
+            "BACKGROUND"),
+        SECONDARY_TEXT(R.string.theme_role_secondary_text, MaterialR.attr.colorOnSurfaceVariant,
+            intArrayOf(R.color.forest_theme_light_onSurfaceVariant),
+            intArrayOf(R.color.forest_theme_night_onSurfaceVariant), "BACKGROUND"),
+        OUTLINES(R.string.theme_role_outlines, MaterialR.attr.colorOutline,
+            intArrayOf(R.color.forest_theme_light_outline),
+            intArrayOf(R.color.forest_theme_night_outline)),
+        MAIN(R.string.theme_role_main, androidx.appcompat.R.attr.colorPrimary,
+            intArrayOf(R.color.forest_theme_light_primary, R.color.forest_theme_light_primaryContainer,
+                R.color.green, R.color.green_light, R.color.green_lighter),
+            intArrayOf(R.color.forest_theme_night_primary, R.color.forest_theme_night_primaryContainer,
+                R.color.green, R.color.green_light, R.color.green_lighter), "BACKGROUND"),
+        ON_MAIN(R.string.theme_role_on_main, MaterialR.attr.colorOnPrimary,
+            intArrayOf(R.color.forest_theme_light_onPrimary, R.color.forest_theme_light_onPrimaryContainer,
+                R.color.green_white),
+            intArrayOf(R.color.forest_theme_night_onPrimary, R.color.forest_theme_night_onPrimaryContainer,
+                R.color.green_white), "MAIN"),
+        ACCENT(R.string.theme_role_accent, MaterialR.attr.colorSecondary,
+            intArrayOf(R.color.forest_theme_light_secondary, R.color.forest_theme_light_secondaryContainer,
+                R.color.orange),
+            intArrayOf(R.color.forest_theme_night_secondary, R.color.forest_theme_night_secondaryContainer,
+                R.color.orange), "BACKGROUND"),
+        ON_ACCENT(R.string.theme_role_on_accent, MaterialR.attr.colorOnSecondary,
+            intArrayOf(R.color.forest_theme_light_onSecondary, R.color.forest_theme_light_onSecondaryContainer),
+            intArrayOf(R.color.forest_theme_night_onSecondary, R.color.forest_theme_night_onSecondaryContainer),
+            "ACCENT"),
+        ICON_CIRCLES(R.string.theme_role_icon_circles, MaterialR.attr.colorSecondary,
+            intArrayOf(R.color.theme_icon_circle)),
+        SWITCHES(R.string.theme_role_switches, MaterialR.attr.colorSecondary,
+            intArrayOf(R.color.theme_switch, R.color.theme_switch_off)),
+        TAGS(R.string.theme_role_tags, MaterialR.attr.colorSecondary,
+            intArrayOf(R.color.theme_tag)),
+        BUTTON_OUTLINES(R.string.theme_role_button_outlines, MaterialR.attr.colorSecondary,
+            intArrayOf(R.color.theme_button_outline, R.color.theme_button_outline_pressed)),
+        BANNERS(R.string.theme_role_banners, MaterialR.attr.colorTertiary,
+            intArrayOf(R.color.forest_theme_light_tertiary),
+            intArrayOf(R.color.forest_theme_night_tertiary), "BACKGROUND"),
+        ERRORS(R.string.theme_role_errors, androidx.appcompat.R.attr.colorError,
+            intArrayOf(R.color.forest_theme_light_error),
+            intArrayOf(R.color.forest_theme_night_error), "BACKGROUND")
+    }
+
+    fun colors(night: Boolean) = if (night) this.night else light
+
+    /** True if [role] would be hard to read on what it is drawn on */
+    fun isHardToRead(role: Role, night: Boolean): Boolean {
+        val colors = colors(night)
+        val color = colors[role] ?: return false
+        val background = role.onBackground?.let { colors[Role.valueOf(it)] } ?: return false
+        return ColorUtils.calculateContrast(color or Color.BLACK, background or Color.BLACK) < MIN_CONTRAST
+    }
+
+    private fun toJson(): JSONObject {
+        fun map(colors: Map<Role, Int>) = JSONObject().also { json ->
+            colors.forEach { json.put(it.key.name, it.value) }
+        }
+        return JSONObject().put("name", name).put("light", map(light)).put("night", map(night))
+    }
+
+    companion object {
+        private const val MIN_CONTRAST = 2.5
+
+        fun write(themes: List<CustomTheme>): String = JSONArray(themes.map { it.toJson() }).toString()
+
+        /** Roles which are not known are left out, a damaged list gives no theme */
+        fun read(text: String?): List<CustomTheme> = try {
+            val array = JSONArray(text ?: "[]")
+            (0 until array.length()).map { position ->
+                val json = array.getJSONObject(position)
+                fun map(key: String): Map<Role, Int> {
+                    val colors = json.getJSONObject(key)
+                    return Role.entries.filter { colors.has(it.name) }.associateWith { colors.getInt(it.name) }
+                }
+                CustomTheme(json.getString("name"), map("light"), map("night"))
+            }
+        } catch (e: JSONException) {
+            emptyList()
+        }
+    }
+}
+
+/** A theme of the application which a custom one can start from */
+class ThemeTemplate(val name: Int, @StyleRes val light: Int, @StyleRes val night: Int)
+
+/**
+ * The custom themes of the user. They go on top of the default theme: its colors are replaced while
+ * the app runs.
  */
 @SuppressLint("RestrictedApi")
 object ThemeColors {
 
-    enum class Role(val preferenceKey: String, val original: Int) {
-        MAIN("theme_color_main", R.color.green),
-        ACCENT("theme_color_accent", R.color.orange)
-    }
-
-    /** Below this contrast with the background, a color is shaded to stay readable */
-    private const val MIN_CONTRAST = 2.5
-    private const val MIN_CONTRAST_WITH_WHITE = 3.0
-    private const val DARK_TEXT = 0xFF1A1C19.toInt()
+    private const val THEMES = "custom_themes"
+    private const val CURRENT = "custom_theme_current"
 
     /** An activity of this process has been recolored, so default colors have to be put back too */
     private var overridden = false
 
     val isAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-    fun get(context: Context, role: Role): Int? {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        return if (preferences.contains(role.preferenceKey))
-            preferences.getInt(role.preferenceKey, 0) else null
+    val templates = listOf(
+        ThemeTemplate(R.string.style_name_forest, R.style.KeepassDXStyle_Light, R.style.KeepassDXStyle_Night),
+        ThemeTemplate(R.string.style_name_divine, R.style.KeepassDXStyle_White, R.style.KeepassDXStyle_Black),
+        ThemeTemplate(R.string.style_name_classic, R.style.KeepassDXStyle_Clear, R.style.KeepassDXStyle_Dark),
+        ThemeTemplate(R.string.style_name_simple, R.style.KeepassDXStyle_Simple, R.style.KeepassDXStyle_Simple_Night),
+        ThemeTemplate(R.string.style_name_moon, R.style.KeepassDXStyle_Blue, R.style.KeepassDXStyle_Blue_Night),
+        ThemeTemplate(R.string.style_name_sun, R.style.KeepassDXStyle_Red, R.style.KeepassDXStyle_Red_Night),
+        ThemeTemplate(R.string.style_name_reply, R.style.KeepassDXStyle_Reply, R.style.KeepassDXStyle_Reply_Night),
+        ThemeTemplate(R.string.style_name_kunzite, R.style.KeepassDXStyle_Purple, R.style.KeepassDXStyle_Purple_Dark)
+    )
+
+    private fun preferences(context: Context) = PreferenceManager.getDefaultSharedPreferences(context)
+
+    fun themes(context: Context): List<CustomTheme> =
+        CustomTheme.read(preferences(context).getString(THEMES, null))
+
+    fun current(context: Context): CustomTheme? {
+        val name = preferences(context).getString(CURRENT, null) ?: return null
+        return themes(context).firstOrNull { it.name == name }
     }
 
-    fun set(context: Context, role: Role, @ColorInt color: Int?) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            if (color == null) remove(role.preferenceKey)
-            else putInt(role.preferenceKey, color or Color.BLACK)
+    fun use(context: Context, name: String?) {
+        preferences(context).edit {
+            if (name == null) remove(CURRENT) else putString(CURRENT, name)
         }
     }
 
-    /** Changes when an activity has to be made again */
-    fun signature(context: Context): String = "${get(context, Role.MAIN)}/${get(context, Role.ACCENT)}"
-
-    /** @return true if [color] is used as it is in both modes */
-    fun isReadable(context: Context, @ColorInt color: Int): Boolean {
-        val resources = context.applicationContext
-        return listOf(R.color.forest_theme_light_surface, R.color.forest_theme_night_surface)
-            .all { ColorUtils.calculateContrast(color or Color.BLACK, resources.getColor(it)) >= MIN_CONTRAST }
+    /** Saves [theme] in place of the one called [former], and uses it */
+    fun save(context: Context, theme: CustomTheme, former: String?) {
+        val others = themes(context).filterNot { it.name == former || it.name == theme.name }
+        preferences(context).edit {
+            putString(THEMES, CustomTheme.write((others + theme).sortedBy { it.name.lowercase() }))
+            putString(CURRENT, theme.name)
+        }
     }
+
+    fun delete(context: Context, name: String) {
+        val others = themes(context).filterNot { it.name == name }
+        preferences(context).edit {
+            putString(THEMES, CustomTheme.write(others))
+            if (preferences(context).getString(CURRENT, null) == name) remove(CURRENT)
+        }
+    }
+
+    /** A new theme with the colors of [template] */
+    fun copy(context: Context, name: String, template: ThemeTemplate): CustomTheme {
+        fun colors(style: Int): Map<CustomTheme.Role, Int> {
+            // Over the application, whose resources are never replaced
+            val theme = ContextThemeWrapper(context.applicationContext, style).theme
+            return CustomTheme.Role.entries.associateWith { role ->
+                val attributes = theme.obtainStyledAttributes(intArrayOf(role.attribute))
+                try {
+                    attributes.getColor(0, Color.GRAY)
+                } finally {
+                    attributes.recycle()
+                }
+            }
+        }
+        return CustomTheme(name, colors(template.light), colors(template.night))
+    }
+
+    /** Changes when an activity has to be made again */
+    fun signature(context: Context): String = current(context)?.toString() ?: ""
 
     /** To call once [themeId] is set on [activity] */
     fun apply(activity: Activity, themeId: Int) {
         if (!isAvailable) return
-        if (themeId != R.style.KeepassDXStyle_Light && themeId != R.style.KeepassDXStyle_Night) return
-        val main = get(activity, Role.MAIN)
-        val accent = get(activity, Role.ACCENT)
-        if (main == null && accent == null && !overridden) return
+        val night = when (themeId) {
+            R.style.KeepassDXStyle_Light -> false
+            R.style.KeepassDXStyle_Night -> true
+            else -> return
+        }
+        val custom = current(activity)
+        if (custom == null && !overridden) return
         try {
             val override = ColorResourcesOverride.getInstance() ?: return
-            if (override.applyIfPossible(activity, colors(activity, main, accent))) {
+            if (override.applyIfPossible(activity, colors(activity, custom, night))) {
                 overridden = true
                 // The override comes with a theme overlay of Material, the theme of the app goes back over it
                 activity.theme.applyStyle(themeId, true)
@@ -79,103 +235,15 @@ object ThemeColors {
         }
     }
 
-    private fun colors(context: Context, main: Int?, accent: Int?): Map<Int, Int> {
-        // The resources of the application are never overridden: these are the colors of the theme
+    private fun colors(context: Context, custom: CustomTheme?, night: Boolean): Map<Int, Int> {
         val resources = context.applicationContext
-        fun original(id: Int) = resources.getColor(id)
         val colors = mutableMapOf<Int, Int>()
-
-        fun shades(chosen: Int?, reference: Int, ids: IntArray) {
-            ids.forEach { id ->
-                colors[id] = if (chosen == null) original(id)
-                else recolor(original(id), original(reference), chosen)
+        CustomTheme.Role.entries.forEach { role ->
+            val chosen = custom?.colors(night)?.get(role)
+            (if (night) role.nightIds else role.lightIds).forEach {
+                colors[it] = chosen ?: resources.getColor(it)
             }
         }
-        shades(main, R.color.green, MAIN_SHADES)
-        shades(accent, R.color.orange, ACCENT_SHADES)
-
-        fun role(chosen: Int?, surface: Int, filled: IntArray, text: IntArray) {
-            var color: Int? = null
-            if (chosen != null) color = readable(chosen, colors.getValue(surface))
-            filled.forEach { colors[it] = color ?: original(it) }
-            text.forEach {
-                colors[it] = if (color == null) original(it)
-                else if (ColorUtils.calculateContrast(Color.WHITE, color) >= MIN_CONTRAST_WITH_WHITE) Color.WHITE
-                else DARK_TEXT
-            }
-        }
-        role(main, R.color.forest_theme_light_surface,
-            intArrayOf(R.color.forest_theme_light_primary, R.color.forest_theme_light_primaryContainer),
-            intArrayOf(R.color.forest_theme_light_onPrimary, R.color.forest_theme_light_onPrimaryContainer))
-        role(main, R.color.forest_theme_night_surface,
-            intArrayOf(R.color.forest_theme_night_primary, R.color.forest_theme_night_primaryContainer),
-            intArrayOf(R.color.forest_theme_night_onPrimary, R.color.forest_theme_night_onPrimaryContainer))
-        role(accent, R.color.forest_theme_light_surface,
-            intArrayOf(R.color.forest_theme_light_secondary, R.color.forest_theme_light_secondaryContainer),
-            intArrayOf(R.color.forest_theme_light_onSecondary, R.color.forest_theme_light_onSecondaryContainer))
-        role(accent, R.color.forest_theme_night_surface,
-            intArrayOf(R.color.forest_theme_night_secondary, R.color.forest_theme_night_secondaryContainer),
-            intArrayOf(R.color.forest_theme_night_onSecondary, R.color.forest_theme_night_onSecondaryContainer))
-        // Used by drawables and layouts
-        colors[R.color.green] = main ?: original(R.color.green)
-        colors[R.color.orange] = accent ?: original(R.color.orange)
         return colors
     }
-
-    /** [color] with the hue of [chosen], as light as before and no more saturated than [chosen] allows */
-    internal fun recolor(color: Int, reference: Int, chosen: Int): Int {
-        val shade = Hct.fromInt(color)
-        val from = Hct.fromInt(reference)
-        val to = Hct.fromInt(chosen)
-        val scale = if (from.chroma > 0) min(1.0, to.chroma / from.chroma) else 1.0
-        return Hct.from(to.hue, shade.chroma * scale, shade.tone).toInt()
-    }
-
-    /** [color], made darker on a light background or lighter on a dark one if it would not show */
-    internal fun readable(color: Int, background: Int): Int {
-        val step = if (ColorUtils.calculateLuminance(background) > 0.5) -4.0 else 4.0
-        var result = color
-        val hct = Hct.fromInt(color)
-        var tone = hct.tone
-        while (ColorUtils.calculateContrast(result, background) < MIN_CONTRAST && tone in 0.0..100.0) {
-            tone += step
-            result = Hct.from(hct.hue, hct.chroma, tone.coerceIn(0.0, 100.0)).toInt()
-        }
-        return result
-    }
-
-    private val MAIN_SHADES = intArrayOf(
-        R.color.green_white, R.color.green_white_lightest, R.color.green_white_light,
-        R.color.green_white_dark, R.color.green_white_darker, R.color.green_white_darkest,
-        R.color.green_whitest, R.color.green_lightest, R.color.green_lighter, R.color.green_light,
-        R.color.green_dark, R.color.green_darker, R.color.green_darkest,
-        R.color.green_black_light, R.color.green_black,
-        R.color.forest_theme_light_primaryDark, R.color.forest_theme_light_background,
-        R.color.forest_theme_light_onBackground, R.color.forest_theme_light_surface,
-        R.color.forest_theme_light_onSurface, R.color.forest_theme_light_surfaceContainerLowest,
-        R.color.forest_theme_light_surfaceContainerLow, R.color.forest_theme_light_surfaceContainer,
-        R.color.forest_theme_light_surfaceContainerHigh,
-        R.color.forest_theme_light_surfaceContainerHighest, R.color.forest_theme_light_surfaceVariant,
-        R.color.forest_theme_light_onSurfaceVariant, R.color.forest_theme_light_outline,
-        R.color.forest_theme_light_inverseOnSurface, R.color.forest_theme_light_inverseSurface,
-        R.color.forest_theme_light_inversePrimary,
-        R.color.forest_theme_night_primaryDark, R.color.forest_theme_night_background,
-        R.color.forest_theme_night_onBackground, R.color.forest_theme_night_surface,
-        R.color.forest_theme_night_onSurface, R.color.forest_theme_night_surfaceContainerLowest,
-        R.color.forest_theme_night_surfaceContainerLow, R.color.forest_theme_night_surfaceContainer,
-        R.color.forest_theme_night_surfaceContainerHigh,
-        R.color.forest_theme_night_surfaceContainerHighest, R.color.forest_theme_night_surfaceVariant,
-        R.color.forest_theme_night_onSurfaceVariant, R.color.forest_theme_night_outline,
-        R.color.forest_theme_night_inverseOnSurface, R.color.forest_theme_night_inverseSurface,
-        R.color.forest_theme_night_inversePrimary
-    )
-
-    private val ACCENT_SHADES = intArrayOf(
-        R.color.orange_lightest, R.color.orange_lighter, R.color.orange_light,
-        R.color.orange_dark, R.color.orange_darker, R.color.orange_darkest,
-        R.color.forest_theme_light_tertiary, R.color.forest_theme_light_onTertiary,
-        R.color.forest_theme_light_tertiaryContainer, R.color.forest_theme_light_onTertiaryContainer,
-        R.color.forest_theme_night_tertiary, R.color.forest_theme_night_onTertiary,
-        R.color.forest_theme_night_tertiaryContainer, R.color.forest_theme_night_onTertiaryContainer
-    )
 }
