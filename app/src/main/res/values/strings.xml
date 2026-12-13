@@ -180,6 +180,13 @@
     <string name="otp_import_keep">Keep</string>
     <string name="otp_import_deleted">File deleted</string>
     <string name="otp_import_not_deleted">The file could not be deleted, remove it by hand</string>
+    <string name="theme_color_main">Main color</string>
+    <string name="theme_color_accent">Accent color</string>
+    <string name="theme_color_summary">Default theme only · %1$s</string>
+    <string name="theme_color_default">default</string>
+    <string name="theme_color_hex">Hexadecimal value, such as #43A047</string>
+    <string name="theme_color_shaded">Hard to read on one background: it will be shaded in that mode.</string>
+    <string name="theme_color_reset">Reset to default</string>
     <string name="otp_move">Move one-time code to…</string>
     <string name="otp_move_title">Move the code of %1$s to</string>
     <string name="otp_move_search">Search entries</string>

@@ -29,6 +29,14 @@
             android:defaultValue="@string/list_style_name_light"
             android:entries="@array/list_style_names"
             android:entryValues="@array/list_style_values_light" />
+        <Preference
+            android:key="theme_color_main_preference"
+            android:title="@string/theme_color_main"
+            android:persistent="false" />
+        <Preference
+            android:key="theme_color_accent_preference"
+            android:title="@string/theme_color_accent"
+            android:persistent="false" />
         <ListPreference
             android:key="@string/setting_style_brightness_key"
             android:title="@string/style_brightness_title"

@@ -48,6 +48,7 @@ abstract class StylishActivity : AppCompatActivity() {
     @StyleRes
     private var themeId: Int = 0
     private var customStyle = true
+    private var themeColors = ""
 
     /* (non-Javadoc) Workaround for HTC Linkify issues
      * @see android.app.Activity#startActivity(android.content.Intent)
@@ -98,7 +99,10 @@ abstract class StylishActivity : AppCompatActivity() {
             if (Stylish.isDynamic(this)) {
                 // Material You theme
                 DynamicColors.applyToActivityIfAvailable(this)
+            } else {
+                ThemeColors.apply(this, themeId)
             }
+            themeColors = ThemeColors.signature(this)
         }
 
         PreferenceManager.getDefaultSharedPreferences(this)
@@ -118,7 +122,8 @@ abstract class StylishActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        if ((customStyle && Stylish.getThemeId(this) != this.themeId)
+        if ((customStyle && (Stylish.getThemeId(this) != this.themeId
+                    || ThemeColors.signature(this) != themeColors))
             || DATABASE_PREFERENCE_CHANGED) {
             DATABASE_PREFERENCE_CHANGED = false
             Log.d(this.javaClass.name, "Theme change detected, restarting activity")

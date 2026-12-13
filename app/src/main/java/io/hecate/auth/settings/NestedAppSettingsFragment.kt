@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.settings
 
+import io.hecate.auth.activities.stylish.ThemeColors
 import androidx.preference.EditTextPreference
 import android.text.InputType
 import android.content.Intent
@@ -401,6 +402,13 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
         warningAlertDialog?.show()
     }
 
+    private var mThemeColorDialog: AlertDialog? = null
+
+    override fun onDestroyView() {
+        mThemeColorDialog?.dismiss()
+        super.onDestroyView()
+    }
+
     private fun onCreateAppearancePreferences(rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_appearance, rootKey)
 
@@ -420,6 +428,23 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                     reloadActivity()
                 }
                 true
+            }
+
+            listOf(
+                "theme_color_main_preference" to ThemeColors.Role.MAIN,
+                "theme_color_accent_preference" to ThemeColors.Role.ACCENT
+            ).forEach { (key, role) ->
+                findPreference<Preference>(key)?.apply {
+                    isVisible = ThemeColors.isAvailable
+                    summary = ThemeColorDialog.summary(activity, role)
+                    setOnPreferenceClickListener {
+                        mThemeColorDialog = ThemeColorDialog.show(activity, role) {
+                            DATABASE_PREFERENCE_CHANGED = true
+                            (activity as? SettingsActivity?)?.reloadActivity()
+                        }
+                        true
+                    }
+                }
             }
 
             findPreference<IconPackListPreference>(getString(R.string.setting_icon_pack_choose_key))?.setOnPreferenceChangeListener { _, newValue ->
