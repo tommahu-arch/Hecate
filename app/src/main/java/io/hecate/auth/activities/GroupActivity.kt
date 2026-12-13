@@ -1043,7 +1043,8 @@ class GroupActivity : DatabaseLockActivity() {
             activity = this,
             database = { mDatabase },
             show = { title, entries -> mGroupViewModel.showFilter(title, entries) },
-            filter = mGroupViewModel::filter
+            clear = { mGroupViewModel.clearFilter() },
+            filters = mGroupViewModel::filters
         )
     }
 

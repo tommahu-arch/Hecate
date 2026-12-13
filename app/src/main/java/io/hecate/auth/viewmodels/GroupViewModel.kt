@@ -124,8 +124,8 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
     }
 
     // Entries shown instead of the content of the group, when a filter is chosen
-    private var mFilteredEntries: List<EntryId>? = null
-    var filter: EntryFilter? = null
+    private var mFilteredEntries: List<Pair<EntryId, String>>? = null
+    var filters: Set<EntryFilter> = emptySet()
     private val _filterTitle = MutableStateFlow<String?>(null)
     val filterTitle: StateFlow<String?> = _filterTitle.asStateFlow()
 
@@ -133,8 +133,8 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
         loadMainGroup()
     }
 
-    /** Names the filter in use, and lists [entries] when they are known. */
-    fun showFilter(title: String, entries: List<EntryId>? = null) {
+    /** Names the filters in use, and lists [entries] when they are known. */
+    fun showFilter(title: String, entries: List<Pair<EntryId, String>>? = null) {
         _filterTitle.value = title
         entries?.let {
             mFilteredEntries = it
@@ -151,13 +151,13 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
         }
     }
 
-    private fun filteredChildren(database: ContextualDatabase, ids: List<EntryId>): List<SortedNodeInfo> =
-        ids.mapNotNull { id ->
+    private fun filteredChildren(database: ContextualDatabase, ids: List<Pair<EntryId, String>>): List<SortedNodeInfo> =
+        ids.mapNotNull { (id, matched) ->
             database.getEntryById(id)?.let { entry ->
                 SortedEntryInfo(
                     entryToCopy = database.getEntryInfoFrom(entry),
                     indexInParent = entry.indexInParent(),
-                    path = entry.getPathString()
+                    path = listOf(entry.getPathString(), matched).filter { it.isNotEmpty() }.joinToString("  ·  ")
                 )
             }
         }

@@ -30,55 +30,75 @@ import kotlin.reflect.KMutableProperty0
 class FilterController(
     private val activity: AppCompatActivity,
     private val database: () -> ContextualDatabase?,
-    /** The title of the filter, and the entries once they are known. */
-    private val show: (title: String, entries: List<EntryId>?) -> Unit,
-    /** The filter in use, kept by the caller as long as its list: longer than this screen. */
-    private val filter: KMutableProperty0<EntryFilter?>
+    /** The title of the filters, and once they are known the entries, each with what it matched. */
+    private val show: (title: String, entries: List<Pair<EntryId, String>>?) -> Unit,
+    private val clear: () -> Unit,
+    /** The filters in use, kept by the caller as long as its list: longer than this screen. */
+    private val filters: KMutableProperty0<Set<EntryFilter>>
 ) {
     private var job: Job? = null
     private var entropy: PasswordEntropy? = null
 
+    /** Several filters can be ticked: an entry which matches any of them is listed. */
     fun choose() {
-        val filters = EntryFilter.entries
+        val all = EntryFilter.entries
+        val ticked = BooleanArray(all.size) { all[it] in filters.get() }
         AlertDialog.Builder(activity)
             .setTitle(R.string.filter)
-            .setItems(filters.map { activity.getString(it.label) }.toTypedArray()) { _, index ->
-                start(filters[index])
+            .setMultiChoiceItems(all.map { activity.getString(it.label) }.toTypedArray(), ticked) { _, index, on ->
+                ticked[index] = on
             }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                start(all.filterIndexed { index, _ -> ticked[index] }.toSet())
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     fun refresh() {
-        val current = filter.get() ?: return
+        val current = filters.get()
         // Not before the database is there: no entry would look like all of them solved
-        if (database() != null && job?.isActive != true) search(current, again = false)
+        if (current.isNotEmpty() && database() != null && job?.isActive != true) search(current, again = false)
     }
 
-    /** The filter is left: nothing more to look for. */
+    /** The filters are left: nothing more to look for. */
     fun stop() {
         job?.cancel()
-        filter.set(null)
+        filters.set(emptySet())
     }
 
-    private fun start(chosen: EntryFilter) {
-        if (chosen == EntryFilter.BREACHED && !BreachCheck.isEnabled(activity)) {
+    private fun start(ticked: Set<EntryFilter>) {
+        var chosen = ticked
+        if (EntryFilter.BREACHED in chosen && !BreachCheck.isEnabled(activity)) {
             Toast.makeText(activity, R.string.filter_breach_disabled, Toast.LENGTH_LONG).show()
-            return
+            chosen = chosen - EntryFilter.BREACHED
+            if (chosen.isEmpty()) return
         }
         stop()
-        filter.set(chosen)
+        if (chosen.isEmpty()) return clear()
+        filters.set(chosen)
         // Nothing is listed before it is found: an empty list, not the group under this name
-        show(activity.getString(chosen.label), emptyList())
+        show(name(chosen), emptyList())
         search(chosen, again = true)
     }
 
-    private fun search(chosen: EntryFilter, again: Boolean) {
+    private fun name(chosen: Set<EntryFilter>) = chosen.sorted().joinToString { activity.getString(it.label) }
+
+    private fun search(chosen: Set<EntryFilter>, again: Boolean) {
         val entries = entries()
-        val name = activity.getString(chosen.label)
+        val name = name(chosen)
         job = activity.lifecycleScope.launch {
-            val found = try {
-                matching(chosen, entries, again) { done, total ->
-                    show(name + "  —  " + activity.getString(R.string.breach_checking, done, total), null)
+            val found = LinkedHashMap<EntryId, Pair<Entry, MutableList<String>>>()
+            var current: EntryFilter? = null
+            try {
+                chosen.sorted().forEach { filter ->
+                    current = filter
+                    val label = activity.getString(filter.label)
+                    matching(filter, entries, again) { done, total ->
+                        show(name + "  —  " + activity.getString(R.string.breach_checking, done, total), null)
+                    }.forEach { entry ->
+                        found.getOrPut(entry.nodeId) { entry to mutableListOf() }.second.add(label)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -86,13 +106,16 @@ class FilterController(
                 // An incomplete search must not look like a clean result
                 Log.e(TAG, "Unable to filter the entries", e)
                 val message =
-                    if (chosen == EntryFilter.BREACHED) R.string.breach_failed else R.string.filter_failed
+                    if (current == EntryFilter.BREACHED) R.string.breach_failed else R.string.filter_failed
                 show(name + "  —  " + activity.getString(message), emptyList())
                 return@launch
             }
             show(
                 activity.getString(R.string.filter_count, name, found.size),
-                found.sortedBy { it.title.lowercase() }.map { it.nodeId }
+                found.values.sortedBy { it.first.title.lowercase() }.map { (entry, labels) ->
+                    // With one filter, the title of the list already says why
+                    entry.nodeId to if (chosen.size > 1) labels.joinToString() else ""
+                }
             )
         }
     }
