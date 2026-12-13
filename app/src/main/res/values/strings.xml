@@ -157,6 +157,7 @@
         <item>No disc</item>
     </string-array>
     <string name="otp_import_title">Import one-time codes</string>
+    <string name="menu_import_otp">Import one-time codes …</string>
     <string name="otp_import_group">One-time codes</string>
     <string name="otp_import_password">Password of the export</string>
     <string name="otp_import_wrong_password">Wrong password, or the file is damaged</string>

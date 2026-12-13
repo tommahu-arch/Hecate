@@ -413,6 +413,9 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                             openFile(openDatabaseToMergeFileResultLauncher)
                         }
                     }
+                    R.id.menu_import_otp -> {
+                        mOtpExportPicker.launch(arrayOf("*/*"))
+                    }
                     R.id.menu_save_copy_to -> {
                         if (mDatabaseAllowUserVerification) {
                             checkUserVerification(
@@ -1144,6 +1147,8 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             val modeCondition = mSpecialMode == SpecialMode.DEFAULT
             menu.findItem(R.id.menu_app_settings)?.isVisible = modeCondition
             menu.findItem(R.id.menu_merge_from)?.isVisible = mGroupViewModel.mergeFromDatabaseActionAllowed() && modeCondition
+            menu.findItem(R.id.menu_import_otp)?.isVisible =
+                mDatabase?.allowOTP == true && mDatabase?.isReadOnly == false && modeCondition
             menu.findItem(R.id.menu_save_copy_to)?.isVisible = mGroupViewModel.copyToDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_about)?.isVisible = modeCondition
         }
@@ -1179,12 +1184,6 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                 || mSpecialMode != SpecialMode.DEFAULT
             ) {
                 menu.findItem(R.id.menu_download_icons)?.isVisible = false
-            }
-            if (mDatabase?.allowOTP != true
-                || mDatabase?.isReadOnly != false
-                || mSpecialMode != SpecialMode.DEFAULT
-            ) {
-                menu.findItem(R.id.menu_import_otp)?.isVisible = false
             }
             // Menu for recycle bin
             if (mGroupViewModel.recycleBinActionsAllowed()) {
@@ -1390,10 +1389,6 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             }
             R.id.menu_save_database -> {
                 saveDatabase()
-                return true
-            }
-            R.id.menu_import_otp -> {
-                mOtpExportPicker.launch(arrayOf("*/*"))
                 return true
             }
             R.id.menu_download_icons -> {
