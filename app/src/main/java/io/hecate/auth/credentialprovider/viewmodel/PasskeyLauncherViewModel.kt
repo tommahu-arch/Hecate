@@ -130,6 +130,14 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
         }
     }
 
+    private data class VerifiedRequest(
+        val searchInfo: SearchInfo,
+        val appOrigin: AppOrigin,
+        val nodeId: EntryId?
+    )
+
+    private var mVerifiedRequest: VerifiedRequest? = null
+
     override fun onExceptionOccurred(e: Throwable) {
         if (e is PrivilegedAllowLists.PrivilegedException) {
             showAppPrivilegedDialog(e.temptingApp)
@@ -158,13 +166,21 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
         specialMode: SpecialMode,
         database: ContextualDatabase?
     ) {
-        val searchInfo = intent.retrieveSearchInfo() ?: SearchInfo()
-        val appOrigin = intent.retrieveAppOrigin() ?: AppOrigin(verified = false)
-        val nodeId = intent.retrieveNodeId()
-        intent.removeInfo()
-        intent.removeAppOrigin()
-        intent.removeNodeId()
-        checkSecurity(intent, nodeId)
+        // Launched a second time once a browser is accepted: the request was verified the first time, when
+        // it was also taken out of the intent, and the answer to the dialog may come after the time limit
+        val request = mVerifiedRequest ?: run {
+            val read = VerifiedRequest(
+                searchInfo = intent.retrieveSearchInfo() ?: SearchInfo(),
+                appOrigin = intent.retrieveAppOrigin() ?: AppOrigin(verified = false),
+                nodeId = intent.retrieveNodeId()
+            )
+            intent.removeInfo()
+            intent.removeAppOrigin()
+            intent.removeNodeId()
+            checkSecurity(intent, read.nodeId)
+            read.also { mVerifiedRequest = it }
+        }
+        val (searchInfo, appOrigin, nodeId) = request
         when (specialMode) {
             SpecialMode.SELECTION -> {
                 launchSelection(
