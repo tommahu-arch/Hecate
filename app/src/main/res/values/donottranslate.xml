@@ -222,6 +222,12 @@
     <string name="show_tags_key" translatable="false">show_tags_key</string>
     <bool name="show_tags_default" translatable="false">true</bool>
     <string name="show_otp_token_key" translatable="false">show_otp_token_key</string>
+    <string name="show_next_otp_token_key" translatable="false">show_next_otp_token_key</string>
+    <bool name="show_next_otp_token_default" translatable="false">true</bool>
+    <string name="otp_copy_next_enable_key" translatable="false">otp_copy_next_enable_key</string>
+    <bool name="otp_copy_next_enable_default" translatable="false">true</bool>
+    <string name="otp_copy_next_seconds_key" translatable="false">otp_copy_next_seconds_key</string>
+    <string name="otp_copy_next_seconds_default" translatable="false">3</string>
     <string name="screenshots_folder_key" translatable="false">screenshots_folder_key</string>
     <string name="screenshots_tree_key" translatable="false">screenshots_tree_key</string>
     <string name="screenshots_folder_default" translatable="false">/storage/emulated/0/DCIM/Screenshots</string>

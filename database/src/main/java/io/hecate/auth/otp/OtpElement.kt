@@ -174,35 +174,51 @@ data class OtpElement(var otpModel: OtpModel = OtpModel()) {
     }
 
     val token: CharArray
-        get() {
-            val secretBytes = secret ?: return charArrayOf()
-            return when (type) {
-                OtpType.HOTP -> TokenCalculator.getHotpToken(secretBytes, counter, digits, algorithm)
-                OtpType.TOTP -> when (tokenType) {
-                    OtpTokenType.STEAM -> TokenCalculator.getTotpSteamToken(secretBytes, period, digits, algorithm)
-                    else -> TokenCalculator.getTotpRfc6238Token(secretBytes, period, digits, algorithm)
-                }
+        get() = tokenAt(System.currentTimeMillis() / 1000)
+
+    /** Token valid at [time], in seconds since the epoch. A HOTP token does not depend on it */
+    fun tokenAt(time: Long): CharArray {
+        val secretBytes = secret ?: return charArrayOf()
+        return when (type) {
+            OtpType.HOTP -> TokenCalculator.getHotpToken(secretBytes, counter, digits, algorithm)
+            OtpType.TOTP -> when (tokenType) {
+                OtpTokenType.STEAM ->
+                    TokenCalculator.getTotpSteamToken(secretBytes, period, digits, algorithm, time)
+                else -> TokenCalculator.formatTokenString(
+                    TokenCalculator.getTotpRfc6238Token(secretBytes, period, time, digits, algorithm),
+                    digits)
             }
         }
+    }
 
     /**
      * Token with space each 3 digits
      */
     val tokenFormatted: CharArray
-        get() {
-            val t = token
-            if (t.isEmpty()) return charArrayOf()
-            val spaceCount = (t.size - 1) / 3
-            val result = CharArray(t.size + spaceCount)
-            var j = 0
-            for (i in t.indices) {
-                if (i > 0 && i % 3 == 0) {
-                    result[j++] = ' '
-                }
-                result[j++] = t[i]
+        get() = format(token)
+
+    /** Token of the next period, null for a counter based one */
+    val nextToken: CharArray?
+        get() = if (type == OtpType.TOTP && secret != null)
+            tokenAt(System.currentTimeMillis() / 1000 + period)
+        else null
+
+    val nextTokenFormatted: CharArray?
+        get() = nextToken?.let { format(it) }
+
+    private fun format(t: CharArray): CharArray {
+        if (t.isEmpty()) return charArrayOf()
+        val spaceCount = (t.size - 1) / 3
+        val result = CharArray(t.size + spaceCount)
+        var j = 0
+        for (i in t.indices) {
+            if (i > 0 && i % 3 == 0) {
+                result[j++] = ' '
             }
-            return result
+            result[j++] = t[i]
         }
+        return result
+    }
 
     val secondsRemaining: Int
         get() = otpModel.period - (System.currentTimeMillis() / 1000 % otpModel.period).toInt()

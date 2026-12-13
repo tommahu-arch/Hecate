@@ -19,6 +19,12 @@
  */
 package io.hecate.auth.view
 
+import io.hecate.auth.timeout.copyOtpToClipboard
+import androidx.core.widget.TextViewCompat
+import androidx.appcompat.content.res.AppCompatResources
+import android.content.res.ColorStateList
+import io.hecate.auth.utils.clear
+import androidx.core.view.isVisible
 import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
@@ -28,12 +34,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.hecate.auth.R
-import io.hecate.auth.database.element.template.TemplateField
-import io.hecate.auth.database.helper.getLocalizedName
 import io.hecate.auth.model.OtpModel
 import io.hecate.auth.otp.OtpElement
 import io.hecate.auth.settings.PreferencesUtil
-import io.hecate.auth.timeout.copyToClipboard
 
 /**
  * View to display an OTP token and its progress.
@@ -48,10 +51,12 @@ class OtpDisplayView @JvmOverloads constructor(
     private val otpIcon: ImageView
     private val otpProgress: OtpProgressView
     private val otpTokenView: TextView
+    private val otpNextTokenView: TextView
 
     private var mDefaultTextSize: Float = 0f
     private var mPrefSizeMultiplier: Float = 0f
     private var mShowOTP: Boolean = false
+    private var mShowNextOTP: Boolean = false
 
     private var otpElement: OtpElement? = null
     private var mProtected = true
@@ -65,30 +70,29 @@ class OtpDisplayView @JvmOverloads constructor(
         otpIcon = findViewById(R.id.otp_icon)
         otpProgress = findViewById(R.id.otp_progress)
         otpTokenView = findViewById(R.id.otp_token)
+        otpNextTokenView = findViewById(R.id.otp_next_token)
         mDefaultTextSize = otpTokenView.textSize
-        assignPreferences()
+        AppCompatResources.getDrawable(context, R.drawable.ic_content_copy_white_24dp)?.let {
+            val size = (14 * resources.displayMetrics.density).toInt()
+            it.setBounds(0, 0, size, size)
+            otpNextTokenView.setCompoundDrawablesRelative(null, null, it, null)
+        }
+        otpNextTokenView.setOnClickListener {
+            otpElement?.let { context.copyOtpToClipboard(it, next = true) }
+        }
     }
 
     private fun assignPreferences() {
         mPrefSizeMultiplier = PreferencesUtil.getListTextSize(context)
         mShowOTP = PreferencesUtil.showOTPToken(context)
+        mShowNextOTP = PreferencesUtil.showNextOTPToken(context)
     }
 
     /**
      * Copy the current OTP token to the clipboard.
      */
     fun copyTokenToClipboard() {
-        otpElement?.token?.let { token ->
-            try {
-                context.copyToClipboard(
-                    label = TemplateField.getLocalizedName(context, TemplateField.LABEL_TOKEN),
-                    value = token,
-                    sensitive = true
-                )
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to copy the OTP token", e)
-            }
-        }
+        otpElement?.let { context.copyOtpToClipboard(it) }
     }
 
     /**
@@ -97,6 +101,7 @@ class OtpDisplayView @JvmOverloads constructor(
     fun hideToken() {
         otpIcon.visibility = VISIBLE
         otpTokenView.visibility = GONE
+        otpNextTokenView.visibility = GONE
         otpProgress.visibility = INVISIBLE
     }
 
@@ -194,6 +199,14 @@ class OtpDisplayView @JvmOverloads constructor(
                 )
                 textDirection = TEXT_DIRECTION_LTR
             }
+            // Only along with the current one
+            val next = if (mShowNextOTP && otpTokenView.isVisible)
+                otpElement.nextTokenFormatted else null
+            otpNextTokenView.isVisible = next != null
+            next?.let {
+                otpNextTokenView.text = context.getString(R.string.otp_next_token, String(it))
+                it.clear()
+            }
         }
     }
     
@@ -203,6 +216,8 @@ class OtpDisplayView @JvmOverloads constructor(
      */
     fun setTokenTextColor(color: Int) {
         otpTokenView.setTextColor(color)
+        otpNextTokenView.setTextColor(color)
+        TextViewCompat.setCompoundDrawableTintList(otpNextTokenView, ColorStateList.valueOf(color))
     }
     
     /**

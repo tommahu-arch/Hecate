@@ -66,4 +66,15 @@ class OtpElementTest {
         val expected = byteArrayOf(0xAB.toByte(), 0xCD.toByte(), 0xEF.toByte(), 0x01.toByte(), 0x23.toByte(), 0x45.toByte(), 0x67.toByte(), 0x89.toByte())
         assertArrayEquals(expected, decoded)
     }
+
+    @Test
+    fun testNextPeriodToken() {
+        // Test vectors of RFC 6238, two consecutive periods
+        val otpElement = OtpElement()
+        otpElement.setUTF8Secret("12345678901234567890".toCharArray())
+        otpElement.type = OtpType.TOTP
+        otpElement.digits = 8
+        assertArrayEquals("07081804".toCharArray(), otpElement.tokenAt(1111111109))
+        assertArrayEquals("14050471".toCharArray(), otpElement.tokenAt(1111111109L + otpElement.period))
+    }
 }

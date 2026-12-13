@@ -205,6 +205,26 @@ object PreferencesUtil {
         }
     }
 
+    fun showNextOTPToken(context: Context): Boolean {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getBoolean(context.getString(R.string.show_next_otp_token_key),
+            context.resources.getBoolean(R.bool.show_next_otp_token_default))
+    }
+
+    const val MAX_OTP_COPY_NEXT_SECONDS = 29
+
+    /** Below this remaining time the next code is copied instead of the current one, 0 if disabled */
+    fun getOtpCopyNextSeconds(context: Context): Int {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        if (!prefs.getBoolean(context.getString(R.string.otp_copy_next_enable_key),
+                context.resources.getBoolean(R.bool.otp_copy_next_enable_default)))
+            return 0
+        val default = context.getString(R.string.otp_copy_next_seconds_default)
+        val value = prefs.getString(context.getString(R.string.otp_copy_next_seconds_key), default)
+        return value?.toIntOrNull()?.takeIf { it in 1..MAX_OTP_COPY_NEXT_SECONDS }
+            ?: default.toInt()
+    }
+
     fun showUUID(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.show_uuid_key),
@@ -968,6 +988,8 @@ object PreferencesUtil {
 
                 context.getString(R.string.magic_keyboard_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.clipboard_timeout_key) -> editor.putString(name, value.toLong().toString())
+                context.getString(R.string.otp_copy_next_enable_key) -> editor.putBoolean(name, value.toBoolean())
+                context.getString(R.string.otp_copy_next_seconds_key) -> editor.putString(name, value.toInt().toString())
                 context.getString(R.string.keyboard_notification_entry_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.keyboard_notification_entry_clear_close_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.keyboard_entry_timeout_key) -> editor.putString(name, value.toLong().toString())
@@ -1008,6 +1030,7 @@ object PreferencesUtil {
                 context.getString(R.string.show_tags_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.show_otp_token_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.show_uuid_key) -> editor.putBoolean(name, value.toBoolean())
+                context.getString(R.string.show_next_otp_token_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.screenshots_folder_key) -> editor.putString(name, value)
                 context.getString(R.string.list_size_key) -> editor.putString(name, value)
                 context.getString(R.string.monospace_font_fields_enable_key) -> editor.putBoolean(name, value.toBoolean())

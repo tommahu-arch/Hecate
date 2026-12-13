@@ -281,6 +281,14 @@
     <string name="show_tags_summary">Displays Tags in the list of entries</string>
     <string name="show_otp_token_title">Show OTP Token</string>
     <string name="show_otp_token_summary">Displays OTP tokens by default</string>
+    <string name="show_next_otp_token_title">Show next OTP token</string>
+    <string name="show_next_otp_token_summary">Previews the time-based token of the next period under the current one</string>
+    <string name="otp_copy_next_token">Copy the next OTP token</string>
+    <string name="otp_next_copied">Next code copied, valid in %1$d s</string>
+    <string name="otp_copy_next_enable_title">Copy the next code near expiry</string>
+    <string name="otp_copy_next_enable_summary">A code about to expire is replaced by the next one when copied. InputStick waits for the next one before typing</string>
+    <string name="otp_copy_next_seconds_title">When fewer seconds remain than (1 to 29)</string>
+    <string name="otp_next_token">Next %1$s</string>
     <string name="show_uuid_title">Show UUID</string>
     <string name="show_uuid_summary">Displays the UUID linked to an entry or a group</string>
     <string name="list_size_title">Size of list items</string>

@@ -5,14 +5,35 @@
     android:layout_height="wrap_content"
     tools:parentTag="android.widget.LinearLayout">
 
-    <TextView
-        android:id="@+id/otp_token"
-        style="@style/KeepassDXStyle.Info.Entry"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:gravity="center_vertical"
         android:layout_marginHorizontal="4dp"
-        tools:text="513 651" />
+        android:gravity="center_vertical|end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/otp_token"
+            style="@style/KeepassDXStyle.Info.Entry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="513 651" />
+
+        <TextView
+            android:id="@+id/otp_next_token"
+            style="@style/KeepassDXStyle.Info.Entry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0.6"
+            android:background="?attr/selectableItemBackground"
+            android:drawablePadding="4dp"
+            android:gravity="center_vertical"
+            android:paddingVertical="4dp"
+            android:textSize="11sp"
+            android:visibility="gone"
+            tools:text="Next 804 217"
+            tools:visibility="visible" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="wrap_content"

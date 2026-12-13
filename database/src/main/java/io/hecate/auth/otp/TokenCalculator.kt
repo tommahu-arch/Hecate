@@ -90,9 +90,10 @@ object TokenCalculator {
         secret: ByteArray?,
         period: Int,
         digits: Int,
-        algorithm: HashAlgorithm
+        algorithm: HashAlgorithm,
+        time: Long = System.currentTimeMillis() / 1000
     ): CharArray {
-        var fullToken = getTotpToken(secret, period, System.currentTimeMillis() / 1000, algorithm)
+        var fullToken = getTotpToken(secret, period, time, algorithm)
 
         val token = CharArray(digits)
         for (i in 0..<digits) {

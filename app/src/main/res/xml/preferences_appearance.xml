@@ -99,6 +99,11 @@
             android:summary="@string/show_otp_token_summary"
             android:defaultValue="@bool/show_otp_token_default"/>
         <SwitchPreferenceCompat
+            android:key="@string/show_next_otp_token_key"
+            android:title="@string/show_next_otp_token_title"
+            android:summary="@string/show_next_otp_token_summary"
+            android:defaultValue="@bool/show_next_otp_token_default"/>
+        <SwitchPreferenceCompat
             android:key="@string/show_uuid_key"
             android:title="@string/show_uuid_title"
             android:summary="@string/show_uuid_summary"

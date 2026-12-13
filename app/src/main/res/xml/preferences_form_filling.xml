@@ -118,6 +118,19 @@
             android:title="@string/allow_copy_password_title"
             android:summary="@string/allow_copy_password_summary"
             android:defaultValue="@bool/allow_copy_password_default"/>
+        <SwitchPreferenceCompat
+            android:key="@string/otp_copy_next_enable_key"
+            android:title="@string/otp_copy_next_enable_title"
+            android:summary="@string/otp_copy_next_enable_summary"
+            android:defaultValue="@bool/otp_copy_next_enable_default"/>
+        <EditTextPreference
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:key="@string/otp_copy_next_seconds_key"
+            android:dependency="@string/otp_copy_next_enable_key"
+            android:title="@string/otp_copy_next_seconds_title"
+            android:dialogTitle="@string/otp_copy_next_seconds_title"
+            android:defaultValue="@string/otp_copy_next_seconds_default"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
 </PreferenceScreen>

@@ -19,6 +19,12 @@
  */
 package io.hecate.auth.timeout
 
+import kotlinx.coroutines.Job
+import io.hecate.auth.utils.clear
+import io.hecate.auth.otp.OtpType
+import io.hecate.auth.otp.OtpElement
+import io.hecate.auth.database.helper.getLocalizedName
+import io.hecate.auth.database.element.template.TemplateField
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -36,6 +42,10 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "ClipboardHelper"
 private const val DEFAULT_LABEL = ""
+// A one-time code stays this long after it expires, sites accept it a little late
+private const val OTP_GRACE_SECONDS = 5
+
+private var clearJob: Job? = null
 
 private fun Context.clipboardManager() = ContextCompat.getSystemService(
     applicationContext,
@@ -62,7 +72,9 @@ private fun Context.getClipboardText(): String {
 fun Context.timeoutCopyToClipboard(
     label: String,
     value: CharSequence,
-    sensitive: Boolean = false
+    sensitive: Boolean = false,
+    clearAfter: Long? = null,
+    clearIfUnreadable: Boolean = false
 ) {
     try {
         copyToClipboard(label, value, sensitive)
@@ -79,13 +91,53 @@ fun Context.timeoutCopyToClipboard(
     val clipboardTimeout = PreferencesUtil.getClipboardTimeout(applicationContext)
     if (clipboardTimeout > 0) {
         val valueString = value.toString()
-        ProcessLifecycleOwner.get().lifecycleScope.launch {
-            delay(clipboardTimeout)
-            if (getClipboardText() == valueString) {
+        // The timer of an earlier copy must not clear this one
+        clearJob?.cancel()
+        clearJob = ProcessLifecycleOwner.get().lifecycleScope.launch {
+            delay(clearAfter ?: clipboardTimeout)
+            val text = getClipboardText()
+            // Empty also when Android hides the clipboard from an app in the background
+            if (text == valueString || (clearIfUnreadable && text.isEmpty())) {
                 cleanClipboard()
             }
         }
     }
+}
+
+/**
+ * Copy the current code of [otpElement], or the [next] one, and clear it shortly after
+ * it expires, even from the background. A counter based code follows the clipboard timeout.
+ * A current code about to expire is replaced by the next one, and the user is told.
+ */
+fun Context.copyOtpToClipboard(otpElement: OtpElement, next: Boolean = false) {
+    val timed = otpElement.type == OtpType.TOTP
+    // One reading of the clock, the period must not change between the choice and the code
+    val now = System.currentTimeMillis() / 1000
+    val remaining = if (timed) otpElement.period - (now % otpElement.period).toInt() else 0
+    // It would expire before being pasted. 0 seconds when the user disabled this
+    val tooLate = timed && !next && remaining < PreferencesUtil.getOtpCopyNextSeconds(this)
+    val useNext = timed && (next || tooLate)
+    val token = otpElement.tokenAt(if (useNext) now + otpElement.period else now)
+    if (token.isEmpty()) return
+    val clearAfter = if (timed) {
+        val validFor = remaining + if (useNext) otpElement.period else 0
+        (validFor + OTP_GRACE_SECONDS) * 1000L
+    } else null
+    if (tooLate) {
+        Toast.makeText(
+            applicationContext,
+            applicationContext.getString(R.string.otp_next_copied, remaining),
+            Toast.LENGTH_LONG
+        ).show()
+    }
+    timeoutCopyToClipboard(
+        label = TemplateField.getLocalizedName(this, TemplateField.LABEL_TOKEN),
+        value = String(token),
+        sensitive = true,
+        clearAfter = clearAfter,
+        clearIfUnreadable = true
+    )
+    token.clear()
 }
 
 /**

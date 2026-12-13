@@ -117,6 +117,14 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
     private fun onCreateFormFillingPreference(rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_form_filling, rootKey)
 
+        findPreference<EditTextPreference>(getString(R.string.otp_copy_next_seconds_key))?.apply {
+            setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER }
+            setOnPreferenceChangeListener { _, value ->
+                (value as String).toIntOrNull()
+                    ?.let { it in 1..PreferencesUtil.MAX_OTP_COPY_NEXT_SECONDS } == true
+            }
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Hide Passkeys settings if needed
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -446,6 +454,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             getString(R.string.recursive_number_entries_key),
             getString(R.string.show_tags_key),
             getString(R.string.show_otp_token_key),
+            getString(R.string.show_next_otp_token_key),
             getString(R.string.show_uuid_key),
             getString(R.string.list_size_key),
             getString(R.string.monospace_font_fields_enable_key),

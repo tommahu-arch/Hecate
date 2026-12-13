@@ -19,6 +19,15 @@
  */
 package io.hecate.auth.view
 
+import io.hecate.auth.model.FieldProtection
+import io.hecate.auth.timeout.copyOtpToClipboard
+import androidx.core.content.ContextCompat
+import androidx.appcompat.widget.AppCompatImageButton
+import androidx.appcompat.view.ContextThemeWrapper
+import android.view.Gravity
+import android.view.View
+import androidx.appcompat.widget.AppCompatTextView
+import android.widget.TextView
 import android.content.Context
 import android.util.AttributeSet
 import androidx.core.view.ViewCompat
@@ -40,8 +49,16 @@ open class OtpTextFieldView @JvmOverloads constructor(
 ) : TextFieldView(context, attrs, defStyle) {
 
     private var mShowOTP: Boolean = false
+    private var mShowNextOTP: Boolean = false
+
+    // Null while the parent class is still being built
+    private var mNextTokenView: TextView? = null
+    private var mNextCopyButton: View? = null
 
     private var mLastToken: CharArray = charArrayOf()
+
+    val otpElement: OtpElement?
+        get() = otpProgressView.otpElement
 
     private val otpToken: CharArray
         get() = otpProgressView.otpElement?.token ?: charArrayOf()
@@ -67,11 +84,81 @@ open class OtpTextFieldView @JvmOverloads constructor(
     init {
         buildViews()
         containerView.addView(otpProgressView)
+        val nextCopyButton = AppCompatImageButton(
+            ContextThemeWrapper(context, R.style.KeepassDXStyle_ImageButton_Simple), null, 0
+        ).apply {
+            id = View.generateViewId()
+            setImageDrawable(
+                ContextCompat.getDrawable(context, R.drawable.ic_content_copy_white_24dp))
+            contentDescription = context.getString(R.string.otp_copy_next_token)
+            isVisible = false
+            layoutParams = LayoutParams(
+                LayoutParams.WRAP_CONTENT,
+                LayoutParams.WRAP_CONTENT
+            ).also {
+                it.addRule(BELOW, valueViewId)
+                it.addRule(ALIGN_PARENT_END)
+                it.addRule(ALIGN_PARENT_RIGHT)
+            }
+            setOnClickListener { copyNextToken() }
+        }
+        addView(nextCopyButton)
+        mNextCopyButton = nextCopyButton
+        mNextTokenView = AppCompatTextView(context).apply {
+            setTextAppearance(context, R.style.KeepassDXStyle_TextAppearance_TextNode)
+            textSize = 12f
+            alpha = 0.6f
+            textDirection = TEXT_DIRECTION_LTR
+            gravity = Gravity.CENTER_VERTICAL
+            isVisible = false
+            layoutParams = LayoutParams(
+                LayoutParams.WRAP_CONTENT,
+                LayoutParams.WRAP_CONTENT
+            ).also {
+                it.addRule(ALIGN_TOP, nextCopyButton.id)
+                it.addRule(ALIGN_BOTTOM, nextCopyButton.id)
+                it.addRule(ALIGN_START, valueViewId)
+                it.addRule(ALIGN_LEFT, valueViewId)
+            }
+        }.also { addView(it) }
         assignPreferences()
     }
 
     private fun assignPreferences() {
         mShowOTP = PreferencesUtil.showOTPToken(context)
+        mShowNextOTP = PreferencesUtil.showNextOTPToken(context)
+    }
+
+    override fun changeProtectedValueParameters(shouldRequestFocus: Boolean) {
+        super.changeProtectedValueParameters(shouldRequestFocus)
+        // Masked or revealed along with the current token
+        updateNextToken()
+    }
+
+    private fun updateNextToken() {
+        val view = mNextTokenView ?: return
+        val next = if (mShowNextOTP && (!isProtected || isRevealed()))
+            otpProgressView.otpElement?.nextTokenFormatted else null
+        view.isVisible = next != null
+        mNextCopyButton?.isVisible = next != null
+        next?.let {
+            view.text = context.getString(R.string.otp_next_token, String(it))
+            it.clear()
+        }
+    }
+
+    private fun copyNextToken() {
+        // Computed on the tap, the period may just have changed
+        otpProgressView.otpElement?.let { context.copyOtpToClipboard(it, next = true) }
+    }
+
+    /** The copy button of the current code follows the same clipboard rule as the others */
+    override fun setCopyButtonClickListener(
+        onActionClickListener: ((fieldProtection: FieldProtection) -> Unit)?
+    ) {
+        super.setCopyButtonClickListener(onActionClickListener?.let { _ ->
+            { _ -> otpProgressView.otpElement?.let { context.copyOtpToClipboard(it) } }
+        })
     }
 
     /**
@@ -142,6 +229,8 @@ open class OtpTextFieldView @JvmOverloads constructor(
      */
     fun clearData() {
         otpProgressView.clearData()
+        mNextTokenView?.isVisible = false
+        mNextCopyButton?.isVisible = false
         mLastToken.clear()
         mLastToken = charArrayOf()
     }

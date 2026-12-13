@@ -395,7 +395,7 @@ open class TextFieldView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setCopyButtonClickListener(onActionClickListener: ((fieldProtection: FieldProtection) -> Unit)?) {
+    open fun setCopyButtonClickListener(onActionClickListener: ((fieldProtection: FieldProtection) -> Unit)?) {
         val clickListener = if (onActionClickListener != null)
             OnClickListener { onActionClickListener.invoke(
                 FieldProtection(

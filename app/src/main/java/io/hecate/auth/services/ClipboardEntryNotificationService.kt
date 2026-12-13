@@ -19,6 +19,7 @@
  */
 package io.hecate.auth.services
 
+import io.hecate.auth.timeout.copyOtpToClipboard
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -29,7 +30,6 @@ import io.hecate.auth.model.OtpModel
 import io.hecate.auth.otp.OtpElement
 import io.hecate.auth.otp.OtpType
 import io.hecate.auth.settings.PreferencesUtil.isOtpNotificationEnable
-import io.hecate.auth.timeout.timeoutCopyToClipboard
 import io.hecate.auth.utils.getParcelableExtraCompat
 import io.hecate.auth.utils.getParcelableList
 import io.hecate.auth.utils.putParcelableList
@@ -69,7 +69,7 @@ class ClipboardEntryNotificationService : LockNotificationServiceParam<OtpElemen
                 intent.getParcelableExtraCompat<OtpModel>(EXTRA_OTP_TO_COPY)?.let { model ->
                     otpModelToCopy?.clear()
                     otpModelToCopy = model
-                    copyOTPToClipboard(OtpElement(model).token)
+                    copyOtpToClipboard(OtpElement(model))
                 }
                 stopService()
             }
@@ -157,14 +157,6 @@ class ClipboardEntryNotificationService : LockNotificationServiceParam<OtpElemen
             Intent(this, ClipboardEntryNotificationService::class.java).apply {
                 action = ACTION_CLEAN_OTP
             }
-        )
-    }
-
-    private fun copyOTPToClipboard(value: CharArray?) {
-        timeoutCopyToClipboard(
-            label = getString(R.string.entry_otp),
-            value = value,
-            sensitive = true
         )
     }
 
