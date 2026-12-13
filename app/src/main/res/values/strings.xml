@@ -196,6 +196,7 @@
     <string name="theme_custom_save">Save and use</string>
     <string name="theme_custom_hard_to_read">· hard to read</string>
     <string name="theme_role_background">Background</string>
+    <string name="theme_role_left_panel">Left panel</string>
     <string name="theme_role_cards">Cards and panels</string>
     <string name="theme_role_dialogs">Dialogs</string>
     <string name="theme_role_text">Text</string>

@@ -682,6 +682,8 @@
     <color name="theme_icon_circle">@color/orange</color>
     <color name="theme_switch">@color/orange</color>
     <color name="theme_switch_off">@color/orange_lighter</color>
+    <!-- Only used by custom themes, the others give the left panel their background -->
+    <color name="theme_left_panel">@color/forest_theme_night_surface</color>
     <color name="theme_tag">@color/orange</color>
     <color name="theme_button_outline">@color/orange</color>
     <color name="theme_button_outline_pressed">@color/orange_lighter</color>

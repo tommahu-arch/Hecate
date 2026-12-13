@@ -37,6 +37,8 @@ data class CustomTheme(val name: String, val light: Map<Role, Int>, val night: M
         BACKGROUND(R.string.theme_role_background, MaterialR.attr.colorSurface,
             intArrayOf(R.color.forest_theme_light_surface, R.color.forest_theme_light_background),
             intArrayOf(R.color.forest_theme_night_surface, R.color.forest_theme_night_background)),
+        LEFT_PANEL(R.string.theme_role_left_panel, MaterialR.attr.colorSurface,
+            intArrayOf(R.color.theme_left_panel)),
         CARDS(R.string.theme_role_cards, MaterialR.attr.colorSurfaceContainer,
             intArrayOf(R.color.forest_theme_light_surfaceContainer, R.color.forest_theme_light_surfaceContainerLowest,
                 R.color.forest_theme_light_surfaceContainerLow, R.color.forest_theme_light_surfaceContainerHighest,
@@ -121,7 +123,10 @@ data class CustomTheme(val name: String, val light: Map<Role, Int>, val night: M
                 val json = array.getJSONObject(position)
                 fun map(key: String): Map<Role, Int> {
                     val colors = json.getJSONObject(key)
-                    return Role.entries.filter { colors.has(it.name) }.associateWith { colors.getInt(it.name) }
+                    val read = Role.entries.filter { colors.has(it.name) }.associateWith { colors.getInt(it.name) }
+                    // Saved before the left panel had its color, it was the one of the background
+                    val panel = read[Role.LEFT_PANEL] ?: read[Role.BACKGROUND] ?: return read
+                    return read + (Role.LEFT_PANEL to panel)
                 }
                 CustomTheme(json.getString("name"), map("light"), map("night"))
             }
@@ -229,6 +234,7 @@ object ThemeColors {
                 overridden = true
                 // The override comes with a theme overlay of Material, the theme of the app goes back over it
                 activity.theme.applyStyle(themeId, true)
+                if (custom != null) activity.theme.applyStyle(R.style.ThemeOverlay_Hecate_LeftPanel, true)
             }
         } catch (e: Exception) {
             Log.e(ThemeColors::class.java.name, "Unable to change the colors of the theme", e)

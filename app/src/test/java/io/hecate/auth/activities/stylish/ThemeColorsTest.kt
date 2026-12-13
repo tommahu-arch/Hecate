@@ -36,6 +36,13 @@ class ThemeColorsTest {
     }
 
     @Test
+    fun aThemeWithoutALeftPanelColorUsesItsBackground() {
+        val colors = mapOf(CustomTheme.Role.BACKGROUND to Color.BLACK)
+        val theme = CustomTheme.read(CustomTheme.write(listOf(CustomTheme("a", colors, colors)))).single()
+        assertEquals(Color.BLACK, theme.night[CustomTheme.Role.LEFT_PANEL])
+    }
+
+    @Test
     fun noResourceBelongsToTwoRoles() {
         listOf(false, true).forEach { night ->
             val ids = CustomTheme.Role.entries.flatMap { (if (night) it.nightIds else it.lightIds).toList() }

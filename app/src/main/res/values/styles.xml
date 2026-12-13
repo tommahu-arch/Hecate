@@ -75,6 +75,7 @@
 
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textColorPrimary">@color/forest_theme_light_primary</item>
+        <item name="leftPanelColor">?attr/colorSurface</item>
         <item name="android:editTextColor">?attr/colorOnSurface</item>
         <item name="android:textViewStyle">@style/KeepassDXStyle.TextView</item>
 
@@ -171,6 +172,7 @@
 
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="android:textColorPrimary">@color/forest_theme_night_primary</item>
+        <item name="leftPanelColor">?attr/colorSurface</item>
         <item name="android:editTextColor">?attr/colorOnSurface</item>
         <item name="android:textViewStyle">@style/KeepassDXStyle.TextView</item>
 
@@ -269,6 +271,15 @@
         <item name="allowDividerAbove">false</item>
         <item name="allowDividerBelow">false</item>
         <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <!-- Left panel -->
+    <attr name="leftPanelColor" format="color|reference" />
+    <style name="KeepassDXStyle.LeftPanel" parent="Widget.Material3.NavigationView">
+        <item name="android:background">?attr/leftPanelColor</item>
+    </style>
+    <style name="ThemeOverlay.Hecate.LeftPanel" parent="">
+        <item name="leftPanelColor">@color/theme_left_panel</item>
     </style>
 
     <!-- Chip -->
