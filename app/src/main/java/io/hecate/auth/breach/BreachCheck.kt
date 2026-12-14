@@ -25,13 +25,15 @@ class BreachCheck(context: Context, private val source: BreachSource = PwnedPass
 
     /**
      * Whether [password] is in known breaches. The source is asked only about a password it has not been asked
-     * about, or when [again] is true. Network: not for the main thread.
+     * about, or when [again] is true and the answer is no longer recent ([isRecent]). Network: not for the
+     * main thread.
      */
     @Throws(IOException::class)
     fun isBreached(password: CharArray, again: Boolean = false): Boolean {
         val fingerprint = fingerprint(password)
-        if (!again) {
-            preferences.getString(fingerprint, null)?.let { return it.startsWith(FOUND) }
+        preferences.getString(fingerprint, null)?.let {
+            val asked = it.substringAfter(':').toLongOrNull() ?: 0
+            if (!again || isRecent(asked, System.currentTimeMillis())) return it.startsWith(FOUND)
         }
         val found = source.count(password) > 0
         preferences.edit {
