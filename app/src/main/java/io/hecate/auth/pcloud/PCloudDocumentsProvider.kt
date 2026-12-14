@@ -178,13 +178,7 @@ class PCloudDocumentsProvider : DocumentsProvider() {
         )
 
         /** The id of the folder holding the vaults, created if missing. */
-        fun vaultFolder(store: PCloudStore): Long {
-            // Temporary, while we borrow Epicormick's pCloud app: a test vault may sit in Epicormick/Hecate
-            val borrowed = store.list(0).firstOrNull { it.isFolder && it.name == "Epicormick" }
-                ?.let { parent -> store.list(parent.id).firstOrNull { it.isFolder && it.name == FOLDER_NAME } }
-            if (borrowed != null && store.list(borrowed.id).isNotEmpty()) return borrowed.id
-            return store.folder(0, FOLDER_NAME).id
-        }
+        fun vaultFolder(store: PCloudStore): Long = store.folder(0, FOLDER_NAME).id
 
         fun isPCloud(uri: Uri?) = uri?.authority == AUTHORITY
 

@@ -69,7 +69,8 @@ class PCloudStore(private val access: PCloudAccess, private val http: Http = Url
             0 -> return json
             1000, 2000 -> throw IOException("pCloud refused access ($result), sign in again")
             2008 -> throw IOException("The pCloud storage is full")
-            else -> throw IOException("pCloud answered with error $result")
+            // The method name only: the parameters may name the user's files
+            else -> throw IOException("pCloud answered with error $result ($method)")
         }
     }
 
