@@ -264,6 +264,10 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         )
     }
 
+    fun movePasskey(sourceId: EntryId, targetId: EntryId, save: Boolean) {
+        mDatabaseTaskProvider.startDatabaseMovePasskey(sourceId, targetId, save)
+    }
+
     fun moveOtp(sourceId: EntryId, targetId: EntryId, save: Boolean) {
         mDatabaseTaskProvider.startDatabaseMoveOtp(sourceId, targetId, save)
     }

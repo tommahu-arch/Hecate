@@ -20,6 +20,7 @@
 package io.hecate.auth.services
 
 import io.hecate.auth.database.action.node.MoveOtpRunnable
+import io.hecate.auth.database.action.node.MovePasskeyRunnable
 import io.hecate.auth.otp.importer.PendingOtpImport
 import io.hecate.auth.database.action.node.ImportOtpRunnable
 import io.hecate.auth.database.action.node.AdvanceHotpCounterRunnable
@@ -372,6 +373,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_ADVANCE_HOTP_TASK -> buildDatabaseAdvanceHotpActionTask(intent, database)
             ACTION_DATABASE_IMPORT_OTP_TASK -> buildDatabaseImportOtpActionTask(intent, database)
             ACTION_DATABASE_MOVE_OTP_TASK -> buildDatabaseMoveOtpActionTask(intent, database)
+            ACTION_DATABASE_MOVE_PASSKEY_TASK -> buildDatabaseMovePasskeyActionTask(intent, database)
             ACTION_DATABASE_COPY_NODES_TASK -> buildDatabaseCopyNodesActionTask(intent, database)
             ACTION_DATABASE_MOVE_NODES_TASK -> buildDatabaseMoveNodesActionTask(intent, database)
             ACTION_DATABASE_DELETE_NODES_TASK -> buildDatabaseDeleteNodesActionTask(intent, database)
@@ -1146,6 +1148,25 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
+    private fun buildDatabaseMovePasskeyActionTask(
+        intent: Intent,
+        database: ContextualDatabase,
+    ): ActionRunnable? {
+        val sourceId: EntryId = intent.getParcelableExtraCompat(ENTRY_ID_KEY) ?: return null
+        val targetId: EntryId = intent.getParcelableExtraCompat(TARGET_ENTRY_ID_KEY) ?: return null
+        return MovePasskeyRunnable(
+            context = this,
+            database = database,
+            sourceId = sourceId,
+            targetId = targetId,
+            recycleBinTitle = getString(R.string.recycle_bin),
+            save = !database.isReadOnly && intent.getBooleanExtra(SAVE_DATABASE_KEY, false),
+            afterActionNodesFinish = AfterActionNodesRunnable()
+        ) { hardwareKey, seed ->
+            retrieveResponseFromChallenge(hardwareKey, seed)
+        }
+    }
+
     private fun buildDatabaseImportOtpActionTask(
         intent: Intent,
         database: ContextualDatabase,
@@ -1529,6 +1550,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_UPDATE_ENTRY_TASK = "ACTION_DATABASE_UPDATE_ENTRY_TASK"
         const val ACTION_DATABASE_TOUCH_ENTRY_TASK = "ACTION_DATABASE_TOUCH_ENTRY_TASK"
         const val ACTION_DATABASE_MOVE_OTP_TASK = "ACTION_DATABASE_MOVE_OTP_TASK"
+        const val ACTION_DATABASE_MOVE_PASSKEY_TASK = "ACTION_DATABASE_MOVE_PASSKEY_TASK"
         const val TARGET_ENTRY_ID_KEY = "TARGET_ENTRY_ID_KEY"
         const val ACTION_DATABASE_IMPORT_OTP_TASK = "ACTION_DATABASE_IMPORT_OTP_TASK"
         const val ACTION_DATABASE_ADVANCE_HOTP_TASK = "ACTION_DATABASE_ADVANCE_HOTP_TASK"

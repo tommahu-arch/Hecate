@@ -384,6 +384,14 @@ class DatabaseTaskProvider(
         }, DatabaseTaskNotificationService.ACTION_DATABASE_MOVE_OTP_TASK)
     }
 
+    fun startDatabaseMovePasskey(sourceId: EntryId, targetId: EntryId, save: Boolean) {
+        start(Bundle().apply {
+            putParcelable(DatabaseTaskNotificationService.ENTRY_ID_KEY, sourceId)
+            putParcelable(DatabaseTaskNotificationService.TARGET_ENTRY_ID_KEY, targetId)
+            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
+        }, DatabaseTaskNotificationService.ACTION_DATABASE_MOVE_PASSKEY_TASK)
+    }
+
     /** The codes are taken from PendingOtpImport */
     fun startDatabaseImportOtp(save: Boolean) {
         start(Bundle().apply {

@@ -36,6 +36,10 @@
         android:title="@string/otp_move"
         android:orderInCategory="1080"
         app:showAsAction="never" />
+    <item android:id="@+id/menu_move_passkey"
+        android:title="@string/passkey_move"
+        android:orderInCategory="1081"
+        app:showAsAction="never" />
     <item android:id="@+id/menu_delete"
         android:icon="@drawable/ic_content_delete_white_24dp"
         android:title="@string/menu_delete"

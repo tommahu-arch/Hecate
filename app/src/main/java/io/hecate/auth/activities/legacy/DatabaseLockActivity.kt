@@ -267,6 +267,10 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         mDatabaseViewModel.moveOtp(sourceId, targetId, mAutoSaveEnable)
     }
 
+    fun movePasskey(sourceId: EntryId, targetId: EntryId) {
+        mDatabaseViewModel.movePasskey(sourceId, targetId, mAutoSaveEnable)
+    }
+
     fun importOtp() {
         mDatabaseViewModel.importOtp(mAutoSaveEnable)
     }

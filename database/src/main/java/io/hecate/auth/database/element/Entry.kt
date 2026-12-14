@@ -362,6 +362,10 @@ class Entry : Node, EntryVersionedInterface<Group> {
     fun getOtpFields(): List<Field> =
         getExtraFields().filter { OtpEntryFields.isOtpField(it.name) }
 
+    fun removeExtraField(name: String) {
+        entryKDBX?.removeField(name)
+    }
+
     fun removeOtpFields() {
         getOtpFields().forEach { entryKDBX?.removeField(it.name) }
     }

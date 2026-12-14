@@ -19,6 +19,8 @@
 package io.hecate.auth.activities
 
 import io.hecate.auth.otp.importer.OtpMoveDialog
+import io.hecate.auth.model.PasskeyMove
+import io.hecate.auth.view.MoveTargetDialog
 import androidx.appcompat.app.AlertDialog
 import android.provider.DocumentsContract
 import androidx.activity.result.contract.ActivityResultContracts
@@ -256,6 +258,14 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                         menu?.removeItem(R.id.menu_move_otp)
                     }
 
+                    // Its passkey, for a single entry which has one
+                    if (database.isReadOnly
+                        || mGroupViewModel.containsRecycleBin(database, nodes.filterIsInstance<NodeInfo>())
+                        || single?.let { database.getEntryById(it)?.getPasskey() } == null
+                    ) {
+                        menu?.removeItem(R.id.menu_move_passkey)
+                    }
+
                     // Deletion
                     if (database.isReadOnly || mGroupViewModel.containsRecycleBin(
                             database, nodes.filterIsInstance<NodeInfo>())) {
@@ -298,6 +308,12 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                     mode?.finish()
                     true
                 }
+                R.id.menu_move_passkey -> {
+                    val selected = mGroupViewModel.nodeActionState.value.selectedNodes.singleOrNull()
+                    (selected as? EntryInfo)?.nodeId?.let { showMovePasskey(it) }
+                    mode?.finish()
+                    true
+                }
                 R.id.menu_delete -> {
                     mGroupViewModel.onDeleteNodesClicked()
                     true
@@ -325,6 +341,7 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
 
     override fun onDestroy() {
         mMoveOtpDialog?.dismiss()
+        mMovePasskeyDialog?.dismiss()
         super.onDestroy()
     }
 
@@ -1207,6 +1224,34 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
         val entries = existingEntries()
         val source = entries.firstOrNull { it.id == sourceId } ?: return
         mMoveOtpDialog = OtpMoveDialog.show(this, source, entries) { moveOtp(sourceId, it) }
+    }
+
+    private var mMovePasskeyDialog: AlertDialog? = null
+
+    /** The entries of the passkey's website come first */
+    private fun showMovePasskey(sourceId: EntryId) {
+        val database = mDatabase ?: return
+        val relyingParty = database.getEntryById(sourceId)?.getPasskey()?.relyingParty ?: return
+        val entries = existingEntries()
+        fun label(entry: ExistingEntry<EntryId>) =
+            listOf(entry.title, entry.username).filter { it.isNotEmpty() }.joinToString(" · ")
+        val source = entries.firstOrNull { it.id == sourceId } ?: return
+        val targets = entries
+            .filter { entry ->
+                entry.id != sourceId && database.getEntryById(entry.id)?.getExtraFields()
+                    ?.none { PasskeyMove.isPasskeyField(it.name) } == true
+            }
+            .sortedWith(compareBy(
+                { !PasskeyMove.isSiteOf(it.host, relyingParty) },
+                { it.title.lowercase() }
+            ))
+            .map { MoveTargetDialog.Target(it.id, label(it)) }
+        mMovePasskeyDialog = MoveTargetDialog.show(
+            this,
+            getString(R.string.passkey_move_title, label(source)),
+            targets,
+            { getString(R.string.passkey_move_confirm, label(source), it.toString()) }
+        ) { movePasskey(sourceId, it) }
     }
 
     /** Once the database is there to compare with, the activity may have been made again meanwhile */

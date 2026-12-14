@@ -214,6 +214,9 @@
     <string name="theme_role_errors">Errors</string>
     <string name="otp_move">Move one-time code to…</string>
     <string name="otp_move_title">Move the code of %1$s to</string>
+    <string name="passkey_move">Move passkey to…</string>
+    <string name="passkey_move_title">Move the passkey of %1$s to</string>
+    <string name="passkey_move_confirm">Move the passkey of %1$s to %2$s?</string>
     <string name="otp_move_search">Search entries</string>
     <string name="otp_move_confirm">Move the one-time code of %1$s to %2$s?</string>
     <string name="otp_new_code">New code</string>
