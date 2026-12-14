@@ -6,27 +6,38 @@ KDBX 3 and 4 databases and is meant to share one vault with KeePassXC on Linux.
 
 ## Status
 
-Early development. No releases, and the app is not distributed.
+A personal project in active development. No releases, and no APK is distributed.
+Tested on one tablet (Samsung Galaxy Tab S12 Ultra).
 
-Done:
+- pCloud sync: local-first, merges concurrent changes before uploading, keeps
+  local backups. pCloud has no conditional upload, so a write made by someone else
+  between the last check and the upload is overwritten; pCloud keeps the previous
+  version as a revision.
+- Stricter biometric quick unlock, and encrypted copies of key files kept in the app
+- Built-in InputStick typing, with several keys and keyboard layouts
+- Optional breached-password check (Pwned Passwords range API, off by default)
+- Database filters: breached, weak, reused, expired, one-time code, passkey
+- Icons from icon packs or the website itself
+- Import of one-time codes from Ente Auth, Aegis and otpauth lists
+- Custom color themes
+- One fully open-source build, without donation or "Pro" features
 
-- Own name and application id (`io.hecate.auth`)
-- Single fully open-source build, without donation or "Pro" features
+Google Drive may follow.
 
-Planned:
-
-- Sync with pCloud: the app reads and writes the user's KDBX file through the
-  pCloud API, merges concurrent changes, and keeps a local working copy in
-  app-private storage. Google Drive may follow.
-- Stricter biometric quick unlock
-- Built-in InputStick support
-- Optional breached-password check (Pwned Passwords range API)
-
-The vault key stays on the device. It is never sent to a storage provider.
+Key files are never sent to a storage provider; only the database is.
 
 ## Build
 
     ./gradlew assembleLibreDebug
+
+To use pCloud, register your own app at pCloud (implicit grant allowed, access to
+its own folder) and add to `local.properties`, which stays out of git:
+
+    pcloud.clientId=YOUR_CLIENT_ID
+    pcloud.redirectUri=https://localhost/hecate-pcloud
+
+Without a client ID the pCloud option is hidden. After changing these values, run
+`./gradlew clean` and build with `--no-build-cache`.
 
 ## Test
 
