@@ -214,6 +214,16 @@
     <string name="theme_role_errors">Errors</string>
     <string name="otp_move">Move one-time code to…</string>
     <string name="otp_move_title">Move the code of %1$s to</string>
+    <string name="start_with_letter">Start with a letter</string>
+    <string name="error_pass_gen_letter">These rules allow no password starting with a letter.</string>
+    <string name="password_profiles">Profiles</string>
+    <string name="password_profile_save">Save as profile…</string>
+    <string name="password_profile_delete">Delete a profile…</string>
+    <string name="password_profile_name">Profile name</string>
+    <string name="password_profile_current">Profile: %1$s</string>
+    <string name="password_profile_modified">Profile: %1$s (modified)</string>
+    <string name="password_profile_update">Save changes to %1$s</string>
+    <string name="password_profile_restore">Restore a built-in profile…</string>
     <string name="passkey_move">Move passkey to…</string>
     <string name="passkey_move_title">Move the passkey of %1$s to</string>
     <string name="passkey_move_confirm">Move the passkey of %1$s to %2$s?</string>

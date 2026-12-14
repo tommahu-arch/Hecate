@@ -23,20 +23,28 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.view.MenuCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import io.hecate.auth.R
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.password.PasswordGenerator
+import io.hecate.auth.password.PasswordProfile
+import io.hecate.auth.password.PasswordProfiles
 import io.hecate.auth.settings.PreferencesUtil
 import io.hecate.auth.timeout.timeoutCopyToClipboard
 import io.hecate.auth.utils.clear
@@ -64,6 +72,9 @@ class PasswordGeneratorFragment : DatabaseFragment() {
     private lateinit var ignoreCharsEditText: EditText
     private lateinit var atLeastOneCompound: CompoundButton
     private lateinit var excludeAmbiguousCompound: CompoundButton
+    private lateinit var startWithLetterCompound: CompoundButton
+    private lateinit var profilesButton: MaterialButton
+    private var mProfile: PasswordProfile? = null
 
     private var minLengthSlider: Int = 0
     private var maxLengthSlider: Int = 0
@@ -98,6 +109,10 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         ignoreCharsEditText = view.findViewById(R.id.ignore_chars_filter)
         atLeastOneCompound = view.findViewById(R.id.atLeastOne_filter)
         excludeAmbiguousCompound = view.findViewById(R.id.excludeAmbiguous_filter)
+        startWithLetterCompound = view.findViewById(R.id.startWithLetter_filter)
+        profilesButton = view.findViewById(R.id.password_profiles_button)
+        profilesButton.setOnClickListener { showProfiles(it) }
+        mProfile = context?.let { PasswordProfiles(it).current }
 
         context?.let { context ->
             passwordCopyView?.visibility = if(PreferencesUtil.allowCopyProtectedFields(context))
@@ -153,6 +168,9 @@ class PasswordGeneratorFragment : DatabaseFragment() {
             generatePassword()
         }
         excludeAmbiguousCompound.setOnCheckedChangeListener { _, _ ->
+            generatePassword()
+        }
+        startWithLetterCompound.setOnCheckedChangeListener { _, _ ->
             generatePassword()
         }
 
@@ -253,6 +271,8 @@ class PasswordGeneratorFragment : DatabaseFragment() {
             optionsSet.add(getString(R.string.value_password_atLeastOne))
         if (excludeAmbiguousCompound.isChecked)
             optionsSet.add(getString(R.string.value_password_excludeAmbiguous))
+        if (startWithLetterCompound.isChecked)
+            optionsSet.add(getString(R.string.value_password_startWithLetter))
         return optionsSet
     }
 
@@ -268,6 +288,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         extendedCompound.isChecked = false
         atLeastOneCompound.isChecked = false
         excludeAmbiguousCompound.isChecked = false
+        startWithLetterCompound.isChecked = false
         for (option in options) {
             when (option) {
                 getString(R.string.value_password_uppercase) -> uppercaseCompound.isChecked = true
@@ -281,6 +302,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
                 getString(R.string.value_password_extended) -> extendedCompound.isChecked = true
                 getString(R.string.value_password_atLeastOne) -> atLeastOneCompound.isChecked = true
                 getString(R.string.value_password_excludeAmbiguous) -> excludeAmbiguousCompound.isChecked = true
+                getString(R.string.value_password_startWithLetter) -> startWithLetterCompound.isChecked = true
             }
         }
     }
@@ -301,7 +323,31 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         ignoreCharsEditText.setText(chars)
     }
 
+    /** Says which profile the settings come from, and whether they moved away from it */
+    private fun showProfileName() {
+        val profile = mProfile
+        profilesButton.text = when {
+            profile == null -> getString(R.string.password_profiles)
+            isModified(profile) -> getString(R.string.password_profile_modified, profile.name)
+            else -> getString(R.string.password_profile_current, profile.name)
+        }
+    }
+
+    private fun isModified(profile: PasswordProfile) =
+        profile.length != getPasswordLength() || profile.options != getOptions()
+                || profile.considerChars != getConsiderChars() || profile.ignoreChars != getIgnoreChars()
+
+    private fun currentRules(name: String) = PasswordProfile(
+        name, getPasswordLength(), getOptions(), getConsiderChars(), getIgnoreChars())
+
+    private fun select(profiles: PasswordProfiles, profile: PasswordProfile?) {
+        mProfile = profile
+        profiles.current = profile
+        showProfileName()
+    }
+
     private fun generatePassword() {
+        showProfileName()
         try {
             val password = PasswordGenerator(resources).generatePassword(
                 length = getPasswordLength(),
@@ -317,13 +363,89 @@ class PasswordGeneratorFragment : DatabaseFragment() {
                 considerChars = getConsiderChars(),
                 ignoreChars = getIgnoreChars(),
                 atLeastOneFromEach = atLeastOneCompound.isChecked,
-                excludeAmbiguousChar = excludeAmbiguousCompound.isChecked
+                excludeAmbiguousChar = excludeAmbiguousCompound.isChecked,
+                startWithLetter = startWithLetterCompound.isChecked
             )
             passwordEditView.passwordCharArray = password
             password.clear()
         } catch (e: Exception) {
             Log.e(TAG, "Unable to generate a password", e)
         }
+    }
+
+    private fun showProfiles(anchor: View) {
+        val context = context ?: return
+        val profiles = PasswordProfiles(context)
+        val popup = PopupMenu(context, anchor)
+        // A line between the profiles and what can be done with them
+        MenuCompat.setGroupDividerEnabled(popup.menu, true)
+        fun add(title: CharSequence, group: Int = 1, action: () -> Unit) {
+            popup.menu.add(group, Menu.NONE, Menu.NONE, title).setOnMenuItemClickListener {
+                action()
+                true
+            }
+        }
+        profiles.all().forEach { profile -> add(profile.name, group = 0) { apply(profiles, profile) } }
+        mProfile?.takeIf { isModified(it) }?.let { profile ->
+            add(getString(R.string.password_profile_update, profile.name)) {
+                select(profiles, profiles.save(currentRules(profile.name)))
+            }
+        }
+        add(getString(R.string.password_profile_save)) { askProfileName(profiles) }
+        if (profiles.added().isNotEmpty())
+            add(getString(R.string.password_profile_delete)) {
+                askProfile(profiles, R.string.password_profile_delete, profiles.added().map { it.name })
+            }
+        if (profiles.changed().isNotEmpty())
+            add(getString(R.string.password_profile_restore)) {
+                askProfile(profiles, R.string.password_profile_restore, profiles.changed())
+            }
+        popup.show()
+    }
+
+    private fun apply(profiles: PasswordProfiles, profile: PasswordProfile) {
+        // Not compared while the settings are only partly applied
+        mProfile = null
+        setOptions(profile.options)
+        setConsiderChars(profile.considerChars)
+        setIgnoreChars(profile.ignoreChars)
+        setPasswordLength(profile.length)
+        select(profiles, profile)
+        generatePassword()
+    }
+
+    private fun askProfileName(profiles: PasswordProfiles) {
+        val context = context ?: return
+        val name = EditText(context).apply {
+            setHint(R.string.password_profile_name)
+            isSingleLine = true
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.password_profile_save)
+            .setView(name)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val chosen = name.text.toString().trim()
+                if (chosen.isNotEmpty()) select(profiles, profiles.save(currentRules(chosen)))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Delete one the user made, or restore a built-in one */
+    private fun askProfile(profiles: PasswordProfiles, title: Int, names: List<String>) {
+        val context = context ?: return
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setItems(names.toTypedArray()) { _, index ->
+                val name = names[index]
+                profiles.delete(name)
+                if (mProfile?.name == name) {
+                    val restored = profiles.all().firstOrNull { it.name == name }
+                    if (restored != null) apply(profiles, restored) else select(profiles, null)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun onDestroy() {

@@ -46,7 +46,8 @@ class PasswordGenerator(private val resources: Resources) {
         considerChars: String,
         ignoreChars: String,
         atLeastOneFromEach: Boolean,
-        excludeAmbiguousChar: Boolean
+        excludeAmbiguousChar: Boolean,
+        startWithLetter: Boolean = false
     ): CharArray {
         // Desired password length is 0 or less
         if (length <= 0) {
@@ -135,8 +136,29 @@ class PasswordGenerator(private val resources: Resources) {
             }
         }
 
-        return generateRandomCharArray(SecureRandom(), passwordFilters)
+        if (passwordFilters.filters.isEmpty()) {
+            throw IllegalArgumentException(resources.getString(R.string.error_pass_gen_type))
+        }
+
+        val random = SecureRandom()
+        if (!startWithLetter)
+            return generateRandomCharArray(random, passwordFilters)
+
+        // Drawn again until it fits, so that no password is more likely than another
+        val minimums = passwordFilters.filters.map { it.minCharsNeeded }
+        if (passwordFilters.filters.any { filter -> filter.chars.any { it.isAsciiLetter() } }) {
+            repeat(MAX_DRAWS) {
+                passwordFilters.filters.forEachIndexed { index, filter -> filter.minCharsNeeded = minimums[index] }
+                val password = generateRandomCharArray(random, passwordFilters)
+                if (password[0].isAsciiLetter())
+                    return password
+                password.fill('\u0000')
+            }
+        }
+        throw IllegalArgumentException(resources.getString(R.string.error_pass_gen_letter))
     }
+
+    private fun Char.isAsciiLetter() = this in 'a'..'z' || this in 'A'..'Z'
 
     private fun generateRandomCharArray(random: Random, passwordFilters: PasswordFilters): CharArray {
         val randomCharArray = CharArray(passwordFilters.length)
@@ -154,10 +176,6 @@ class PasswordGenerator(private val resources: Resources) {
                 // choose only from a group that we need to satisfy a minimum for.
                 passwordFilters.getSelectableCharsForNeed()
             }
-            passwordFilters.ignoreChars.forEach {
-                selectableChars = selectableChars.replace(it.toString(), "")
-            }
-
             // Now that the string is built, get the next random character.
             val selectableCharsMaxIndex = selectableChars.length
             val randomSelectableCharsIndex = if (selectableCharsMaxIndex > 0) random.nextInt(selectableCharsMaxIndex) else 0
@@ -187,8 +205,11 @@ class PasswordGenerator(private val resources: Resources) {
         var ignoreChars = ""
         val filters = mutableListOf<Filter>()
 
+        /** A group of which every character is ignored is left out: it cannot be asked for */
         fun addFilter(chars: String, minCharsNeeded: Int) {
-            filters.add(Filter(chars, minCharsNeeded))
+            val usable = chars.filterNot { it in ignoreChars }
+            if (usable.isNotEmpty())
+                filters.add(Filter(usable, minCharsNeeded))
         }
 
         fun getRequiredCharactersLeft(): Int {
@@ -224,6 +245,7 @@ class PasswordGenerator(private val resources: Resources) {
     }
 
     companion object {
+        private const val MAX_DRAWS = 1000
         private const val UPPERCASE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         private const val LOWERCASE_CHARS = "abcdefghijklmnopqrstuvwxyz"
         private const val DIGIT_CHARS = "0123456789"
