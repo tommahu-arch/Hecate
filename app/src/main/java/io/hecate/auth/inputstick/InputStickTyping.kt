@@ -133,12 +133,10 @@ object InputStickTyping {
         }
         content.addView(keys)
         lateinit var dialog: AlertDialog
-        // As many layouts side by side as the screen holds, the others behind a list
+        // Up to three layouts side by side; from four, the third column is "Other…", a list of the rest
         val screen = activity.resources.configuration.screenWidthDp
-        val columns = columns(screen, layouts.enabled.size)
-        val inOrder = listOf(layouts.default) + layouts.alternates
-        val shown = if (inOrder.size <= columns) inOrder else inOrder.take(columns - 1)
-        val others = inOrder - shown.toSet()
+        val shown = shownLayouts(layouts.enabled)
+        val others = layouts.enabled - shown.toSet()
 
         fun send(way: Way, layout: String) {
             val device = sorted[keys.selectedItemPosition]
@@ -151,6 +149,13 @@ object InputStickTyping {
             row.addView(Button(activity).apply {
                 this.text = text
                 isAllCaps = false
+                // Two lines on a phone: the name, then what is in brackets
+                textSize = 12f
+                maxLines = 3
+                minWidth = 0
+                minimumWidth = 0
+                val small = (4 * activity.resources.displayMetrics.density).toInt()
+                setPadding(small, 0, small, 0)
                 setOnClickListener { onClick() }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
@@ -161,9 +166,9 @@ object InputStickTyping {
                 gravity = android.view.Gravity.CENTER_VERTICAL
             }
             row.addView(TextView(activity).apply { setText(way.label) },
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, LABEL_WEIGHT))
             shown.forEach { layout ->
-                button(row, KeyboardLayouts.NAMES.getValue(layout)) { send(way, layout) }
+                button(row, buttonText(layout)) { send(way, layout) }
             }
             if (others.isNotEmpty()) {
                 button(row, activity.getString(R.string.inputstick_other_layout)) {
@@ -186,9 +191,12 @@ object InputStickTyping {
             (width * activity.resources.displayMetrics.density).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
     }
 
-    /** Buttons per row, out of [layouts] enabled: at least the default and one choice more. */
-    fun columns(screenWidthDp: Int, layouts: Int): Int =
-        ((screenWidthDp * 95 / 100 - LABEL_DP) / BUTTON_DP).coerceAtLeast(2).coerceAtMost(layouts)
+    /** At most [MAX_SHOWN] buttons per row: all the layouts if that many or fewer, else two and "Other…". */
+    fun shownLayouts(enabled: List<String>): List<String> =
+        if (enabled.size <= MAX_SHOWN) enabled else enabled.take(MAX_SHOWN - 1)
+
+    /** The name on two lines when it has a qualifier: "French (Linux)" is "French", "(Linux)". */
+    fun buttonText(layout: String): String = KeyboardLayouts.NAMES.getValue(layout).replace(" (", "\n(")
 
     private fun dialogWidth(screenWidthDp: Int, buttons: Int): Int =
         (LABEL_DP + buttons * BUTTON_DP).coerceAtLeast(MINIMUM_DP).coerceAtMost(screenWidthDp * 95 / 100)
@@ -236,7 +244,9 @@ object InputStickTyping {
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 
     private const val LAST = "last_key"
+    private const val MAX_SHOWN = 3
     private const val LABEL_DP = 220
     private const val BUTTON_DP = 140
+    private const val LABEL_WEIGHT = LABEL_DP / BUTTON_DP.toFloat()
     private const val MINIMUM_DP = 500
 }

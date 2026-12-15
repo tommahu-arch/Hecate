@@ -10,10 +10,17 @@ import org.junit.Test
 class InputStickTypingTest {
 
     @Test
-    fun showsMoreLayoutsOnAWiderScreen() {
-        assertEquals(2, InputStickTyping.columns(360, 5))
-        assertEquals(5, InputStickTyping.columns(1280, 5))
-        assertEquals(1, InputStickTyping.columns(1280, 1))
+    fun showsUpToThreeLayoutsThenOther() {
+        assertEquals(listOf("a"), InputStickTyping.shownLayouts(listOf("a")))
+        assertEquals(listOf("a", "b", "c"), InputStickTyping.shownLayouts(listOf("a", "b", "c")))
+        // From four: two layouts and the third column is "Other…"
+        assertEquals(listOf("a", "b"), InputStickTyping.shownLayouts(listOf("a", "b", "c", "d")))
+    }
+
+    @Test
+    fun putsWhatIsInBracketsOnASecondLine() {
+        assertEquals("French\n(Linux)", InputStickTyping.buttonText("fr-FR-linux"))
+        assertEquals("German", InputStickTyping.buttonText("de-DE"))
     }
 
     @Test

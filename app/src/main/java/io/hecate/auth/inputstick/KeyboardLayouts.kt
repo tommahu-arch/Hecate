@@ -4,20 +4,25 @@ import android.content.Context
 import androidx.core.content.edit
 
 /**
- * The layouts of the computers typed into: those the user enabled, one of them by default.
+ * The layouts of the computers typed into, in the order the user chose: the first is the default.
  * A layout is known by the code of the InputStick library.
  */
-data class KeyboardLayouts(val enabled: List<String>, val default: String) {
+data class KeyboardLayouts(val enabled: List<String>) {
+
+    val default: String get() = enabled.first()
 
     /** The other choices: when there are several, the user picks one. */
-    val alternates: List<String> get() = enabled - default
+    val alternates: List<String> get() = enabled.drop(1)
 
     fun save(context: Context) = preferences(context).edit {
-        putStringSet(ENABLED, enabled.toSet())
-        putString(DEFAULT, default)
+        putString(ORDER, enabled.joinToString(","))
+        // The set and the default of earlier versions
+        remove(ENABLED)
+        remove(DEFAULT)
     }
 
     companion object {
+        private const val ORDER = "order"
         private const val ENABLED = "enabled"
         private const val DEFAULT = "default"
 
@@ -57,15 +62,17 @@ data class KeyboardLayouts(val enabled: List<String>, val default: String) {
             "ru-RU" to "Russian",
         )
 
-        /** Anything unknown is dropped; there is always one layout, and the default is one of them. */
-        fun of(enabled: Collection<String>?, default: String?): KeyboardLayouts {
-            val known = NAMES.keys.filter { it in (enabled ?: listOf("fr-FR-linux", "en-US")) }
-                .ifEmpty { listOf("fr-FR-linux") }
-            return KeyboardLayouts(known, default?.takeIf { it in known } ?: known.first())
-        }
+        /** Anything unknown or repeated is dropped; there is always at least one layout. */
+        fun of(order: List<String>?): KeyboardLayouts =
+            KeyboardLayouts((order ?: listOf("fr-FR-linux", "en-US")).filter { it in NAMES }.distinct()
+                .ifEmpty { listOf("fr-FR-linux") })
 
-        fun load(context: Context): KeyboardLayouts = preferences(context).let {
-            of(it.getStringSet(ENABLED, null), it.getString(DEFAULT, null))
+        fun load(context: Context): KeyboardLayouts = preferences(context).let { preferences ->
+            preferences.getString(ORDER, null)?.let { return of(it.split(',')) }
+            // Earlier versions kept a set and a default: the default comes first, the others as listed
+            val old = preferences.getStringSet(ENABLED, null)?.let { set -> NAMES.keys.filter { it in set } }
+            val default = preferences.getString(DEFAULT, null)
+            of(old?.let { list -> listOfNotNull(default?.takeIf { it in list }) + list })
         }
 
         private fun preferences(context: Context) =

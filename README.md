@@ -24,6 +24,7 @@ your vault elsewhere.
 - Custom color themes
 - Password generator profiles, remembered by each entry
 - Moving a one-time code or a passkey from one entry to another
+- InputStick keys and keyboard layouts: export and import through a password-protected file or the cloud
 - One fully open-source build, without donation or "Pro" features
 
 Google Drive may follow.
