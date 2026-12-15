@@ -43,6 +43,7 @@ import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.database.element.Field
 import io.hecate.auth.model.EntryAttachmentState
 import io.hecate.auth.model.EntryInfo
+import io.hecate.auth.password.PasswordProfile
 import io.hecate.auth.model.FieldProtection
 import io.hecate.auth.model.PasskeyEntryFields
 import io.hecate.auth.model.PasskeyEntryFields.isPasskey
@@ -144,7 +145,7 @@ class EntryEditFragment: DatabaseFragment() {
                 mEntryEditViewModel.requestCustomFieldEdition(field)
             }
             setOnPasswordGenerationActionClickListener { field ->
-                mEntryEditViewModel.requestPasswordSelection(field)
+                mEntryEditViewModel.requestPasswordSelection(field, passwordRules())
             }
             setOnDateInstantClickListener { dateInstant ->
                 mEntryEditViewModel.requestDateTimeSelection(dateInstant)
@@ -198,6 +199,9 @@ class EntryEditFragment: DatabaseFragment() {
                             }
                             is EntryEditViewModel.EntryEditEvent.OnPasswordSelected -> {
                                 templateView.setPasswordField(event.field)
+                                event.passwordRules?.let {
+                                    templateView.putCustomData(PasswordProfile.ENTRY_KEY, it)
+                                }
                             }
                             is EntryEditViewModel.EntryEditEvent.OnCustomFieldEdited -> {
                                 val oldField = event.oldField
@@ -366,6 +370,9 @@ class EntryEditFragment: DatabaseFragment() {
     /** The address as currently typed */
     fun currentUrl(): String = templateView.getEntryInfo().url
 
+    private fun passwordRules(): String? =
+        templateView.getEntryInfo().customData.get(PasswordProfile.ENTRY_KEY)?.value
+
     private fun retrieveEntryInfo(): EntryInfo {
         return templateView.getEntryInfo().apply {
             tags = tagsCompletionView.getTags()
@@ -431,7 +438,7 @@ class EntryEditFragment: DatabaseFragment() {
     }
 
     fun launchGeneratePasswordEductionAction() {
-        mEntryEditViewModel.requestPasswordSelection(templateView.getPasswordField())
+        mEntryEditViewModel.requestPasswordSelection(templateView.getPasswordField(), passwordRules())
     }
 
     companion object {

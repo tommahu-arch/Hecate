@@ -433,7 +433,11 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
     /**
      * Merge [customDataToMerge] in [customData]
      */
-    private fun mergeCustomData(customData: CustomData, customDataToMerge: CustomData) {
+    private fun mergeCustomData(
+        customData: CustomData,
+        customDataToMerge: CustomData,
+        keepExisting: Boolean = false
+    ) {
         customDataToMerge.doForEachItems { customDataItemToMerge ->
             val customDataItem = customData.get(customDataItemToMerge.key)
             if (customDataItem == null) {
@@ -445,7 +449,7 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
                     if (customDataItemModification.isBefore(customDataItemToMergeModification)) {
                         customData.put(customDataItemToMerge)
                     }
-                } else {
+                } else if (!keepExisting) {
                     customData.put(customDataItemToMerge)
                 }
             }
@@ -505,7 +509,9 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
                 }
             } else {
                 // Merge independently custom data
-                mergeCustomData(entry.customData, entryToMerge.customData)
+                // Without times of their own, items follow the more recently modified entry
+                mergeCustomData(entry.customData, entryToMerge.customData,
+                    keepExisting = entry.lastModificationTime.isAfter(entryToMerge.lastModificationTime))
                 // The location and the content change independently
                 val moved = entry.locationChanged.isBefore(entryToMerge.locationChanged)
                 val locationChanged = if (moved) entryToMerge.locationChanged else entry.locationChanged

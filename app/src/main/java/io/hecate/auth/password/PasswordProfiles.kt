@@ -14,7 +14,43 @@ data class PasswordProfile(
     val options: Set<String>,
     val considerChars: String,
     val ignoreChars: String
-)
+) {
+    fun toJson(): String = JSONObject()
+        .put("name", name)
+        .put("length", length)
+        .put("options", JSONArray(options.toList()))
+        .put("consider", considerChars)
+        .put("ignore", ignoreChars)
+        .toString()
+
+    companion object {
+        /** Where an entry keeps the rules of its password, in its custom data */
+        const val ENTRY_KEY = "io.hecate.auth.passwordRules"
+
+        private const val MAX_LENGTH = 128
+        private const val MAX_CHARS = 256
+
+        /**
+         * Reads what [toJson] wrote. The vault may have been written by anything: null if it cannot be read,
+         * and nothing out of bounds is taken.
+         */
+        fun fromJson(json: String?, name: String? = null): PasswordProfile? = try {
+            json?.let {
+                val values = JSONObject(it)
+                val options = values.getJSONArray("options")
+                PasswordProfile(
+                    name ?: values.optString("name"),
+                    values.getInt("length").coerceIn(1, MAX_LENGTH),
+                    (0 until options.length()).map { index -> options.getString(index) }.toSet(),
+                    values.getString("consider").take(MAX_CHARS),
+                    values.getString("ignore").take(MAX_CHARS)
+                )
+            }
+        } catch (e: JSONException) {
+            null
+        }
+    }
+}
 
 /** The built-in profiles, which the user can change and restore, and those saved on this device */
 class PasswordProfiles(private val context: Context) {
@@ -94,14 +130,7 @@ class PasswordProfiles(private val context: Context) {
     /** Replaces the profile of the same name, built-in ones included, and gives it back as saved */
     fun save(profile: PasswordProfile): PasswordProfile {
         val saved = profile.copy(name = builtInName(profile.name) ?: profile.name)
-        preferences.edit {
-            putString(saved.name, JSONObject()
-                .put("length", profile.length)
-                .put("options", JSONArray(profile.options.toList()))
-                .put("consider", profile.considerChars)
-                .put("ignore", profile.ignoreChars)
-                .toString())
-        }
+        preferences.edit { putString(saved.name, saved.toJson()) }
         return saved
     }
 
@@ -114,19 +143,5 @@ class PasswordProfiles(private val context: Context) {
         const val CURRENT = "current"
     }
 
-    private fun parse(name: String, value: String?): PasswordProfile? = try {
-        value?.let {
-            val json = JSONObject(it)
-            val options = json.getJSONArray("options")
-            PasswordProfile(
-                name,
-                json.getInt("length"),
-                (0 until options.length()).map { index -> options.getString(index) }.toSet(),
-                json.getString("consider"),
-                json.getString("ignore")
-            )
-        }
-    } catch (e: JSONException) {
-        null
-    }
+    private fun parse(name: String, value: String?) = PasswordProfile.fromJson(value, name)
 }

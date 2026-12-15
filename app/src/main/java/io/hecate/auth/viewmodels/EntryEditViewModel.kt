@@ -261,16 +261,16 @@ class EntryEditViewModel: NodeEditViewModel() {
         }
     }
 
-    fun requestPasswordSelection(passwordField: Field) {
+    fun requestPasswordSelection(passwordField: Field, passwordRules: String?) {
         this.passwordField = passwordField
         viewModelScope.launch {
-            _entryEditEvents.emit(EntryEditEvent.RequestPasswordSelection)
+            _entryEditEvents.emit(EntryEditEvent.RequestPasswordSelection(passwordRules))
         }
     }
 
-    fun selectPassword(passwordField: Field) {
+    fun selectPassword(passwordField: Field, passwordRules: String?) {
         viewModelScope.launch {
-            _entryEditEvents.emit(EntryEditEvent.OnPasswordSelected(passwordField))
+            _entryEditEvents.emit(EntryEditEvent.OnPasswordSelected(passwordField, passwordRules))
         }
     }
 
@@ -392,10 +392,11 @@ class EntryEditViewModel: NodeEditViewModel() {
             val tagsToAdd: List<String>
         ) : EntryEditEvent()
 
-        object RequestPasswordSelection : EntryEditEvent()
+        data class RequestPasswordSelection(val passwordRules: String?) : EntryEditEvent()
 
         data class OnPasswordSelected(
-            val field: Field
+            val field: Field,
+            val passwordRules: String?
         ) : EntryEditEvent()
 
         data class RequestCustomFieldEdition(

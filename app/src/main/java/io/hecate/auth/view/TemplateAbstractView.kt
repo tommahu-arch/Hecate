@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.annotation.IdRes
+import io.hecate.auth.database.element.CustomData
+import io.hecate.auth.database.element.CustomDataItem
 import io.hecate.auth.R
 import io.hecate.auth.database.element.DateInstant
 import io.hecate.auth.database.element.Field
@@ -293,6 +295,13 @@ abstract class TemplateAbstractView<
 
     fun setFontInVisibility(fontInVisibility: Boolean) {
         this.mFontInVisibility = fontInVisibility
+    }
+
+    /** Replaces the custom data with a changed copy: the entry it came from may still hold it */
+    fun putCustomData(key: String, value: String) {
+        mEntryInfo?.let { entryInfo ->
+            entryInfo.customData = CustomData(entryInfo.customData).apply { put(CustomDataItem(key, value)) }
+        }
     }
 
     fun setEntryInfo(entryInfo: EntryInfo?) {

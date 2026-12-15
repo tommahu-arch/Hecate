@@ -37,6 +37,9 @@ class KeyGeneratorViewModel : ViewModel() {
 
     private val _keyGenerated = MutableStateFlow<CharArray?>(null)
 
+    /** The rules of the generated password, for its entry to keep. Null for a passphrase. */
+    var passwordRules: String? = null
+
     /**
      * StateFlow representing the generated key.
      */

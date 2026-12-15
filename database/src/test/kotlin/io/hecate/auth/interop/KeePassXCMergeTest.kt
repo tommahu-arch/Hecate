@@ -1,5 +1,7 @@
 package io.hecate.auth.interop
 
+import io.hecate.auth.database.element.CustomData
+import io.hecate.auth.database.element.CustomDataItem
 import io.hecate.auth.database.element.Database
 import io.hecate.auth.database.element.Entry
 import io.hecate.auth.database.element.Group
@@ -98,6 +100,54 @@ class KeePassXCMergeTest : KeePassXCTest() {
         assertTrue(lines.any { it.startsWith("attachment Plain entry/added.txt = 15 bytes") })
         assertTrue(lines.any { it.startsWith("attachment Rich entry/notes.txt = 14 bytes") })
         assertTrue(lines.any { it.startsWith("attachment Rich entry/data ü.bin = 4096 bytes") })
+    }
+
+    // Custom data of entries, where the app keeps the rules of a password
+
+    private fun setRules(database: Database, rules: String) {
+        val entry = entry(database, "Plain entry")
+        entry.customData = CustomData(entry.customData).apply { put(CustomDataItem(RULES, rules)) }
+        entry.touch(modified = true, touchParents = false)
+    }
+
+    private fun rules(database: Database) = entry(database, "Plain entry").customData.get(RULES)?.value
+
+    @Test
+    fun customDataKeptThroughAnEditWithKeePassXC() {
+        val vault = Vault()
+        setRules(vault.tablet, "first")
+        val (file, pc) = save(vault.tablet)
+        tick()
+        pc.command("edit", "-u", "pc", "Plain entry")
+
+        assertEquals("first", rules(load(file)))
+    }
+
+    @Test
+    fun newerCustomDataOnTabletIsNotOverwritten() {
+        val vault = Vault()
+        setRules(vault.tablet, "first")
+        val older = save(vault.tablet).first
+        tick()
+        setRules(vault.tablet, "second")
+
+        pcFileMergedInto(vault.tablet, older)
+
+        assertEquals("second", rules(vault.tablet))
+    }
+
+    @Test
+    fun newerCustomDataIsTakenFromTheOtherFile() {
+        val vault = Vault()
+        setRules(vault.tablet, "first")
+        val (file, _) = save(vault.tablet)
+        val tablet = load(file)
+        tick()
+        setRules(vault.tablet, "second")
+
+        pcFileMergedInto(tablet, save(vault.tablet).first)
+
+        assertEquals("second", rules(tablet))
     }
 
     // Deletions
@@ -378,4 +428,8 @@ class KeePassXCMergeTest : KeePassXCTest() {
 
     /** KDBX times have a resolution of one second. */
     private fun tick() = Thread.sleep(1100)
+
+    private companion object {
+        const val RULES = "io.hecate.auth.passwordRules"
+    }
 }

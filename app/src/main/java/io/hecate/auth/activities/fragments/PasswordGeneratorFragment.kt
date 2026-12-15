@@ -41,6 +41,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.slider.Slider
 import io.hecate.auth.R
+import io.hecate.auth.activities.KeyGeneratorActivity
 import io.hecate.auth.database.ContextualDatabase
 import io.hecate.auth.password.PasswordGenerator
 import io.hecate.auth.password.PasswordProfile
@@ -75,6 +76,8 @@ class PasswordGeneratorFragment : DatabaseFragment() {
     private lateinit var startWithLetterCompound: CompoundButton
     private lateinit var profilesButton: MaterialButton
     private var mProfile: PasswordProfile? = null
+    /** Opened on an entry which keeps rules: they are not to become the default ones */
+    private var mFromEntry = false
 
     private var minLengthSlider: Int = 0
     private var maxLengthSlider: Int = 0
@@ -130,6 +133,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         maxLengthSlider = resources.getInteger(R.integer.password_generator_length_max)
 
         loadSettings()
+        loadEntryRules()
 
         uppercaseCompound.setOnCheckedChangeListener { _, _ ->
             generatePassword()
@@ -220,6 +224,8 @@ class PasswordGeneratorFragment : DatabaseFragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     mKeyGeneratorViewModel.passwordGeneratedValidated.collect {
+                        mKeyGeneratorViewModel.passwordRules =
+                            currentRules(mProfile?.name.orEmpty()).toJson()
                         mKeyGeneratorViewModel.setKeyGenerated(passwordEditView.passwordCharArray)
                     }
                 }
@@ -323,10 +329,28 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         ignoreCharsEditText.setText(chars)
     }
 
+    private fun loadEntryRules() {
+        val rules = PasswordProfile.fromJson(
+            activity?.intent?.getStringExtra(KeyGeneratorActivity.PASSWORD_RULES)) ?: return
+        mFromEntry = true
+        mProfile = context?.let { context ->
+            PasswordProfiles(context).all().firstOrNull { it.name == rules.name }
+        }
+        setRules(rules)
+    }
+
+    private fun setRules(rules: PasswordProfile) {
+        setOptions(rules.options)
+        setConsiderChars(rules.considerChars)
+        setIgnoreChars(rules.ignoreChars)
+        setPasswordLength(rules.length)
+    }
+
     /** Says which profile the settings come from, and whether they moved away from it */
     private fun showProfileName() {
         val profile = mProfile
         profilesButton.text = when {
+            profile == null && mFromEntry -> getString(R.string.password_profile_entry)
             profile == null -> getString(R.string.password_profiles)
             isModified(profile) -> getString(R.string.password_profile_modified, profile.name)
             else -> getString(R.string.password_profile_current, profile.name)
@@ -406,10 +430,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
     private fun apply(profiles: PasswordProfiles, profile: PasswordProfile) {
         // Not compared while the settings are only partly applied
         mProfile = null
-        setOptions(profile.options)
-        setConsiderChars(profile.considerChars)
-        setIgnoreChars(profile.ignoreChars)
-        setPasswordLength(profile.length)
+        setRules(profile)
         select(profiles, profile)
         generatePassword()
     }
@@ -449,7 +470,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
     }
 
     override fun onDestroy() {
-        saveSettings()
+        if (!mFromEntry) saveSettings()
         super.onDestroy()
     }
 

@@ -163,14 +163,14 @@ class EntryEditActivity : DatabaseLockActivity() {
         mEntryEditViewModel.selectIcon(icon)
     }
 
-    private var mKeyGeneratorResultLauncher = KeyGeneratorActivity.registerForGeneratedKeyResult(this) { keyGenerated ->
+    private var mKeyGeneratorResultLauncher = KeyGeneratorActivity.registerForGeneratedKeyResult(this) { keyGenerated, passwordRules ->
         keyGenerated?.let {
             mEntryEditViewModel.passwordField?.let {
                 it.protectedValue = ProtectedString(
                     it.protectedValue.isProtected,
                     keyGenerated
                 )
-                mEntryEditViewModel.selectPassword(it)
+                mEntryEditViewModel.selectPassword(it, passwordRules)
                 keyGenerated.clear()
             }
         }
@@ -286,7 +286,8 @@ class EntryEditActivity : DatabaseLockActivity() {
                             is EntryEditViewModel.EntryEditEvent.RequestPasswordSelection -> {
                                 KeyGeneratorActivity.launch(
                                     context = this@EntryEditActivity,
-                                    resultLauncher = mKeyGeneratorResultLauncher
+                                    resultLauncher = mKeyGeneratorResultLauncher,
+                                    passwordRules = event.passwordRules
                                 )
                             }
                             is EntryEditViewModel.EntryEditEvent.RequestCustomFieldEdition -> {

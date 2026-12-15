@@ -220,6 +220,7 @@
     <string name="password_profile_save">Save as profile…</string>
     <string name="password_profile_delete">Delete a profile…</string>
     <string name="password_profile_name">Profile name</string>
+    <string name="password_profile_entry">Rules of this entry</string>
     <string name="password_profile_current">Profile: %1$s</string>
     <string name="password_profile_modified">Profile: %1$s (modified)</string>
     <string name="password_profile_update">Save changes to %1$s</string>

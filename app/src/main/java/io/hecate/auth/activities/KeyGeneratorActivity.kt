@@ -74,6 +74,7 @@ class KeyGeneratorActivity : DatabaseLockActivity() {
                     keyGenerated?.let {
                         setResult(RESULT_OK, Intent().apply {
                             putExtra(KEY_GENERATED, keyGenerated)
+                            putExtra(PASSWORD_RULES, keyGeneratorViewModel.passwordRules)
                         })
                         finish()
                     }
@@ -124,30 +125,35 @@ class KeyGeneratorActivity : DatabaseLockActivity() {
 
     companion object {
         private const val KEY_GENERATED = "KEY_GENERATED"
+        /** The rules of the entry's password, when given and returned */
+        const val PASSWORD_RULES = "PASSWORD_RULES"
         private const val KEY_GENERATED_FRAGMENT_TAG = "KEY_GENERATED_FRAGMENT_TAG"
 
         fun registerForGeneratedKeyResult(
             activity: FragmentActivity,
-            keyGeneratedListener: (CharArray?) -> Unit
+            keyGeneratedListener: (CharArray?, String?) -> Unit
         ): ActivityResultLauncher<Intent> {
             return activity.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 if (result.resultCode == RESULT_OK) {
                     keyGeneratedListener.invoke(
-                        result.data?.getCharArrayExtra(KEY_GENERATED)
+                        result.data?.getCharArrayExtra(KEY_GENERATED),
+                        result.data?.getStringExtra(PASSWORD_RULES)
                     )
                 } else {
-                    keyGeneratedListener.invoke(null)
+                    keyGeneratedListener.invoke(null, null)
                 }
             }
         }
 
         fun launch(
             context: FragmentActivity,
-            resultLauncher: ActivityResultLauncher<Intent>
+            resultLauncher: ActivityResultLauncher<Intent>,
+            passwordRules: String? = null
         ) {
             // Create an instance to return the picker icon
             resultLauncher.launch(
                 Intent(context, KeyGeneratorActivity::class.java)
+                    .putExtra(PASSWORD_RULES, passwordRules)
             )
         }
     }

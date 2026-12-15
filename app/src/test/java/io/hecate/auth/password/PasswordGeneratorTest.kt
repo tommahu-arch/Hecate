@@ -82,6 +82,15 @@ class PasswordGeneratorTest {
     }
 
     @Test
+    fun rulesKeptByAnEntryAreReadWithinBounds() {
+        val rules = PasswordProfiles(context).builtIn().first()
+        assertEquals(rules, PasswordProfile.fromJson(rules.toJson()))
+        assertEquals(128, PasswordProfile.fromJson(rules.copy(length = 1_000_000).toJson())?.length)
+        assertEquals(null, PasswordProfile.fromJson("not rules"))
+        assertEquals(null, PasswordProfile.fromJson("{}"))
+    }
+
+    @Test
     fun aGroupWhollyIgnoredIsLeftOut() {
         repeat(100) {
             val password = generate(ignore = "0123456789")

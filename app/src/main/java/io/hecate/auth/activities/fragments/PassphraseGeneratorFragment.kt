@@ -153,6 +153,7 @@ class PassphraseGeneratorFragment : DatabaseFragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     mKeyGeneratorViewModel.passphraseGeneratedValidated.collect {
+                        mKeyGeneratorViewModel.passwordRules = null
                         mKeyGeneratorViewModel.setKeyGenerated(passwordEditView.passwordCharArray)
                     }
                 }
