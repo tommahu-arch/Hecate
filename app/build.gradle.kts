@@ -27,8 +27,8 @@ android {
         applicationId = "io.hecate.auth"
         minSdk = 19
         targetSdk = 36
-        versionCode = 46010
-        versionName = "0.4.4"
+        versionCode = 46011
+        versionName = "0.4.5"
         multiDexEnabled = true
 
         testApplicationId = "io.hecate.auth.tests"
