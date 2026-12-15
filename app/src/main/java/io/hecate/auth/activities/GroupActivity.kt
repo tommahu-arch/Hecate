@@ -1204,6 +1204,11 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             ) {
                 menu.findItem(R.id.menu_download_icons)?.isVisible = false
             }
+            menu.findItem(R.id.menu_user_verification)?.let {
+                showUserVerification(it)
+                if (mDatabase?.isReadOnly != false || mSpecialMode != SpecialMode.DEFAULT)
+                    it.isVisible = false
+            }
             // Menu for recycle bin
             if (mGroupViewModel.recycleBinActionsAllowed()) {
                 inflater.inflate(R.menu.recycle_bin, menu)
@@ -1311,8 +1316,8 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
     }
 
     /**
-     * Entries of the current group and of its subgroups which still have the default icon:
-     * an icon chosen by hand is never replaced
+     * Entries of the current group and of its subgroups which have an icon of the standard set, the
+     * default one or another: a custom icon (from the database, a pack or a file) is never replaced
      */
     private fun downloadGroupIcons() {
         val database = mDatabase ?: return
@@ -1320,12 +1325,8 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
         val targets = LinkedHashMap<EntryId, IconTarget>()
         fun collect(current: Group) {
             current.getChildEntries().forEach { entry ->
-                if (entry.icon.custom.isUnknown && entry.icon.standard.id == IconImageStandard.KEY_ID)
-                    targets[entry.nodeId] = IconTarget(
-                        entry.title,
-                        entry.getOtpElement()?.issuer,
-                        FaviconFetcher.siteUrl(entry.url)
-                    )
+                if (entry.icon.custom.isUnknown)
+                    targets[entry.nodeId] = IconTarget.of(entry)
             }
             current.getChildGroups()
                 .filter { it != database.recycleBin && it != database.templatesGroup }
@@ -1432,6 +1433,10 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             }
             R.id.menu_sort -> {
                 requestSort()
+                return true
+            }
+            R.id.menu_user_verification -> {
+                toggleUserVerification(item)
                 return true
             }
             R.id.menu_download_icons -> {

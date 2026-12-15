@@ -29,7 +29,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.ListPreference
+import io.hecate.auth.viewmodels.DatabaseViewModel
+import kotlinx.coroutines.launch
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import io.hecate.auth.BuildConfig
@@ -55,6 +59,8 @@ import io.hecate.auth.utils.UriUtil.releaseAllUnnecessaryPermissionUris
 
 class NestedAppSettingsFragment : NestedSettingsFragment() {
 
+    private val mDatabaseViewModel: DatabaseViewModel by activityViewModels()
+
     private var warningAlertDialog: AlertDialog? = null
 
     override fun onCreateScreenPreference(screen: Screen, savedInstanceState: Bundle?, rootKey: String?) {
@@ -79,6 +85,23 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
 
     private fun onCreateApplicationPreferences(rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_application, rootKey)
+
+        // The session switch exists only while a database is open
+        findPreference<TwoStatePreference>(getString(R.string.user_verification_session_key))?.let { preference ->
+            preference.isVisible = false
+            preference.setOnPreferenceChangeListener { _, newValue ->
+                mDatabaseViewModel.database?.allowUserVerification = newValue as Boolean
+                true
+            }
+            viewLifecycleOwnerLiveData.observe(this) { owner ->
+                owner?.lifecycleScope?.launch {
+                    mDatabaseViewModel.databaseState.collect { database ->
+                        preference.isVisible = database?.loaded == true && !database.isReadOnly
+                        preference.isChecked = database?.allowUserVerification ?: true
+                    }
+                }
+            }
+        }
 
         activity?.let { activity ->
             findPreference<Preference>(getString(R.string.remember_database_locations_key))?.setOnPreferenceChangeListener { _, newValue ->

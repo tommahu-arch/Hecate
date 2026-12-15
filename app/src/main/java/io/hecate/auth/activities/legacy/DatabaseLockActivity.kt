@@ -33,6 +33,7 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
@@ -72,7 +73,9 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
 
     private var mLockReceiver: LockReceiver? = null
     private var mExitLock: Boolean = false
-    protected var mDatabaseAllowUserVerification: Boolean = true
+    /** Read from the open database each time: the user can change it during the session */
+    protected val mDatabaseAllowUserVerification: Boolean
+        get() = mDatabase?.allowUserVerification ?: true
     protected var mAutoSaveEnable: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -150,8 +153,6 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
             if (!mExitLock)
                 TimeoutHelper.recordTime(this, database.loaded)
         }
-
-        mDatabaseAllowUserVerification = database.allowUserVerification
 
         checkRegister()
     }
@@ -273,6 +274,30 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
 
     fun importOtp() {
         mDatabaseViewModel.importOtp(mAutoSaveEnable)
+    }
+
+    /** Turns the verification of sensitive actions on or off, until the database is locked */
+    fun toggleUserVerification(item: MenuItem?) {
+        val database = mDatabase ?: return
+        database.allowUserVerification = !database.allowUserVerification
+        showUserVerification(item)
+        Toast.makeText(
+            this,
+            if (database.allowUserVerification) R.string.user_verification_session_on
+            else R.string.user_verification_session_off,
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    /** The icon and title of the toolbar switch follow the state of the open database */
+    fun showUserVerification(item: MenuItem?) {
+        item ?: return
+        val on = mDatabase?.allowUserVerification ?: true
+        item.setTitle(if (on) R.string.menu_user_verification_enabled else R.string.menu_user_verification_disabled)
+        item.setIcon(
+            if (on) R.drawable.ic_user_verification_enabled_white_24dp
+            else R.drawable.ic_user_verification_disabled_white_24dp
+        )
     }
 
     fun advanceHotp(entryId: EntryId) {

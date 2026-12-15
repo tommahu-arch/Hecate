@@ -19,6 +19,12 @@
 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/menu_user_verification"
+        android:icon="@drawable/ic_user_verification_enabled_white_24dp"
+        android:title="@string/menu_user_verification_enabled"
+        android:orderInCategory="94"
+        app:iconTint="?attr/colorControlNormal"
+        app:showAsAction="ifRoom" />
     <item android:id="@+id/menu_download_icons"
         android:title="@string/icon_bulk_download"
         android:orderInCategory="98"

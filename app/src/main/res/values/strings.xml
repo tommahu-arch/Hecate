@@ -607,6 +607,10 @@
     <string name="user_verification">User Verification</string>
     <string name="user_verification_device_credential_title">User Verification credential</string>
     <string name="user_verification_device_credential_summary">Use the device credential as user verification if available</string>
+    <string name="user_verification_session_title">Verify before sensitive actions</string>
+    <string name="user_verification_session_summary">For the open database, until it is locked: editing an entry, showing, copying or typing protected fields. Turn it off to edit many entries; it is on again at the next unlock unless the unlock screen says otherwise.</string>
+    <string name="user_verification_session_on">Verification is on.</string>
+    <string name="user_verification_session_off">Verification is off until the database is locked.</string>
     <string name="menu_user_verification_enabled">User Verification enabled</string>
     <string name="menu_user_verification_disabled">User Verification disabled</string>
     <string name="user_verification_preferred_title">Preferred User Verification</string>

@@ -87,6 +87,7 @@
     <bool name="read_only_default" translatable="false">false</bool>
     <string name="user_verification_mode_key" translatable="false">user_verification_mode_key</string>
     <bool name="user_verification_mode_default" translatable="false">true</bool>
+    <string name="user_verification_session_key" translatable="false">user_verification_session_key</string>
     <string name="user_verification_device_credential_key" translatable="false">user_verification_device_credential_key</string>
     <bool name="user_verification_device_credential_default" translatable="false">true</bool>
     <string name="allow_copy_password_key" translatable="false">allow_copy_password_key</string>

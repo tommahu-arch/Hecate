@@ -118,6 +118,9 @@ class NestedDatabaseSettingsFragment : NestedSettingsFragment(), DatabaseRetriev
     private val menuProvider: MenuProvider = object: MenuProvider {
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
             menuInflater.inflate(R.menu.database, menu)
+            // Icons are downloaded from the entries and the groups
+            menu.findItem(R.id.menu_download_icons)?.isVisible = false
+            menu.findItem(R.id.menu_user_verification)?.isVisible = false
             if (mDatabaseReadOnly) {
                 menu.findItem(R.id.menu_save_database)?.isVisible = false
                 menu.findItem(R.id.menu_merge_database)?.isVisible = false

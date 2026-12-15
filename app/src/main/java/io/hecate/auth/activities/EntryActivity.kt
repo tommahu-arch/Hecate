@@ -20,6 +20,10 @@ package io.hecate.auth.activities
 
 import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_ADVANCE_HOTP_TASK
 import io.hecate.auth.favicon.CircleIcon
+import io.hecate.auth.favicon.FaviconIcons
+import io.hecate.auth.favicon.IconDialogFragment
+import io.hecate.auth.favicon.IconTarget
+import io.hecate.auth.favicon.IconViewModel
 import io.hecate.auth.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_SET_ENTRY_ICONS_TASK
 import io.hecate.auth.database.element.icon.IconImage
 import kotlinx.coroutines.withContext
@@ -124,6 +128,7 @@ class EntryActivity : DatabaseLockActivity() {
     private var editFab: FloatingActionButton? = null
 
     private val mEntryViewModel: EntryViewModel by viewModels()
+    private val mIconViewModel: IconViewModel by viewModels()
     private val mAttachmentsViewModel: AttachmentsViewModel by viewModels()
     private val mUserVerificationViewModel: UserVerificationViewModel by viewModels()
 
@@ -263,6 +268,12 @@ class EntryActivity : DatabaseLockActivity() {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    mIconViewModel.state.collect { state ->
+                        if (state is IconViewModel.State.Finished)
+                            useDownloadedIcon(state)
+                    }
+                }
                 launch {
                     mEntryViewModel.entryUIState.collect { entryState ->
                         // Define Loading
@@ -555,6 +566,27 @@ class EntryActivity : DatabaseLockActivity() {
         IconPickerActivity.launch(this, IconImage(entry.icon), mIconPickerLauncher, entry.title, entry.url)
     }
 
+    /** The icon pack first, then the site of the entry; the user is asked before anything is sent */
+    private fun downloadIcon() {
+        val database = mDatabase ?: return
+        if (database.isReadOnly || mEntryViewModel.entryIsHistory) return
+        val entry = mEntryViewModel.mainEntryId?.let { database.getEntryById(it) } ?: return
+        mIconViewModel.startBulk(mapOf(entry.nodeId to IconTarget.of(entry)))
+        IconDialogFragment.show(supportFragmentManager)
+    }
+
+    private fun useDownloadedIcon(finished: IconViewModel.State.Finished) {
+        val database = mDatabase ?: return
+        mIconViewModel.consume()
+        val icons = FaviconIcons.addToDatabase(database, finished.images)
+        if (icons.isNotEmpty())
+            setEntryIcons(icons.mapValues { IconImage(it.value) })
+        coordinatorLayout?.let {
+            Snackbar.make(it, getString(R.string.favicon_result, icons.size, finished.total),
+                Snackbar.LENGTH_LONG).show()
+        }
+    }
+
     fun newHotpCode() {
         mEntryViewModel.mainEntryId?.let { advanceHotp(it) }
     }
@@ -647,6 +679,14 @@ class EntryActivity : DatabaseLockActivity() {
             || !mEntryViewModel.reloadDatabaseActionAllowed()
             || mSpecialMode != SpecialMode.DEFAULT) {
             menu?.findItem(R.id.menu_reload_database)?.isVisible = false
+        }
+        // Only for the current version of an entry which can be written
+        if (mDatabase?.isReadOnly != false || mEntryViewModel.entryIsHistory) {
+            menu?.findItem(R.id.menu_download_icons)?.isVisible = false
+        }
+        menu?.findItem(R.id.menu_user_verification)?.let {
+            showUserVerification(it)
+            if (mDatabase?.isReadOnly != false) it.isVisible = false
         }
         mEntryViewModel.applyToolbarColors()
         return super.onPrepareOptionsMenu(menu)
@@ -743,6 +783,8 @@ class EntryActivity : DatabaseLockActivity() {
                     verifiedThen(password, UserVerificationActionType.TYPE_LOGIN)
                 }
             }
+            R.id.menu_user_verification -> toggleUserVerification(item)
+            R.id.menu_download_icons -> downloadIcon()
             R.id.menu_save_database -> {
                 saveDatabase()
             }

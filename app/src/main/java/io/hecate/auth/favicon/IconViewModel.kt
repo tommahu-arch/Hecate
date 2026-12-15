@@ -3,6 +3,7 @@ package io.hecate.auth.favicon
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.hecate.auth.database.element.Entry
 import io.hecate.auth.database.element.EntryId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -20,7 +21,13 @@ import java.io.IOException
 import java.net.URL
 
 /** What of an entry is used to find its icon */
-class IconTarget(val title: String, val issuer: String?, val site: URL?)
+class IconTarget(val title: String, val issuer: String?, val site: URL?) {
+    companion object {
+        fun of(entry: Entry) = IconTarget(
+            entry.title, entry.getOtpElement()?.issuer, FaviconFetcher.siteUrl(entry.url)
+        )
+    }
+}
 
 /**
  * Finds icons for entries: in the icon pack first, then on the sites of the others.
