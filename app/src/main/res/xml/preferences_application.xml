@@ -68,13 +68,6 @@
             android:summary="@string/user_verification_device_credential_summary"
             android:defaultValue="@bool/user_verification_device_credential_default"/>
 
-        <SwitchPreferenceCompat
-            android:key="@string/user_verification_session_key"
-            android:title="@string/user_verification_session_title"
-            android:summary="@string/user_verification_session_summary"
-            android:persistent="false"
-            android:defaultValue="true"/>
-
     </PreferenceCategory>
 
     <PreferenceCategory

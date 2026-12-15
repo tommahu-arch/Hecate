@@ -450,6 +450,9 @@ class EntryActivity : DatabaseLockActivity() {
                                 // Edit Entry
                                 editEntry(data.database, data.entryId)
                             }
+                            UserVerificationActionType.DISABLE_USER_VERIFICATION -> {
+                                setUserVerification(false)
+                            }
                             else -> {}
                         }
                     }
@@ -783,7 +786,21 @@ class EntryActivity : DatabaseLockActivity() {
                     verifiedThen(password, UserVerificationActionType.TYPE_LOGIN)
                 }
             }
-            R.id.menu_user_verification -> toggleUserVerification(item)
+            R.id.menu_user_verification -> {
+                // Turning it off asks for the verification once, turning it on asks nothing
+                val database = mDatabase
+                if (database != null && mDatabaseAllowUserVerification) {
+                    checkUserVerification(
+                        userVerificationViewModel = mUserVerificationViewModel,
+                        dataToVerify = UserVerificationData(
+                            actionType = UserVerificationActionType.DISABLE_USER_VERIFICATION,
+                            database = database
+                        )
+                    )
+                } else {
+                    setUserVerification(true)
+                }
+            }
             R.id.menu_download_icons -> downloadIcon()
             R.id.menu_save_database -> {
                 saveDatabase()

@@ -277,14 +277,13 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     }
 
     /** Turns the verification of sensitive actions on or off, until the database is locked */
-    fun toggleUserVerification(item: MenuItem?) {
+    fun setUserVerification(on: Boolean) {
         val database = mDatabase ?: return
-        database.allowUserVerification = !database.allowUserVerification
-        showUserVerification(item)
+        database.allowUserVerification = on
+        invalidateOptionsMenu()
         Toast.makeText(
             this,
-            if (database.allowUserVerification) R.string.user_verification_session_on
-            else R.string.user_verification_session_off,
+            if (on) R.string.user_verification_session_on else R.string.user_verification_session_off,
             Toast.LENGTH_LONG
         ).show()
     }

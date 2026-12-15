@@ -812,6 +812,9 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                             UserVerificationActionType.SAVE_DATABASE_COPY_TO -> {
                                 createDatabaseBackupFile()
                             }
+                            UserVerificationActionType.DISABLE_USER_VERIFICATION -> {
+                                setUserVerification(false)
+                            }
                             else -> {}
                         }
                     }
@@ -1436,7 +1439,19 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                 return true
             }
             R.id.menu_user_verification -> {
-                toggleUserVerification(item)
+                // Turning it off asks for the verification once, turning it on asks nothing
+                val database = mDatabase
+                if (database != null && mDatabaseAllowUserVerification) {
+                    checkUserVerification(
+                        userVerificationViewModel = mUserVerificationViewModel,
+                        dataToVerify = UserVerificationData(
+                            actionType = UserVerificationActionType.DISABLE_USER_VERIFICATION,
+                            database = database
+                        )
+                    )
+                } else {
+                    setUserVerification(true)
+                }
                 return true
             }
             R.id.menu_download_icons -> {
