@@ -416,6 +416,9 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
                         // To avoid flickering when launch settings in a LockingActivity
                         SettingsActivity.launch(this@GroupActivity, true)
                     }
+                    R.id.menu_save_database -> {
+                        saveDatabase()
+                    }
                     R.id.menu_merge_from -> {
                         if (mDatabaseAllowUserVerification) {
                             checkUserVerification(
@@ -1163,6 +1166,8 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             //  depending on current mode
             val modeCondition = mSpecialMode == SpecialMode.DEFAULT
             menu.findItem(R.id.menu_app_settings)?.isVisible = modeCondition
+            menu.findItem(R.id.menu_save_database)?.isVisible =
+                mGroupViewModel.saveDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_merge_from)?.isVisible = mGroupViewModel.mergeFromDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_import_otp)?.isVisible =
                 mDatabase?.allowOTP == true && mDatabase?.isReadOnly == false && modeCondition
@@ -1181,9 +1186,6 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             inflater.inflate(R.menu.database, menu)
             // First of the overflow menu
             menu.add(Menu.NONE, R.id.menu_filter, 1, R.string.filter)
-            if (!mGroupViewModel.saveDatabaseActionAllowed()) {
-                menu.findItem(R.id.menu_save_database)?.isVisible = false
-            }
             if (!mGroupViewModel.mergeDatabaseActionAllowed()
                 || !mGroupViewModel.mergeButtonNeeded()
                 || mSpecialMode != SpecialMode.DEFAULT
@@ -1430,10 +1432,6 @@ class GroupActivity : DatabaseLockActivity(), OtpImportDialogFragment.Importer {
             }
             R.id.menu_sort -> {
                 requestSort()
-                return true
-            }
-            R.id.menu_save_database -> {
-                saveDatabase()
                 return true
             }
             R.id.menu_download_icons -> {

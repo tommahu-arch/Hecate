@@ -127,7 +127,7 @@
     <string name="favicon_nothing">No entry here to find an icon for</string>
     <string name="settings_icon_pack_key" translatable="false">settings_icon_pack_key</string>
     <string name="icon_title">Icons</string>
-    <string name="icon_bulk_download">Bulk download icons</string>
+    <string name="icon_bulk_download">Download icon(s)</string>
     <string name="icon_from_site">Website favicon</string>
     <string name="icon_searching">Please wait…</string>
     <string name="icon_apply">Apply</string>
@@ -432,7 +432,7 @@
     <string name="menu_delete">Delete</string>
     <string name="menu_cancel">Cancel</string>
     <string name="menu_lock">Lock database</string>
-    <string name="menu_save_database">Save data</string>
+    <string name="menu_save_database">Save Database</string>
     <string name="menu_merge_database">Merge data</string>
     <string name="menu_reload_database">Reload data</string>
     <string name="menu_merge_from">Merge from …</string>
