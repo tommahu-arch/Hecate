@@ -6,8 +6,10 @@ KDBX 3 and 4 databases and is meant to share one vault with KeePassXC on Linux.
 
 ## Status
 
-A personal project in active development. No releases, and no APK is distributed.
-Tested on one tablet (Samsung Galaxy Tab S12 Ultra).
+A personal project in active development. Signed APKs are attached to the
+[releases](https://github.com/tommahu-arch/Hecate/releases), without any support or
+warranty. Tested on one tablet only (Samsung Galaxy Tab S12 Ultra): keep a copy of
+your vault elsewhere.
 
 - pCloud sync: local-first, merges concurrent changes before uploading, keeps
   local backups. pCloud has no conditional upload, so a write made by someone else
@@ -20,6 +22,8 @@ Tested on one tablet (Samsung Galaxy Tab S12 Ultra).
 - Icons from icon packs or the website itself
 - Import of one-time codes from Ente Auth, Aegis and otpauth lists
 - Custom color themes
+- Password generator profiles, remembered by each entry
+- Moving a one-time code or a passkey from one entry to another
 - One fully open-source build, without donation or "Pro" features
 
 Google Drive may follow.
