@@ -97,19 +97,12 @@ abstract class AuthenticationLauncherActivity: DatabaseLockActivity() {
                     database = database,
                     originName = intent.retrieveSearchInfo()?.toString()
                 )
-                if (database.allowUserVerification) {
-                    checkUserVerification(
-                        userVerificationViewModel = userVerificationViewModel,
-                        dataToVerify = dataToVerify
-                    )
-                } else {
-                    userVerificationViewModel.onUserVerificationFailed(
-                        dataToVerify = dataToVerify,
-                        error = SecurityException(
-                            "User Verification is not allowed for this opened database"
-                        )
-                    )
-                }
+                // The site requires it: ask even if verification is switched off
+                // for this database, the switch only concerns the app's own prompts
+                checkUserVerification(
+                    userVerificationViewModel = userVerificationViewModel,
+                    dataToVerify = dataToVerify
+                )
             }
         } else {
             launchActionIfNeeded(
