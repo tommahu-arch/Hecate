@@ -49,7 +49,10 @@ import androidx.biometric.BiometricManager
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.commit
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -126,6 +129,24 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
     private var mSkipDeviceUnlockConnection = false
 
+    // The password is wiped when the whole app leaves the screen (not on rotation or inside the app),
+    // except while a picker of the system is open: it would erase the password typed before the key file
+    private var mWaitingForExternalResult = false
+    private val mAppLeftScreenObserver = object : DefaultLifecycleObserver {
+        override fun onStop(owner: LifecycleOwner) {
+            if (!mWaitingForExternalResult
+                && PreferencesUtil.deletePasswordAfterConnexionAttempt(this@MainCredentialActivity)) {
+                mainCredentialView.populatePasswordTextView(null)
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        mWaitingForExternalResult = true
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     private val mPasswordActivityEducation = PasswordActivityEducation(this)
 
     // Manage keyfile selection
@@ -178,6 +199,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_main_credential)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(mAppLeftScreenObserver)
 
         toolbar = findViewById(R.id.toolbar)
         toolbar?.title = getString(R.string.app_name)
@@ -278,6 +300,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
                         when (event) {
                             is MainCredentialViewModel.DatabaseFileEvent.ClearCredentialsView -> {
                                 clearCredentialsViews(
+                                    clearPassword = event.clearPassword,
                                     clearKeyFile = event.clearKeyFile,
                                     clearHardwareKey = event.clearHardwareKey
                                 )
@@ -377,6 +400,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
     override fun onResume() {
         super.onResume()
+        mWaitingForExternalResult = false
 
         // Init Biometric elements only if allowed
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
@@ -571,9 +595,12 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
     private fun clearCredentialsViews(
         clearKeyFile: Boolean,
-        clearHardwareKey: Boolean
+        clearHardwareKey: Boolean,
+        clearPassword: Boolean = true
     ) {
-        mainCredentialView.populatePasswordTextView(null)
+        if (clearPassword) {
+            mainCredentialView.populatePasswordTextView(null)
+        }
         if (clearKeyFile) {
             mainCredentialView.populateKeyFileView(null)
         }
@@ -753,6 +780,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(mAppLeftScreenObserver)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             mDeviceUnlockViewModel?.disconnect()
         }

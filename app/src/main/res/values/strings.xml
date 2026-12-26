@@ -765,7 +765,7 @@
     <string name="allow_no_password_title">Allow no master key</string>
     <string name="allow_no_password_summary">Allows tapping the \"Open\" button if no credentials are selected</string>
     <string name="delete_entered_password_title">Delete password</string>
-    <string name="delete_entered_password_summary">Deletes the password entered after a connection attempt to a database</string>
+    <string name="delete_entered_password_summary">Deletes the password entered once the database is open, and when you leave the app. After a wrong password it stays, so you can correct it</string>
     <string name="enable_auto_save_database_title">Autosave database</string>
     <string name="enable_auto_save_database_summary">Save the database after every important action (in \"Modifiable\" mode)</string>
     <string name="show_database_action_messages_title">Show load and save messages</string>
@@ -975,18 +975,11 @@
     <string name="error_keyfile_not_on_device">A key file must stay on this device. Choose one in internal storage.</string>
     <string name="error_key_not_in_hardware">This device cannot keep the key in secure hardware: device unlock is not available.</string>
     <string name="full_credential_required">Password needed</string>
-    <string name="full_credential_required_explanation">Enter your password and key file. They are required after a restart, and at the strict level after some hours.</string>
-    <string name="quick_unlock_level_title">Quick unlock level</string>
-    <string-array name="quick_unlock_level_entries">
-        <item>Strict: password again after a restart and after some hours</item>
-        <item>Standard: password again after a restart</item>
-    </string-array>
-    <string-array name="quick_unlock_level_values" translatable="false">
-        <item>strict</item>
-        <item>standard</item>
-    </string-array>
-    <string name="quick_unlock_hours_title">Hours before the password is asked again (strict)</string>
-    <string name="quick_unlock_standard_warning">Until the next restart, your fingerprint alone will open the database, however long that takes.</string>
+    <string name="full_credential_required_explanation">Enter your password and key file. They are required after a restart, and after some hours if you set a limit.</string>
+    <string name="quick_unlock_limit_title">Ask the password again after some hours</string>
+    <string name="quick_unlock_limit_summary">Off: after a restart only. Until then, your fingerprint alone opens the database, however long that takes.</string>
+    <string name="quick_unlock_limit_off_warning">Until the next restart, your fingerprint alone will open the database, however long that takes.</string>
+    <string name="quick_unlock_hours_title">Hours before the password is asked again</string>
     <string name="settings_keyfiles_key" translatable="false">settings_keyfiles_key</string>
     <string name="keyfile_kept_title">Kept key files</string>
     <string name="keyfile_kept_summary">Copies of key files stored in Hecate</string>
@@ -1003,7 +996,7 @@
     <string name="keyfile_keep">Keep</string>
     <string name="keyfile_kept">Key file kept. Open the database once before deleting the original.</string>
     <string name="keyfile_not_kept">The key file could not be kept.</string>
-    <string name="quick_unlock_level_key" translatable="false">quick_unlock_level_key</string>
+    <string name="quick_unlock_limit_key" translatable="false">quick_unlock_limit_key</string>
     <string name="quick_unlock_hours_key" translatable="false">quick_unlock_hours_key</string>
     <string name="inputstick_title">InputStick keys</string>
     <string name="inputstick_settings_summary">Register, amend and delete your InputStick keys</string>

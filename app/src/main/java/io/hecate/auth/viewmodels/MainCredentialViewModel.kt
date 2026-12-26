@@ -184,7 +184,10 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         this.fullCredential = fullCredential
         viewModelScope.launch {
             if (PreferencesUtil.deletePasswordAfterConnexionAttempt(getApplication())) {
+                // The password itself stays: after a wrong one it can be corrected. It is cleared when the
+                // database opens and when the app leaves the screen (MainCredentialActivity).
                 _databaseFileEvent.emit(DatabaseFileEvent.ClearCredentialsView(
+                    clearPassword = false,
                     clearKeyFile = !mRememberKeyFile,
                     clearHardwareKey = !mRememberHardwareKey
                 ))
@@ -284,6 +287,7 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
 
     sealed class DatabaseFileEvent {
         data class ClearCredentialsView(
+            val clearPassword: Boolean = true,
             val clearKeyFile: Boolean,
             val clearHardwareKey: Boolean
         ) : DatabaseFileEvent()

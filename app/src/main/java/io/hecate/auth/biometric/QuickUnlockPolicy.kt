@@ -11,7 +11,7 @@ import androidx.core.content.edit
 
 /**
  * Device unlock is a shortcut after a full unlock (the credentials typed and chosen), not a replacement: the
- * full one is required again after a restart and, at the strict level, after a number of hours.
+ * full one is required again after a restart and, if the user switched it on, after a number of hours.
  *
  * The time used counts since the start of the device: changing the date does not extend it.
  */
@@ -19,7 +19,6 @@ object QuickUnlockPolicy {
 
     const val DEFAULT_HOURS = 72
     private const val HOUR_MS = 60 * 60 * 1000L
-    private const val LEVEL_STANDARD = "standard"
 
     data class Moment(val boot: Int, val elapsed: Long)
 
@@ -30,9 +29,9 @@ object QuickUnlockPolicy {
         return age >= 0 && (maxAge == null || age < maxAge)
     }
 
-    /** The time limit set by the user. Anything unexpected means the strict default. */
-    fun maxAge(level: String?, hours: String?): Long? =
-        if (level == LEVEL_STANDARD) null
+    /** The time limit set by the user: none unless switched on. Unusable hours mean the default. */
+    fun maxAge(limitEnabled: Boolean, hours: String?): Long? =
+        if (!limitEnabled) null
         else (hours?.trim()?.toIntOrNull()?.takeIf { it > 0 } ?: DEFAULT_HOURS) * HOUR_MS
 
     fun allows(context: Context, databaseUri: Uri?): Boolean {
@@ -42,7 +41,7 @@ object QuickUnlockPolicy {
         val fullUnlock = if (boot != null && elapsed != null) Moment(boot, elapsed) else null
         val settings = PreferenceManager.getDefaultSharedPreferences(context)
         return allows(fullUnlock, now(context), maxAge(
-            settings.getString(context.getString(R.string.quick_unlock_level_key), null),
+            settings.getBoolean(context.getString(R.string.quick_unlock_limit_key), false),
             settings.getString(context.getString(R.string.quick_unlock_hours_key), null)
         ))
     }

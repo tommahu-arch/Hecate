@@ -228,15 +228,15 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             quickUnlockHoursPreference?.setOnPreferenceChangeListener { _, value ->
                 (value as String).toIntOrNull()?.let { it > 0 } == true
             }
-            findPreference<ListPreference>(getString(R.string.quick_unlock_level_key))?.apply {
-                quickUnlockHoursPreference?.isEnabled = value != "standard"
-                setOnPreferenceChangeListener { _, level ->
-                    if (level == "standard") {
+            findPreference<TwoStatePreference>(getString(R.string.quick_unlock_limit_key))?.apply {
+                quickUnlockHoursPreference?.isEnabled = isChecked
+                setOnPreferenceChangeListener { _, enabled ->
+                    if (enabled == false) {
                         // Weaker: only after confirmation
                         AlertDialog.Builder(activity)
-                            .setMessage(R.string.quick_unlock_standard_warning)
+                            .setMessage(R.string.quick_unlock_limit_off_warning)
                             .setPositiveButton(android.R.string.ok) { _, _ ->
-                                value = "standard"
+                                isChecked = false
                                 quickUnlockHoursPreference?.isEnabled = false
                             }
                             .setNegativeButton(android.R.string.cancel, null)

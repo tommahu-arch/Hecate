@@ -10,7 +10,7 @@ import org.junit.Test
 class QuickUnlockPolicyTest {
 
     private val full = Moment(boot = 7, elapsed = 1000)
-    private val limit = QuickUnlockPolicy.maxAge("strict", null)!!
+    private val limit = QuickUnlockPolicy.maxAge(true, null)!!
 
     @Test
     fun allowsWithinTheLimit() {
@@ -29,11 +29,12 @@ class QuickUnlockPolicyTest {
     @Test
     fun readsTheSettings() {
         val hour = 60 * 60 * 1000L
-        assertEquals(72 * hour, QuickUnlockPolicy.maxAge(null, null))
-        assertEquals(12 * hour, QuickUnlockPolicy.maxAge("strict", "12"))
-        assertEquals(72 * hour, QuickUnlockPolicy.maxAge("strict", "0"))
-        assertEquals(72 * hour, QuickUnlockPolicy.maxAge("unknown", "abc"))
-        assertNull(QuickUnlockPolicy.maxAge("standard", "12"))
+        assertNull(QuickUnlockPolicy.maxAge(false, null))
+        assertNull(QuickUnlockPolicy.maxAge(false, "12"))
+        assertEquals(72 * hour, QuickUnlockPolicy.maxAge(true, null))
+        assertEquals(12 * hour, QuickUnlockPolicy.maxAge(true, "12"))
+        assertEquals(72 * hour, QuickUnlockPolicy.maxAge(true, "0"))
+        assertEquals(72 * hour, QuickUnlockPolicy.maxAge(true, "abc"))
         assertTrue(QuickUnlockPolicy.allows(full, Moment(7, Long.MAX_VALUE), null))
         assertFalse(QuickUnlockPolicy.allows(full, Moment(8, 2000), null))
     }

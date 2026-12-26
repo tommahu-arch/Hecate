@@ -40,13 +40,11 @@
             android:title="@string/biometric_auto_open_prompt_title"
             android:summary="@string/biometric_auto_open_prompt_summary"
             android:defaultValue="@bool/biometric_auto_open_prompt_default"/>
-        <ListPreference
-            android:key="@string/quick_unlock_level_key"
-            android:title="@string/quick_unlock_level_title"
-            android:entries="@array/quick_unlock_level_entries"
-            android:entryValues="@array/quick_unlock_level_values"
-            android:defaultValue="strict"
-            app:useSimpleSummaryProvider="true"/>
+        <SwitchPreferenceCompat
+            android:key="@string/quick_unlock_limit_key"
+            android:title="@string/quick_unlock_limit_title"
+            android:summary="@string/quick_unlock_limit_summary"
+            android:defaultValue="false"/>
         <EditTextPreference
             android:key="@string/quick_unlock_hours_key"
             android:title="@string/quick_unlock_hours_title"
